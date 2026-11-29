@@ -81,7 +81,7 @@ describe("meter chart: switching the period", () => {
     expect(chartValue()).toBe(2)
     await act(async () => year.resolve(answer(1)))
     expect(chartValue()).toBe(2)
-    expect(fetchReport.mock.calls[0].find((a: unknown) => a instanceof AbortSignal).aborted).toBe(true)
+    expect((fetchReport.mock.calls[0].find((a: unknown) => a instanceof AbortSignal) as AbortSignal).aborted).toBe(true)
   })
 
   it("says it is loading until the answer is there", async () => {
