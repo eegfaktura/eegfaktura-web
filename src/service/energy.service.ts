@@ -23,10 +23,12 @@ export class EnergyService extends BaseService {
     super(authService);
   }
 
-  async fetchReportV2(tenant: ActiveTenant, year: number, segment: number, type: string, participants: ParticipantReport[]): Promise<EnergyReportResponse> {
+  async fetchReportV2(tenant: ActiveTenant, year: number, segment: number, type: string, participants: ParticipantReport[],
+                      signal?: AbortSignal): Promise<EnergyReportResponse> {
     const token = await this.lookupToken()
     return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/report`, {
       method: 'POST',
+      signal,
       headers: {
         ...this.getSecureHeadersX(token, tenant.rcNr),
         'Accept': 'application/json',
@@ -163,10 +165,12 @@ export class EnergyService extends BaseService {
 
   // Raw 15-min interval data for the day view. Note: our energystore expects the
   // metering points in the request body ("meters"), not as ?cp= query params.
-  async fetchRawV2(tenant: ActiveTenant, start: number, end: number, meterIds: string[]): Promise<RawDataResponse> {
+  async fetchRawV2(tenant: ActiveTenant, start: number, end: number, meterIds: string[],
+                   signal?: AbortSignal): Promise<RawDataResponse> {
     const token = await this.lookupToken()
     return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/raw`, {
       method: 'POST',
+      signal,
       headers: {
         ...this.getSecureHeadersX(token, tenant.rcNr),
         'Accept': 'application/json',
