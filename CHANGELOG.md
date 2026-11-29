@@ -8,14 +8,16 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.33.0] – 2026-11-29
+
 ### Fixed
 - **Chart of a metering point: the period chosen last stays** (platform#288). Switching the period while an earlier
   one was still loading (the year view of a metering point takes up to 30 s in production) showed the earlier one
   when its answer came in; now an earlier request is cancelled and its answer dropped. While a period loads, the chart
   says „Energiedaten werden geladen …“ and is dimmed; a failed load says so and dims the former chart, which stayed
   without a word before. A period loaded once is shown again without a new request while the metering point stays
-  selected and no new community report came in. The chart no longer
-  takes the community report while it is still loading (it held the values of the former period under the new one).
+  selected and no new community report came in. The chart no longer takes the community report while it is still
+  loading (it held the values of the former period under the new one).
   Also: any re-render of the details pane (e.g. another tab) reset the chart to the community period, because the pane
   built a new report selector on each render; and with an owner change the chart of a metering point stayed when the
   other participation was selected, with that participation's periods (now one chart per participation).
