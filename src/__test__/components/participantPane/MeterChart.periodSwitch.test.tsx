@@ -46,15 +46,18 @@ const deferred = () => {
 
 const renderChart = () => {
   const store = configureStore({reducer, middleware: (d) => d({serializableCheck: false})})
+  const chart = (report: MeterEnergySeries) =>
+    <Provider store={store}>
+      <MeterChartComponent tenant={{tenant: "RC100100", ecId: "AT00300000000RC100100000000000001", rcNr: "RC100100"} as any}
+                           report={report} activePeriod={report.period} selectedMeter={meter}
+                           selectedParticipant={participant}/>
+    </Provider>
   // the community's data range, from which the navbar builds the periods
   store.dispatch(fetchEnergyReportV2.fulfilled({report: {totalConsumption: 0, totalProduction: 0, participantReports: [],
     meta: [{name: meterId, sourceIdx: 0, dir: "CONSUMPTION", period_start: "01.01.2025 00:00:00",
       period_end: "20.11.2026 23:45:00"}]}} as any, "r", {} as any))
-  render(<Provider store={store}>
-    <MeterChartComponent tenant={{tenant: "RC100100", ecId: "AT00300000000RC100100000000000001", rcNr: "RC100100"} as any}
-                         report={initial} activePeriod={initial.period} selectedMeter={meter}
-                         selectedParticipant={participant}/>
-  </Provider>)
+  const {rerender} = render(chart(initial))
+  return {store, show: (report: MeterEnergySeries) => rerender(chart(report))}
 }
 
 const chartValue = () => JSON.parse(screen.getByTestId("chart").textContent!)[0].distributed
@@ -78,7 +81,7 @@ describe("meter chart: switching the period", () => {
     expect(chartValue()).toBe(2)
     await act(async () => year.resolve(answer(1)))
     expect(chartValue()).toBe(2)
-    expect((fetchReport.mock.calls[0][5] as AbortSignal).aborted).toBe(true)
+    expect(fetchReport.mock.calls[0].find((a: unknown) => a instanceof AbortSignal).aborted).toBe(true)
   })
 
   it("says it is loading until the answer is there", async () => {
@@ -103,6 +106,31 @@ describe("meter chart: switching the period", () => {
     await act(async () => fireEvent.click(screen.getByText("Y")))
     expect(chartValue()).toBe(1)
     expect(fetchReport).toHaveBeenCalledTimes(2)
+  })
+
+  it("keeps a period loading when a new community report comes in", async () => {
+    const year = deferred()
+    fetchReport.mockReturnValueOnce(year.promise)
+    const {show} = renderChart()
+    fireEvent.click(screen.getByText("Y"))
+    show({...initial, series: [{segmentIdx: 0, allocated: 8, consumed: 8}]})
+    expect(screen.getByText("Energiedaten werden geladen …")).toBeTruthy()
+    await act(async () => year.resolve(answer(1)))
+    expect(chartValue()).toBe(1)
+  })
+
+  it("shows the community report of a new period only when it is there", async () => {
+    const {store, show} = renderChart()
+    const november: MeterEnergySeries = {period: {type: "YM", year: 2026, segment: 11}, series: initial.series}
+    // the community period changed, its report is still loading: the selector still holds the former values
+    act(() => { store.dispatch(fetchEnergyReportV2.pending("next", {} as any)) })
+    show(november)
+    expect(screen.getByText("Energiedaten werden geladen …")).toBeTruthy()
+    act(() => { store.dispatch(fetchEnergyReportV2.fulfilled({report: {totalConsumption: 0, totalProduction: 0,
+      participantReports: [], meta: []}} as any, "next", {} as any)) })
+    show({...november, series: [{segmentIdx: 0, allocated: 9, consumed: 9}]})
+    expect(screen.queryByText("Energiedaten werden geladen …")).toBeNull()
+    expect(chartValue()).toBe(9)
   })
 
   it("says so when the energy data cannot be loaded", async () => {

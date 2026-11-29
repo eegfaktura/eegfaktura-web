@@ -17,6 +17,8 @@ import {EegParticipant} from "../../models/members.model";
 import {transformMeterReportToEnergySeries} from "../../util/ReportHelper";
 import {Api} from "../../service";
 import {ActiveTenant} from "../../models/eeg.model";
+import {useAppSelector} from "../../store";
+import {energyReportLoadingSelector} from "../../store/energy";
 
 interface MeterChartComponentProps {
   tenant: ActiveTenant
@@ -33,19 +35,39 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
   const [activeEnergySeries, setActiveEnergySeries] = useState<MeterEnergySeries>(report)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
-  // the request of the period chosen last; an answer of an earlier one is dropped (platform#288)
+  // the community report is loading: until it is there, "report" still holds the values of the former period
+  const communityLoading = useAppSelector(energyReportLoadingSelector)
+  // the period chosen last (platform#288): the chart shows it, an answer for an earlier one is dropped
+  const [chosenKey, setChosenKey] = useState(periodKey(activePeriod))
   const pending = useRef<AbortController>()
   // periods loaded while this metering point is shown: switching back does not ask the server again
   const loaded = useRef(new Map<string, MeterEnergySeries>())
+  // the navbar keeps the selection callback of an earlier render (useCallback): it reads the current values here
+  const latest = useRef({report, communityLoading})
+  latest.current = {report, communityLoading}
 
-  useEffect(() => {
+  const cancel = () => {
     pending.current?.abort()
     pending.current = undefined
     setLoading(false)
     setFailed(false)
-    loaded.current = new Map([[periodKey(report.period), report]])
-    setActiveEnergySeries(report)
+  }
+
+  // the community period changed elsewhere: the navbar goes back to it, and so does the chart
+  useEffect(() => {
+    cancel()
+    setChosenKey(periodKey(activePeriod))
+  }, [activePeriod]);
+
+  // a new community report: periods loaded before may have changed
+  useEffect(() => {
+    loaded.current = new Map()
   }, [report]);
+
+  // the community report is shown while its period is chosen, once it is there
+  useEffect(() => {
+    if (!communityLoading && chosenKey === periodKey(report.period)) setActiveEnergySeries(report)
+  }, [report, communityLoading, chosenKey]);
 
   useEffect(() => () => pending.current?.abort(), [])
 
@@ -123,12 +145,17 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
 
 
   const onMeterPeriodSelectionChanged = (selectedPeriod: SelectedPeriod) => {
-    pending.current?.abort()
-    setFailed(false)
-    const known = loaded.current.get(periodKey(selectedPeriod))
+    const key = periodKey(selectedPeriod)
+    const {report, communityLoading} = latest.current
+    cancel()
+    setChosenKey(key)
+    if (key === periodKey(report.period)) {
+      // the community report: shown by the effect above, now or once it is there
+      if (!communityLoading) setActiveEnergySeries(report)
+      return
+    }
+    const known = loaded.current.get(key)
     if (known) {
-      pending.current = undefined
-      setLoading(false)
       setActiveEnergySeries(known)
       return
     }
@@ -138,7 +165,7 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
     updateSeries(selectedPeriod, request.signal)
       .then(r => {
         if (request.signal.aborted) return
-        loaded.current.set(periodKey(selectedPeriod), r)
+        loaded.current.set(key, r)
         setActiveEnergySeries(r)
       })
       .catch(() => {
@@ -152,6 +179,9 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
       })
   }
 
+  // the community period is chosen, its report is still loading
+  const waitsForCommunity = communityLoading && chosenKey === periodKey(report.period)
+
   return (
     // activePeriod && activeEnergySeries && activeEnergySeries.series && activeEnergySeries.series.length > 0 &&
     <div>
@@ -162,14 +192,15 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
           selectedMeterId={selectedMeter.meteringPoint}
           onSelectionChanged={onMeterPeriodSelectionChanged}/>
       </div>
-      {loading && <div style={{display: "flex", alignItems: "center", gap: "8px", marginLeft: "20px"}}>
-        <IonSpinner name="crescent" style={{width: "16px", height: "16px"}}/>
-        <span>Energiedaten werden geladen …</span>
-      </div>}
-      {failed && <div style={{marginLeft: "20px", color: "var(--ion-color-danger)"}}>
-        Energiedaten konnten nicht geladen werden.
-      </div>}
-      <div style={{height: "200px", width: "100%", opacity: loading ? 0.4 : 1}}>
+      {/* one line of fixed height, so the chart does not move while loading */}
+      <div style={{display: "flex", alignItems: "center", gap: "8px", marginLeft: "20px", minHeight: "24px"}}>
+        {(loading || waitsForCommunity) && <>
+          <IonSpinner name="crescent" style={{width: "16px", height: "16px"}}/>
+          <span>Energiedaten werden geladen …</span>
+        </>}
+        {failed && <span style={{color: "var(--ion-color-danger)"}}>Energiedaten konnten nicht geladen werden.</span>}
+      </div>
+      <div style={{height: "200px", width: "100%", opacity: loading || waitsForCommunity || failed ? 0.4 : 1}}>
         <ResponsiveContainer width="90%" height={200}>
           {activeEnergySeries.period.type === 'D' ? (
             <LineChart
