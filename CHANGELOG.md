@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.32.0] – 2026-11-29
+
 ### Added
 - **Legal form „Keine“** (platform#287): the community settings offer „Keine“ (`keine`) besides Verein,
   Genossenschaft and Gesellschaft, for communities without a legal entity (GEA, P2P). The backend stores the value
