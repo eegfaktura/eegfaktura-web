@@ -1,4 +1,4 @@
-import React, {FC, useCallback, useEffect, useMemo, useState} from "react";
+import React, {FC, useEffect, useMemo, useState} from "react";
 import {IonButton, IonButtons, IonDatetime, IonDatetimeButton, IonIcon, IonModal} from "@ionic/react";
 import {chevronBack, chevronForward} from "ionicons/icons";
 import {createNewPeriod, dateToDayOfYear, dayOfYearToDate, splitDate, toLocalISODate} from "../../util/Helper.util";
@@ -51,12 +51,13 @@ const MeterChartNavbarComponent: FC<MeterChartNavbarComponentProps> = ({selected
     onSelectionChanged(selectedPeriod)
   }
 
-  const onChangePeriod = useCallback((selectedPeriod: SelectedPeriod | undefined) => {
+  // no useCallback: it kept onSelectionChanged of an earlier render, with that render's values (platform#288)
+  const onChangePeriod = (selectedPeriod: SelectedPeriod | undefined) => {
     if (selectedPeriod) {
       setSelectedPeriod(selectedPeriod)
       updateSeries(selectedMeterId, selectedPeriod)
     }
-  }, [selectedPeriod])
+  }
 
   const onDateChange = (isoDate: string) => {
     if (!isoDate || !selectedPeriod) return

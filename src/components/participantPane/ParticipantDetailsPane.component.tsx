@@ -441,7 +441,10 @@ const ParticipantDetailsPaneComponent: FC = () => {
                                  disabled={true}></IonToggle>
                     </IonItem>
                     {isMeterActive() && report && activePeriod &&
-                        <MeterChartComponent report={report} tenant={tenant!} activePeriod={activePeriod}
+                        // one chart per participation: with an owner change two participants share the metering
+                        // point, and the chart must not keep the other one's periods or requests (platform#288)
+                        <MeterChartComponent key={selectedParticipant.id} report={report} tenant={tenant!}
+                                             activePeriod={activePeriod}
                                              selectedMeter={selectedMeter}
                                              selectedParticipant={selectedParticipant}/>}
                   </div>) :

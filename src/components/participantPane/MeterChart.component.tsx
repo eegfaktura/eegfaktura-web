@@ -42,9 +42,6 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
   const pending = useRef<AbortController>()
   // periods loaded while this metering point is shown: switching back does not ask the server again
   const loaded = useRef(new Map<string, MeterEnergySeries>())
-  // the navbar keeps the selection callback of an earlier render (useCallback): it reads the current values here
-  const latest = useRef({report, communityLoading})
-  latest.current = {report, communityLoading}
 
   const cancel = () => {
     pending.current?.abort()
@@ -146,14 +143,10 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
 
   const onMeterPeriodSelectionChanged = (selectedPeriod: SelectedPeriod) => {
     const key = periodKey(selectedPeriod)
-    const {report, communityLoading} = latest.current
     cancel()
     setChosenKey(key)
-    if (key === periodKey(report.period)) {
-      // the community report: shown by the effect above, now or once it is there
-      if (!communityLoading) setActiveEnergySeries(report)
-      return
-    }
+    // the community report is shown by the effect above, now or once it is there
+    if (key === periodKey(report.period)) return
     const known = loaded.current.get(key)
     if (known) {
       setActiveEnergySeries(known)

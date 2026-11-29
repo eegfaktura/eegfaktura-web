@@ -20,12 +20,17 @@ vi.mock("../../../components/core/MeterForm.component", () => ({default: () => <
 vi.mock("../../../components/participantPane/ContractDocument.component", () => ({default: () => <div>Dokumentliste</div>}))
 vi.mock("../../../components/participantPane/InvoiceDocument.component", () => ({default: () => <div>Rechnungsliste</div>}))
 const reports: unknown[] = []
-vi.mock("../../../components/participantPane/MeterChart.component", () => ({
-  default: (props: {report: unknown}) => {
-    reports.push(props.report)
-    return <div/>
+let mounts = 0
+vi.mock("../../../components/participantPane/MeterChart.component", async () => {
+  const {useEffect} = await import("react")
+  return {
+    default: (props: {report: unknown}) => {
+      reports.push(props.report)
+      useEffect(() => { mounts++ }, [])
+      return <div/>
+    }
   }
-}))
+})
 
 import ParticipantDetailsPaneComponent from "../../../components/participantPane/ParticipantDetailsPane.component";
 import {ParticipantContext} from "../../../store/hook/ParticipantProvider";
@@ -34,12 +39,12 @@ const meterId = "AT0030000000000000000000000000001"
 const meter = {meteringPoint: meterId, direction: "CONSUMPTION", status: "ACTIVE", processState: "ACTIVE"}
 const participant = {id: "p1", firstname: "Anna", lastname: "Muster", businessRole: "EEG_PRIVATE", status: "ACTIVE",
   meters: [meter]} as unknown as EegParticipant
-const report = {
-  totalConsumption: 3, totalProduction: 0, meta: [],
-  participantReports: [{participantId: "p1", meters: [{meterId, meterDir: "CONSUMPTION", report: {
-    summary: {consumption: 3, utilization: 1, allocation: 1, production: 0},
-    intermediate: {consumption: [1, 2], utilization: [0.5, 0.5], allocation: [0.5, 0.5], production: []}}}]}],
-}
+// with an owner change the metering point has two participations
+const successor = {...participant, id: "p2", firstname: "Bert"} as unknown as EegParticipant
+const meterReport = (participantId: string) => ({participantId, meters: [{meterId, meterDir: "CONSUMPTION", report: {
+  summary: {consumption: 3, utilization: 1, allocation: 1, production: 0},
+  intermediate: {consumption: [1, 2], utilization: [0.5, 0.5], allocation: [0.5, 0.5], production: []}}}]})
+const report = {totalConsumption: 3, totalProduction: 0, meta: [], participantReports: [meterReport("p1"), meterReport("p2")]}
 
 describe("details pane: the metering point chart's report", () => {
   it("stays the same object when the pane renders again", () => {
@@ -48,7 +53,7 @@ describe("details pane: the metering point chart's report", () => {
         <ParticipantDetailsPaneComponent/>
       </ParticipantContext.Provider>)
     act(() => {
-      r.store.dispatch(fetchParticipantModel.fulfilled({participants: [participant]}, "req", {tenant: "RC100100"}))
+      r.store.dispatch(fetchParticipantModel.fulfilled({participants: [participant, successor]}, "req", {tenant: "RC100100"}))
       r.store.dispatch(setSelectedPeriod({type: "YM", year: 2026, segment: 11}))
       r.store.dispatch(fetchEnergyReportV2.fulfilled({report} as any, "rep", {} as any))
       r.store.dispatch(selectParticipant("p1"))
@@ -59,5 +64,25 @@ describe("details pane: the metering point chart's report", () => {
     fireEvent.click(screen.getByText("Dokumente"))
     expect(screen.getByText("Dokumentliste")).toBeTruthy()
     expect(reports.at(-1)).toBe(shown)
+  })
+
+  it("is a new chart for the other participation of the same metering point", () => {
+    const r = renderWithProviders(
+      <ParticipantContext.Provider value={{unsaved: {}, setUnsaved: vi.fn()} as any}>
+        <ParticipantDetailsPaneComponent/>
+      </ParticipantContext.Provider>)
+    act(() => {
+      r.store.dispatch(fetchParticipantModel.fulfilled({participants: [participant, successor]}, "req", {tenant: "RC100100"}))
+      r.store.dispatch(setSelectedPeriod({type: "YM", year: 2026, segment: 11}))
+      r.store.dispatch(fetchEnergyReportV2.fulfilled({report} as any, "rep", {} as any))
+      r.store.dispatch(selectParticipant("p1"))
+      r.store.dispatch(selectMetering(meterId))
+    })
+    const before = mounts
+    act(() => {
+      r.store.dispatch(selectParticipant("p2"))
+      r.store.dispatch(selectMetering(meterId))
+    })
+    expect(mounts).toBe(before + 1)
   })
 })

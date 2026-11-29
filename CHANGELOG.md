@@ -17,7 +17,8 @@ this changelog highlights the changes relevant for overview and operations.
   selected and no new community report came in. The chart no longer
   takes the community report while it is still loading (it held the values of the former period under the new one).
   Also: any re-render of the details pane (e.g. another tab) reset the chart to the community period, because the pane
-  built a new report selector on each render.
+  built a new report selector on each render; and with an owner change the chart of a metering point stayed when the
+  other participation was selected, with that participation's periods (now one chart per participation).
 
 ## [1.32.0] – 2026-11-29
 

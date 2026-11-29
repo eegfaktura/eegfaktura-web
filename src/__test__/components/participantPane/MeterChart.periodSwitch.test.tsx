@@ -133,6 +133,30 @@ describe("meter chart: switching the period", () => {
     expect(chartValue()).toBe(9)
   })
 
+  it("follows the community period in the order the app changes it: period first, then the report loads", async () => {
+    const {store, show} = renderChart()
+    const november: MeterEnergySeries = {period: {type: "YM", year: 2026, segment: 11}, series: initial.series}
+    show(november)
+    act(() => { store.dispatch(fetchEnergyReportV2.pending("next", {} as any)) })
+    expect(screen.getByText("Energiedaten werden geladen …")).toBeTruthy()
+    act(() => { store.dispatch(fetchEnergyReportV2.fulfilled({report: {totalConsumption: 0, totalProduction: 0,
+      participantReports: [], meta: []}} as any, "next", {} as any)) })
+    show({...november, series: [{segmentIdx: 0, allocated: 9, consumed: 9}]})
+    expect(screen.queryByText("Energiedaten werden geladen …")).toBeNull()
+    expect(chartValue()).toBe(9)
+  })
+
+  it("drops a period still loading when the community period changes", async () => {
+    const year = deferred()
+    fetchReport.mockReturnValueOnce(year.promise)
+    const {show} = renderChart()
+    fireEvent.click(screen.getByText("Y"))
+    show({period: {type: "YM", year: 2026, segment: 11}, series: [{segmentIdx: 0, allocated: 9, consumed: 9}]})
+    expect((fetchReport.mock.calls[0].find((a: unknown) => a instanceof AbortSignal) as AbortSignal).aborted).toBe(true)
+    await act(async () => year.resolve(answer(1)))
+    expect(chartValue()).toBe(9)
+  })
+
   it("says so when the energy data cannot be loaded", async () => {
     fetchReport.mockRejectedValueOnce(new Error("500"))
     renderChart()
