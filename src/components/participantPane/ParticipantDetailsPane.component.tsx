@@ -1,4 +1,4 @@
-import React, {FC,  useState} from "react";
+import React, {FC, useMemo, useState} from "react";
 import {EegParticipant} from "../../models/members.model";
 import cn from "classnames";
 
@@ -99,7 +99,11 @@ const ParticipantDetailsPaneComponent: FC = () => {
   const tenant = useTenant()
   const rates = useAppSelector(ratesSelector);
   const activePeriod = useAppSelector(selectedPeriodSelector);
-  const report = useAppSelector(meteringInterReportSelectorV2(selectedParticipant?.id, selectedMeter?.meteringPoint))
+  // one selector per participant and metering point: a new one on every render would hand the chart a new report
+  // object each time, and the chart would drop the period chosen in it (platform#288)
+  const reportSelector = useMemo(() => meteringInterReportSelectorV2(selectedParticipant?.id, selectedMeter?.meteringPoint),
+    [selectedParticipant?.id, selectedMeter?.meteringPoint])
+  const report = useAppSelector(reportSelector)
 
   const [activeMenu, setActiveMenuState] = useState<DynamicComponentKey>("meterForm")
   // another tab replaces the member or metering point form: ask first while it holds failed or invalid changes

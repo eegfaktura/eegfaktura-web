@@ -1,4 +1,5 @@
-import React, {FC, useEffect, useState} from "react";
+import React, {FC, useEffect, useRef, useState} from "react";
+import {IonSpinner} from "@ionic/react";
 import MeterChartNavbarComponent from "./MeterChartNavbar.component";
 import {Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts";
 import {
@@ -25,13 +26,28 @@ interface MeterChartComponentProps {
   selectedParticipant: EegParticipant
 }
 
+const periodKey = (p: SelectedPeriod) => `${p.type}/${p.year}/${p.segment}`
+
 const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, activePeriod, selectedMeter, selectedParticipant}) => {
 
   const [activeEnergySeries, setActiveEnergySeries] = useState<MeterEnergySeries>(report)
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+  // the request of the period chosen last; an answer of an earlier one is dropped (platform#288)
+  const pending = useRef<AbortController>()
+  // periods loaded while this metering point is shown: switching back does not ask the server again
+  const loaded = useRef(new Map<string, MeterEnergySeries>())
 
   useEffect(() => {
+    pending.current?.abort()
+    pending.current = undefined
+    setLoading(false)
+    setFailed(false)
+    loaded.current = new Map([[periodKey(report.period), report]])
     setActiveEnergySeries(report)
   }, [report]);
+
+  useEffect(() => () => pending.current?.abort(), [])
 
   // useIonViewWillEnter( () => {
   //   return false
@@ -63,22 +79,22 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
     return slots
   }
 
-  const fetchDaySeries = async (selectedPeriod: SelectedPeriod): Promise<MeterEnergySeries> => {
+  const fetchDaySeries = async (selectedPeriod: SelectedPeriod, signal: AbortSignal): Promise<MeterEnergySeries> => {
     const dayStart = dayOfYearToDate(selectedPeriod.year, selectedPeriod.segment)
     dayStart.setHours(0, 0, 0, 0)
     const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000 - 1)
     const raw = await Api.energyService.fetchRawV2(tenant, dayStart.getTime(), dayEnd.getTime(),
-      [selectedMeter.meteringPoint])
+      [selectedMeter.meteringPoint], signal)
     const meterRaw = raw[selectedMeter.meteringPoint]
     const series = meterRaw ? transformRawToEnergySeries(meterRaw) :
       Array.from({length: 96}, (_, i) => ({segmentIdx: i, allocated: 0, consumed: 0} as EnergySeries))
     return {series, period: selectedPeriod}
   }
 
-  const updateSeries = async (selectedPeriod: SelectedPeriod): Promise<MeterEnergySeries> => {
+  const updateSeries = async (selectedPeriod: SelectedPeriod, signal: AbortSignal): Promise<MeterEnergySeries> => {
     if (!selectedParticipant || !selectedMeter) return activeEnergySeries
     if (selectedPeriod.type === 'D') {
-      return fetchDaySeries(selectedPeriod)
+      return fetchDaySeries(selectedPeriod, signal)
     }
     return Api.energyService.fetchReportV2(tenant, selectedPeriod.year, selectedPeriod.segment, selectedPeriod.type,
       [{
@@ -94,7 +110,7 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
               ? new Date(selectedMeter.participantState.inactiveSince).getTime()
               : new Date().getTime(),
           } as MeterReport]
-      } as ParticipantReport])
+      } as ParticipantReport], signal)
       .then(res => {
         if (res.participantReports.length !== 1) {
           throw new Error("Keine Daten gefunden")
@@ -107,7 +123,33 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
 
 
   const onMeterPeriodSelectionChanged = (selectedPeriod: SelectedPeriod) => {
-    updateSeries(selectedPeriod).then(r => setActiveEnergySeries(r))
+    pending.current?.abort()
+    setFailed(false)
+    const known = loaded.current.get(periodKey(selectedPeriod))
+    if (known) {
+      pending.current = undefined
+      setLoading(false)
+      setActiveEnergySeries(known)
+      return
+    }
+    const request = new AbortController()
+    pending.current = request
+    setLoading(true)
+    updateSeries(selectedPeriod, request.signal)
+      .then(r => {
+        if (request.signal.aborted) return
+        loaded.current.set(periodKey(selectedPeriod), r)
+        setActiveEnergySeries(r)
+      })
+      .catch(() => {
+        if (!request.signal.aborted) setFailed(true)
+      })
+      .finally(() => {
+        if (pending.current === request) {
+          pending.current = undefined
+          setLoading(false)
+        }
+      })
   }
 
   return (
@@ -120,7 +162,14 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
           selectedMeterId={selectedMeter.meteringPoint}
           onSelectionChanged={onMeterPeriodSelectionChanged}/>
       </div>
-      <div style={{height: "200px", width: "100%"}}>
+      {loading && <div style={{display: "flex", alignItems: "center", gap: "8px", marginLeft: "20px"}}>
+        <IonSpinner name="crescent" style={{width: "16px", height: "16px"}}/>
+        <span>Energiedaten werden geladen …</span>
+      </div>}
+      {failed && <div style={{marginLeft: "20px", color: "var(--ion-color-danger)"}}>
+        Energiedaten konnten nicht geladen werden.
+      </div>}
+      <div style={{height: "200px", width: "100%", opacity: loading ? 0.4 : 1}}>
         <ResponsiveContainer width="90%" height={200}>
           {activeEnergySeries.period.type === 'D' ? (
             <LineChart
