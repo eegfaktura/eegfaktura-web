@@ -139,7 +139,8 @@ const EegPage: FC = () => {
                     {key: "genossenschaft", value: t("common-info.legal.genossenschaft")},
                     {key: "gesellschaft", value: t("common-info.legal.gesellschaft")},
                     {key: "keine", value: t("common-info.legal.keine")}]}
-                              placeholder={t("common-info.legal.placeholder")} disabled={!isAdmin()}/>
+                              placeholder={t("common-info.legal.placeholder")} disabled={!isAdmin()}
+                              onChangePartial={onChangeField("legal")}/>
                   <InputFormComponent name={"description"} label={t("common-info.description")} control={control}
                                       rules={{
                                         maxLength: {

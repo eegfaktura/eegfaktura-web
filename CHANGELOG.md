@@ -8,6 +8,10 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Fixed
+- **Community settings: the legal form is saved** (tracking web 261130-mm1, pre-existing). Choosing another legal
+  form changed only the form; it was never sent, unlike every other field of the page, and was lost on reload.
+
 ### Changed
 - **Label of the register number in the community settings follows the legal form** (platform#263). „Verein“ shows
   „ZVR-Zahl“, „Genossenschaft“ and „Gesellschaft“ „Firmenbuchnummer“, „Keine“ „Registernummer“; without a legal form
