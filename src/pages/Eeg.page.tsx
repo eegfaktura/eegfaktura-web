@@ -11,7 +11,7 @@ import {
 import InputFormComponent from "../components/form/InputForm.component";
 import {useAppDispatch, useAppSelector} from "../store";
 import {eegChanged, eegSelector, selectedTenant, selectTenant, updateEegModel} from "../store/eeg";
-import {useForm} from "react-hook-form";
+import {useForm, useWatch} from "react-hook-form";
 import SelectForm from "../components/form/SelectForm.component";
 
 import "./Eeg.page.scss"
@@ -57,6 +57,8 @@ const EegPage: FC = () => {
       values: eeg,
       mode: "all",
     })
+  // the label of the register number follows the legal form chosen in the form (platform#263)
+  const legal = useWatch({control, name: "legal"})
   // the interval chosen in the select, open in the change dialog (platform#230)
   const [pendingInterval, setPendingInterval] = useState<Eeg["settlementInterval"]>()
   // no closing by backdrop or Escape while the change is saved: its result must be seen
@@ -148,7 +150,7 @@ const EegPage: FC = () => {
                                       readonly={!isAdmin()}
                                       error={errors.description}
                                       onChangePartial={onChangeField("description")}/>
-                  <InputFormComponent name={"businessNr"} label={t("common-info.business-nr")} control={control} rules={{}}
+                  <InputFormComponent name={"businessNr"} label={t("common-info.business-nr", {context: legal || undefined})} control={control} rules={{}}
                                       type="text"
                                       readonly={!isAdmin()} onChangePartial={onChangeField("businessNr")}/>
                   <InputFormComponent name={"vatNumber"} label={t("common-info.vat-number")} control={control} rules={{}}

@@ -18,6 +18,10 @@
   "tenantSearchPlaceholder": "Search community",
   "tenantSearchEmpty": "No community found.",
   "common-info": {
+    "business-nr_verein": "ZVR number",
+    "business-nr_genossenschaft": "Company register number",
+    "business-nr_gesellschaft": "Company register number",
+    "business-nr_keine": "Register number",
     "area": "Model",
     "zone-level": "Zone level",
     "zone-level_1": "Main/riser line",
