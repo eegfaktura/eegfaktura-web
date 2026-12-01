@@ -153,6 +153,7 @@ const EegPage: FC = () => {
                                       onChangePartial={onChangeField("description")}/>
                   <InputFormComponent name={"businessNr"} label={t("common-info.business-nr", {context: legal || undefined})} control={control} rules={{}}
                                       type="text"
+                                      helperText={t("common-info.business-nr-hint")}
                                       readonly={!isAdmin()} onChangePartial={onChangeField("businessNr")}/>
                   <InputFormComponent name={"vatNumber"} label={t("common-info.vat-number")} control={control} rules={{}}
                                       type="text"

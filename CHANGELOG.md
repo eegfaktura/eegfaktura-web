@@ -16,6 +16,8 @@ this changelog highlights the changes relevant for overview and operations.
 - **Label of the register number in the community settings follows the legal form** (platform#263). „Verein“ shows
   „ZVR-Zahl“, „Genossenschaft“ and „Gesellschaft“ „Firmenbuchnummer“, „Keine“ „Registernummer“; without a legal form
   it stays „Firmennummer“. The label follows the form at once, before saving; the stored value is unchanged.
+  Below the field a hint asks for the number only, without „ZVR“ or „FN“ in front (the documents print the label
+  themselves).
 
 ## [1.33.0] – 2026-11-29
 

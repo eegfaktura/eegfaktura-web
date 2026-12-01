@@ -22,6 +22,7 @@
     "business-nr_genossenschaft": "Company register number",
     "business-nr_gesellschaft": "Company register number",
     "business-nr_keine": "Register number",
+    "business-nr-hint": "Enter the number only, without „ZVR“ or „FN“ in front.",
     "area": "Model",
     "zone-level": "Zone level",
     "zone-level_1": "Main/riser line",

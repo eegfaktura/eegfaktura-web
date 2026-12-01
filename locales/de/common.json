@@ -186,6 +186,7 @@
     "business-nr_genossenschaft": "Firmenbuchnummer",
     "business-nr_gesellschaft": "Firmenbuchnummer",
     "business-nr_keine": "Registernummer",
+    "business-nr-hint": "Nur die Nummer eintragen, ohne „ZVR“ oder „FN“ davor.",
     "vat-number": "Umsatzsteuer ID",
     "tax-number": "Steuernummer",
     "allocation-mode": "Verteilung",

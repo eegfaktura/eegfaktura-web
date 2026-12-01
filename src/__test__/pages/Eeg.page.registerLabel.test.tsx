@@ -63,4 +63,10 @@ describe("EEG page: label of the register number (platform#263)", () => {
     chooseLegal("keine")
     expect(businessNrLabel()).toBe("Registernummer")
   })
+
+  it("asks for the number only, without a prefix", () => {
+    setup("verein")
+    const input = document.querySelector('ion-input[name="businessNr"]') as any
+    expect(input.helperText).toBe("Nur die Nummer eintragen, ohne „ZVR“ oder „FN“ davor.")
+  })
 })
