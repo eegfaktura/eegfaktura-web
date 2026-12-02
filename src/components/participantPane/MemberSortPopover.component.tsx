@@ -3,6 +3,7 @@ import {
   IonButton,
   IonButtons,
   IonCheckbox,
+  IonIcon,
   IonItem,
   IonLabel,
   IonList,
@@ -13,10 +14,10 @@ import {
   IonSegment,
   IonSegmentButton
 } from "@ionic/react";
+import {informationCircleOutline} from "ionicons/icons";
 import {useLocale} from "../../store/hook/useLocale";
 import {
   EnergySortState,
-  hasDirection,
   isEnergySort,
   MEMBER_SORT_OPTIONS,
   MemberSort,
@@ -41,7 +42,7 @@ const MemberSortPopover: FC<MemberSortPopoverProps> = ({memberSort, actionFirst,
   const {t} = useLocale("common")
   const [choice, setChoice] = useState<MemberSortChoice>(memberSort)
   const [first, setFirst] = useState<boolean>(actionFirst)
-  const directed = hasDirection(choice.sort)
+  const [energyHint, setEnergyHint] = useState(false)
 
   return (
     <IonList lines="none" className="member-sort-popover">
@@ -49,34 +50,43 @@ const MemberSortPopover: FC<MemberSortPopoverProps> = ({memberSort, actionFirst,
       {/* another criterion starts in its usual direction */}
       <IonRadioGroup value={choice.sort}
                      onIonChange={e => setChoice({sort: e.detail.value as MemberSort, reversed: false})}>
-        {MEMBER_SORT_OPTIONS.filter(o => !(isEnergySort(o) && energySort === 'hidden')).map(o => (
-          <IonItem key={o}>
-            <IonRadio value={o} labelPlacement="end" justify="start"
-                      disabled={isEnergySort(o) && energySort === 'disabled'}>{t('meterlist.sort_' + o)}</IonRadio>
-          </IonItem>
-        ))}
+        {MEMBER_SORT_OPTIONS.filter(o => !(isEnergySort(o) && energySort === 'hidden')).map(o => {
+          const greyed = isEnergySort(o) && energySort === 'disabled'
+          return (
+            <IonItem key={o}>
+              <IonRadio value={o} labelPlacement="end" justify="start" disabled={greyed}>{t('meterlist.sort_' + o)}</IonRadio>
+              {/* why it is greyed out: on demand, a tap works on phones too (a tooltip alone would not) */}
+              {greyed &&
+                <IonButton slot="end" fill="clear" size="small" className="sort-hint-button"
+                           title={t('meterlist.sort_energy_hint')} aria-label={t('meterlist.sort_energy_hint')}
+                           aria-expanded={energyHint}
+                           onClick={e => {
+                             e.stopPropagation()
+                             setEnergyHint(!energyHint)
+                           }}>
+                  <IonIcon slot="icon-only" icon={informationCircleOutline}/>
+                </IonButton>}
+            </IonItem>
+          )
+        })}
       </IonRadioGroup>
-      {energySort === 'disabled' &&
+      {energySort === 'disabled' && energyHint &&
         <IonItem>
           <IonNote className="ion-text-wrap">{t('meterlist.sort_energy_hint')}</IonNote>
         </IonItem>}
       <IonListHeader>{t('meterlist.sort_direction')}</IonListHeader>
       <IonItem>
-        <IonSegment value={choice.reversed ? 'reversed' : 'usual'} disabled={!directed}
+        <IonSegment value={choice.reversed ? 'reversed' : 'usual'}
                     aria-label={t('meterlist.sort_direction')}
                     onIonChange={e => e.detail.value && setChoice({...choice, reversed: e.detail.value === 'reversed'})}>
           <IonSegmentButton value="usual">
             <IonLabel>{t(sortDirectionKey(choice.sort, false))}</IonLabel>
           </IonSegmentButton>
           <IonSegmentButton value="reversed">
-            <IonLabel>{directed ? t(sortDirectionKey(choice.sort, true)) : '–'}</IonLabel>
+            <IonLabel>{t(sortDirectionKey(choice.sort, true))}</IonLabel>
           </IonSegmentButton>
         </IonSegment>
       </IonItem>
-      {!directed &&
-        <IonItem>
-          <IonNote className="ion-text-wrap">{t('meterlist.sort_direction_none')}</IonNote>
-        </IonItem>}
       <IonItem>
         <IonCheckbox checked={first} labelPlacement="end" justify="start"
                      onIonChange={e => setFirst(e.detail.checked)}>{t('meterlist.sort_action_first')}</IonCheckbox>

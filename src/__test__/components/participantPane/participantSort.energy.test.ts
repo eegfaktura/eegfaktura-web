@@ -53,7 +53,7 @@ describe("effectiveMemberSort", () => {
   })
 
   it("leaves the other sorts unchanged", () => {
-    expect(effectiveMemberSort(choice("city", true), "disabled")).toEqual(choice("city", true))
+    expect(effectiveMemberSort(choice("activeSince", true), "disabled")).toEqual(choice("activeSince", true))
   })
 })
 
@@ -63,11 +63,11 @@ describe("appliedMemberSort", () => {
   })
 
   it("takes another sort or direction picked in the menu", () => {
-    expect(appliedMemberSort(choice("energy"), choice("city"), "disabled")).toEqual(choice("city"))
+    expect(appliedMemberSort(choice("energy"), choice("activeSince"), "disabled")).toEqual(choice("activeSince"))
     expect(appliedMemberSort(choice("energy"), choice("participantNumber", true), "disabled"))
       .toEqual(choice("participantNumber", true))
     expect(appliedMemberSort(choice("energy"), choice("energy", true), "available")).toEqual(choice("energy", true))
-    expect(appliedMemberSort(choice("city"), choice("lastname"), "available")).toEqual(choice("lastname"))
+    expect(appliedMemberSort(choice("activeSince"), choice("lastname"), "available")).toEqual(choice("lastname"))
   })
 })
 

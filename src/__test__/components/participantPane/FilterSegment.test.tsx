@@ -9,7 +9,6 @@ vi.mock("@ionic/react", async (importOriginal) => ({
 
 import FilterSegmentComponent, {MEMBER_VIEW_OPTIONS} from "../../../components/participantPane/FilterSegment.component"
 import "../../../util/I18n"
-import {MemberSortChoice} from "../../../components/participantPane/participantSort"
 
 const renderSegment = (selectedOption: string, setSelectedOption = vi.fn()) =>
   render(<FilterSegmentComponent selectedOption={selectedOption} setSelectedOption={setSelectedOption}
@@ -58,13 +57,10 @@ describe("FilterSegment: one view choice (platform#214, 28.10.2026)", () => {
     expect(screen.getByTitle("Sortierung: Mitgliedsnummer, 1 → 9")).toBeTruthy()
   })
 
-  it("names the other direction, and none for the debit type", () => {
-    const sorted = (sort: MemberSortChoice) => render(
-      <FilterSegmentComponent selectedOption="period" setSelectedOption={vi.fn()} memberSort={sort} actionFirst={true}
-                              energySort="available" setMemberSort={vi.fn()}/>)
-    sorted({sort: "since", reversed: true})
+  it("names the other direction", () => {
+    render(<FilterSegmentComponent selectedOption="period" setSelectedOption={vi.fn()}
+                                   memberSort={{sort: "since", reversed: true}} actionFirst={true}
+                                   energySort="available" setMemberSort={vi.fn()}/>)
     expect(screen.getByTitle("Sortierung: Mitglied seit, älteste zuerst")).toBeTruthy()
-    sorted({sort: "debitType", reversed: false})
-    expect(screen.getByTitle("Sortierung: Einzugsart")).toBeTruthy()
   })
 })
