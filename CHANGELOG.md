@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.35.0] – 2026-12-02
+
 ### Changed
 - **Member list: every sort in both directions** (platform#293). The sort menu lists each criterion once (8 instead
   of 10 entries) with a switch for the direction below, named the way the list looks: „1 → 9 / 9 → 1“, „A → Z /
