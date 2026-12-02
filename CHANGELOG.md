@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.34.0] – 2026-12-02
+
 ### Fixed
 - **Community settings: the legal form is saved** (tracking web 261130-mm1, pre-existing). Choosing another legal
   form changed only the form; it was never sent, unlike every other field of the page, and was lost on reload.
