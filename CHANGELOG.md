@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.35.1] – 2026-12-02
+
 ### Changed
 - **Member list sort menu shorter** (platform#293, decided 02.12.2026 after the pilot look). The sorts „Einzugsart“
   and „Ort“ are gone (6 criteria left, each in both directions); a stored choice of one of them falls back to the
