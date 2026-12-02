@@ -105,7 +105,8 @@ import {
   appliedMemberSort,
   effectiveMemberSort,
   energySortState,
-  MemberSort,
+  isEnergySort,
+  MemberSortChoice,
   readActionFirst,
   readMemberSort,
   sortByEnergy,
@@ -174,7 +175,7 @@ const ParticipantPaneComponent: FC = () => {
 
   const {searchQuery, searchActive, toggleSearch, onSearchInput} = useMemberSearch()
   const [selectedFilter, setSelectedFilter] = useState<string>('period');
-  const [memberSort, setMemberSort] = useState<MemberSort>(readMemberSort);
+  const [memberSort, setMemberSort] = useState<MemberSortChoice>(readMemberSort);
   const [actionFirst, setActionFirst] = useState<boolean>(readActionFirst);
   const [downloadBillingId, setDownloadBillingId] = useState<string | undefined>();
 
@@ -338,7 +339,7 @@ const ParticipantPaneComponent: FC = () => {
     actionFirst
   })
 
-  const onChangeMemberSort = (sort: MemberSort, first: boolean) => {
+  const onChangeMemberSort = (sort: MemberSortChoice, first: boolean) => {
     const kept = appliedMemberSort(memberSort, sort, energySort)
     setMemberSort(kept)
     writeMemberSort(kept)
@@ -705,8 +706,8 @@ const ParticipantPaneComponent: FC = () => {
   const energySort = energySortState(hideMeter, hideProducers, hideConsumers)
   const listSort = effectiveMemberSort(memberSort, energySort)
   const searchedItems = filterSearchQuery(viewEntities, searchQuery)
-  const viewPortItems = listSort === 'energyHighest' || listSort === 'energyLowest'
-    ? sortByEnergy(searchedItems, meterEnergy, listSort, {perMeter: hideMember && !showAmount, actionFirst})
+  const viewPortItems = isEnergySort(listSort.sort)
+    ? sortByEnergy(searchedItems, meterEnergy, {perMeter: hideMember && !showAmount, actionFirst, reversed: listSort.reversed})
     : searchedItems
 
   const RowElement: FC<{ participant: EegParticipant }> = ({participant}) => {

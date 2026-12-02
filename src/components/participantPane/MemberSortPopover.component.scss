@@ -7,4 +7,13 @@
     overflow: visible;
     text-overflow: clip;
   }
+
+  // the direction: two halves of the narrow popover, „neueste zuerst“ / „älteste zuerst“ wrap instead of being cut
+  & ion-segment-button {
+    min-width: 0;
+    text-transform: none;
+    & ion-label {
+      white-space: normal;
+    }
+  }
 }
