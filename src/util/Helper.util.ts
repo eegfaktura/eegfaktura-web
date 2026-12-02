@@ -158,78 +158,42 @@ const lastDataDay = (cpPeriod?: CpPeriodType): Date | undefined => {
   return new Date(year, month - 1, hour === 0 && minute === 0 ? day - 1 : day)
 }
 
-export const createNewPeriod = (period: SelectedPeriod | undefined, target: ReportType, currentSegmentIdx: number, cpPeriod?: CpPeriodType) => {
-  if (period !== undefined) {
-    switch (target) {
-      case 'D': {
-        // Default to yesterday, not today — today's 15-minute data is still
-        // incomplete, so open on the last fully-recorded day. If the data ends
-        // earlier (cpPeriod.end, energy data usually arrives a few days late),
-        // open on that last day with data instead, also when it lies in the
-        // selected earlier year.
-        const now = new Date()
-        const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
-        const end = lastDataDay(cpPeriod)
-        const last = end && end.getTime() < yesterday.getTime() ? end : yesterday
-        if (yesterday.getFullYear() === period.year || last.getFullYear() === period.year) {
-          return {type: target, year: last.getFullYear(), segment: dateToDayOfYear(last)}
-        }
-        // A non-current billing period: open on its first day (period start),
-        // not 1 January.
-        if (cpPeriod && cpPeriod.begin) {
-          const [day, month, year] = splitDate(cpPeriod.begin)
-          if (day && month && year) {
-            return {type: target, year, segment: dateToDayOfYear(new Date(year, month - 1, day))}
-          }
-        }
-        return {type: target, year: period.year, segment: 1}
-      }
-      case 'Y':
-        return {type: target, segment: 0, year: period.year}
-      case 'YM':
-        const splitedPeriod = cpPeriod && splitCpPeriod(cpPeriod)
-        switch (period.type) {
-          case 'Y':
-            return {type: target, segment: splitedPeriod ? splitedPeriod[3] : currentSegmentIdx, year: splitedPeriod ? splitedPeriod[2] : period.year}
-          case 'YH':
-            return {type: target, segment: splitedPeriod ? splitedPeriod[3] : period.segment === 2 ? 6 : 1, year: splitedPeriod ? splitedPeriod[2] : period.year}
-          case 'YQ':
-            return {type: target, segment: splitedPeriod ? splitedPeriod[3] : period.segment === 2 ? 3 : period.segment === 3 ? 6 : period.segment === 4 ? 9 : 1, year: splitedPeriod ? splitedPeriod[2] : period.year}
-          case 'D':
-            return {type: target, segment: dayOfYearToDate(period.year, period.segment).getMonth() + 1, year: period.year}
-          default:
-            return period
-        }
-      case 'YQ':
-        switch (period.type) {
-          case 'Y':
-            return {type: target, segment: Math.ceil((cpPeriod ? splitCpPeriod(cpPeriod)[3] : currentSegmentIdx) / 3), year: period.year}
-          case 'YH':
-            return {type: target, segment: period.segment === 2 ? 3 : 1, year: period.year}
-          case 'YM':
-            return {type: target, segment: Math.ceil(period.segment / 3), year: period.year}
-          case 'D':
-            return {type: target, segment: Math.ceil((dayOfYearToDate(period.year, period.segment).getMonth() + 1) / 3), year: period.year}
-          default:
-            return period
-        }
-      case 'YH':
-        switch (period.type) {
-          case 'Y':
-            return {type: target, segment: Math.max(1, Math.ceil((cpPeriod ? splitCpPeriod(cpPeriod)[3] : currentSegmentIdx) / 6)), year: period.year}
-          case 'YQ':
-            return {type: target, segment: Math.max(1, Math.ceil(period.segment / 2)), year: period.year}
-          case 'YM':
-            return {type: target, segment: Math.max(1, Math.ceil(period.segment / 6)), year: period.year}
-          case 'D':
-            return {type: target, segment: Math.max(1, Math.ceil((dayOfYearToDate(period.year, period.segment).getMonth() + 1) / 6)), year: period.year}
-          default:
-            return period
-        }
-      default: return period
+// First and last day (local 00:00) of a period.
+const periodRange = (period: SelectedPeriod): [Date, Date] => {
+  const {year, segment} = period
+  switch (period.type) {
+    case 'D': {
+      const d = dayOfYearToDate(year, segment)
+      return [d, d]
     }
+    case 'YM': return [new Date(year, segment - 1, 1), new Date(year, segment, 0)]
+    case 'YQ': return [new Date(year, (segment - 1) * 3, 1), new Date(year, segment * 3, 0)]
+    case 'YH': return [new Date(year, (segment - 1) * 6, 1), new Date(year, segment * 6, 0)]
+    default: return [new Date(year, 0, 1), new Date(year, 11, 31)]
   }
-  return undefined
+}
+
+// The period of type target that a switch from period opens on: the one with the metering point's last data
+// (cpPeriod.end), but not later than period, so a switch stays inside the chosen period (decision 02.12.2026).
+// The day view opens at most on yesterday, the others at most on today: today's data is still incomplete. If the
+// data ends before period, the switch opens on the last data. Without a known end it uses yesterday/today.
+export const createNewPeriod = (period: SelectedPeriod | undefined, target: ReportType, cpPeriod?: CpPeriodType) => {
+  if (period === undefined) return undefined
+  if (target === 'Y') return {type: target, segment: 0, year: period.year}
+  const now = new Date()
+  const cap = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (target === 'D' ? 1 : 0))
+  const end = lastDataDay(cpPeriod)
+  const last = end && end.getTime() < cap.getTime() ? end : cap
+  const [first, periodEnd] = periodRange(period)
+  const day = last.getTime() < first.getTime() || last.getTime() < periodEnd.getTime() ? last : periodEnd
+  const month = day.getMonth() + 1
+  switch (target) {
+    case 'D': return {type: target, year: day.getFullYear(), segment: dateToDayOfYear(day)}
+    case 'YM': return {type: target, year: day.getFullYear(), segment: month}
+    case 'YQ': return {type: target, year: day.getFullYear(), segment: Math.ceil(month / 3)}
+    case 'YH': return {type: target, year: day.getFullYear(), segment: Math.ceil(month / 6)}
+    default: return period
+  }
 }
 
 export const calcCurrentPeriod = (period: SelectedPeriod) => {
