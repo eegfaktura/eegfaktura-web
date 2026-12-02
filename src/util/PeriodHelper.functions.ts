@@ -1,5 +1,5 @@
 import {ReportType, SelectedPeriod} from "../models/energy.model";
-import {getPeriodSegment, seasonRange} from "./Helper.util";
+import {getPeriodSegment, periodRange, seasonRange} from "./Helper.util";
 import moment from "moment";
 
 // A month counted from year 0, to compare months across years.
@@ -94,6 +94,12 @@ export const transformPeriodFromSegment = (targetType: SwitchTarget, selected: S
   // from a day, that day (a longer type then contains it)
   if (selected.type === 'YS') date = moment([period.year, period.segment - 1, 1])
   if (selected.type === 'D') date = moment([period.year, 0, 1]).dayOfYear(period.segment)
+  // otherwise the given date held within the chosen period: a date before it (the first days of a period, whose data
+  // still end in the one before) or after it then gives its first or last segment, so a switch never leaves it
+  if (selected.type !== 'YS' && selected.type !== 'D') {
+    const [first, last] = periodRange(selected)
+    date = moment(new Date(Math.min(Math.max(date.toDate().getTime(), first.getTime()), last.getTime())))
+  }
   switch (targetType) {
     case 'D': return {type: 'D', segment: date.dayOfYear(), year: period.year} as SelectedPeriod
     case 'Y': return {type: targetType, segment: 0, year: period.year} as SelectedPeriod
