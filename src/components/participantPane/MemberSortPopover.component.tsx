@@ -1,29 +1,54 @@
 import React, {FC, useState} from "react";
-import {IonButton, IonButtons, IonCheckbox, IonItem, IonList, IonListHeader, IonNote, IonRadio, IonRadioGroup} from "@ionic/react";
+import {
+  IonButton,
+  IonButtons,
+  IonCheckbox,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonNote,
+  IonRadio,
+  IonRadioGroup,
+  IonSegment,
+  IonSegmentButton
+} from "@ionic/react";
 import {useLocale} from "../../store/hook/useLocale";
-import {EnergySortState, isEnergySort, MEMBER_SORT_OPTIONS, MemberSort} from "./participantSort";
+import {
+  EnergySortState,
+  hasDirection,
+  isEnergySort,
+  MEMBER_SORT_OPTIONS,
+  MemberSort,
+  MemberSortChoice,
+  sortDirectionKey
+} from "./participantSort";
 
 import "./MemberSortPopover.component.scss"
 
 // The sort choice of the member list (platform#214). Not an alert: an Ionic alert cannot mix radio buttons with a
-// checkbox. The choice is applied with "Übernehmen" only.
+// checkbox. Each criterion once, its direction below, named the way the list shows it. The choice is applied with
+// "Übernehmen" only.
 interface MemberSortPopoverProps {
-  memberSort: MemberSort
+  memberSort: MemberSortChoice
   actionFirst: boolean
   energySort: EnergySortState
-  onApply: (memberSort: MemberSort, actionFirst: boolean) => void
+  onApply: (memberSort: MemberSortChoice, actionFirst: boolean) => void
   onDismiss: () => void
 }
 
 const MemberSortPopover: FC<MemberSortPopoverProps> = ({memberSort, actionFirst, energySort, onApply, onDismiss}) => {
   const {t} = useLocale("common")
-  const [sort, setSort] = useState<MemberSort>(memberSort)
+  const [choice, setChoice] = useState<MemberSortChoice>(memberSort)
   const [first, setFirst] = useState<boolean>(actionFirst)
+  const directed = hasDirection(choice.sort)
 
   return (
     <IonList lines="none" className="member-sort-popover">
       <IonListHeader>{t('meterlist.sort_header')}</IonListHeader>
-      <IonRadioGroup value={sort} onIonChange={e => setSort(e.detail.value)}>
+      {/* another criterion starts in its usual direction */}
+      <IonRadioGroup value={choice.sort}
+                     onIonChange={e => setChoice({sort: e.detail.value as MemberSort, reversed: false})}>
         {MEMBER_SORT_OPTIONS.filter(o => !(isEnergySort(o) && energySort === 'hidden')).map(o => (
           <IonItem key={o}>
             <IonRadio value={o} labelPlacement="end" justify="start"
@@ -35,13 +60,30 @@ const MemberSortPopover: FC<MemberSortPopoverProps> = ({memberSort, actionFirst,
         <IonItem>
           <IonNote className="ion-text-wrap">{t('meterlist.sort_energy_hint')}</IonNote>
         </IonItem>}
+      <IonListHeader>{t('meterlist.sort_direction')}</IonListHeader>
+      <IonItem>
+        <IonSegment value={choice.reversed ? 'reversed' : 'usual'} disabled={!directed}
+                    aria-label={t('meterlist.sort_direction')}
+                    onIonChange={e => e.detail.value && setChoice({...choice, reversed: e.detail.value === 'reversed'})}>
+          <IonSegmentButton value="usual">
+            <IonLabel>{t(sortDirectionKey(choice.sort, false))}</IonLabel>
+          </IonSegmentButton>
+          <IonSegmentButton value="reversed">
+            <IonLabel>{directed ? t(sortDirectionKey(choice.sort, true)) : '–'}</IonLabel>
+          </IonSegmentButton>
+        </IonSegment>
+      </IonItem>
+      {!directed &&
+        <IonItem>
+          <IonNote className="ion-text-wrap">{t('meterlist.sort_direction_none')}</IonNote>
+        </IonItem>}
       <IonItem>
         <IonCheckbox checked={first} labelPlacement="end" justify="start"
                      onIonChange={e => setFirst(e.detail.checked)}>{t('meterlist.sort_action_first')}</IonCheckbox>
       </IonItem>
       <IonButtons style={{justifyContent: "flex-end"}}>
         <IonButton onClick={onDismiss}>{t('meterlist.cancel')}</IonButton>
-        <IonButton onClick={() => onApply(sort, first)}>{t('meterlist.apply')}</IonButton>
+        <IonButton onClick={() => onApply(choice, first)}>{t('meterlist.apply')}</IonButton>
       </IonButtons>
     </IonList>
   )

@@ -1,17 +1,17 @@
 import {useMemo} from "react";
 import {EegParticipant} from "../../models/members.model";
 import {filterMeters} from "./ParticipantPane.functions";
-import {MemberSort, sortMembers} from "./participantSort";
+import {MemberSortChoice, sortMembers} from "./participantSort";
 import {filterMembers, toMemberFilter} from "./memberFilter.functions";
 
 interface SortParticipantProps {
   participants: EegParticipant[],
-  memberSort: MemberSort,
+  memberSort: MemberSortChoice,
   actionFirst: boolean,
 }
 export const sortParticipants = (options: SortParticipantProps) => {
-  const {participants, memberSort, actionFirst} = options
-  return useMemo(() => sortMembers(participants, memberSort, actionFirst), [participants, memberSort, actionFirst])
+  const {participants, memberSort: {sort, reversed}, actionFirst} = options
+  return useMemo(() => sortMembers(participants, sort, actionFirst, reversed), [participants, sort, reversed, actionFirst])
 }
 
 interface FilterParticipantProps {
@@ -21,17 +21,17 @@ interface FilterParticipantProps {
   hideProducers: boolean,
   hideConsumers: boolean,
   hideMeter: boolean,
-  memberSort: MemberSort,
+  memberSort: MemberSortChoice,
   actionFirst: boolean,
 }
 export const filterParticipant = (options: FilterParticipantProps) => {
-  const {selectedFilter, sortedParticipants, participants, hideConsumers, hideProducers, hideMeter, memberSort, actionFirst} = options
+  const {selectedFilter, sortedParticipants, participants, hideConsumers, hideProducers, hideMeter, memberSort: {sort, reversed}, actionFirst} = options
   return useMemo(() => {
     if (selectedFilter === 'period') {
       return filterMeters(sortedParticipants, hideProducers, hideConsumers, hideMeter /*!(hideProducers || hideConsumers)*/)
     }
     // sorted with all metering points of a member, then filtered: the order does not depend on the filter
-    return filterMembers(sortMembers(participants, memberSort, actionFirst), toMemberFilter(selectedFilter),
+    return filterMembers(sortMembers(participants, sort, actionFirst, reversed), toMemberFilter(selectedFilter),
       hideProducers, hideConsumers)
-  }, [selectedFilter, participants, sortedParticipants, hideConsumers, hideProducers, hideMeter, memberSort, actionFirst])
+  }, [selectedFilter, participants, sortedParticipants, hideConsumers, hideProducers, hideMeter, sort, reversed, actionFirst])
 }

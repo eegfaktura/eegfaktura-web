@@ -2,17 +2,33 @@ import {EegParticipant} from "../../models/members.model";
 import {Metering} from "../../models/meteringpoint.model";
 import {debitInstrument} from "../../util/MandateReference.util";
 
-// Sort options of the member list (platform#214, energy platform#259). The first one is the default.
-export type MemberSort = 'participantNumber' | 'lastname' | 'firstname' | 'sinceNewest' | 'sinceOldest'
-  | 'activeSince' | 'debitType' | 'city' | 'energyHighest' | 'energyLowest'
+// Sort criteria of the member list (platform#214, energy platform#259). The first one is the default.
+export type MemberSort = 'participantNumber' | 'lastname' | 'firstname' | 'since' | 'activeSince' | 'debitType'
+  | 'city' | 'energy'
 
 export const MEMBER_SORT_OPTIONS: MemberSort[] =
-  ['participantNumber', 'lastname', 'firstname', 'sinceNewest', 'sinceOldest', 'activeSince', 'debitType', 'city',
-    'energyHighest', 'energyLowest']
+  ['participantNumber', 'lastname', 'firstname', 'since', 'activeSince', 'debitType', 'city', 'energy']
 
-export const DEFAULT_MEMBER_SORT: MemberSort = 'participantNumber'
+/**
+ * A criterion and its direction: not reversed is the usual one of the criterion (numbers and names ascending, dates
+ * newest and energy largest first), reversed the other one. Empty values stay at the end in both directions; for the
+ * energy a metering point without values counts as 0 kWh (platform#259), so it comes first when smallest first.
+ */
+export interface MemberSortChoice {
+  sort: MemberSort
+  reversed: boolean
+}
 
-export const isEnergySort = (sort: MemberSort) => sort === 'energyHighest' || sort === 'energyLowest'
+export const DEFAULT_MEMBER_SORT: MemberSortChoice = {sort: 'participantNumber', reversed: false}
+
+export const isEnergySort = (sort: MemberSort) => sort === 'energy'
+
+// The order of the debit types has one sensible direction only.
+export const hasDirection = (sort: MemberSort) => sort !== 'debitType'
+
+/** The text key naming a direction the way the list shows it, e.g. „A → Z“ or „neueste zuerst“. */
+export const sortDirectionKey = (sort: MemberSort, reversed: boolean) =>
+  'meterlist.sort_dir_' + sort + (reversed ? '_reversed' : '')
 
 // The energy sorts (decided 14.11.2026 with Harald): not offered in „Nur Mitglieder“ (no metering points shown), and
 // greyed out until „Nur Erzeuger“ or „Nur Verbraucher“ says which energy counts.
@@ -22,15 +38,18 @@ export const energySortState = (hideMeter: boolean, hideProducers: boolean, hide
   hideMeter ? 'hidden' : hideProducers || hideConsumers ? 'available' : 'disabled'
 
 /** The sort the list uses: a chosen energy sort counts only while it is available, else the default. */
-export const effectiveMemberSort = (sort: MemberSort, state: EnergySortState): MemberSort =>
-  isEnergySort(sort) && state !== 'available' ? DEFAULT_MEMBER_SORT : sort
+export const effectiveMemberSort = (choice: MemberSortChoice, state: EnergySortState): MemberSortChoice =>
+  isEnergySort(choice.sort) && state !== 'available' ? DEFAULT_MEMBER_SORT : choice
 
 /**
  * The sort to keep when the menu is applied: while a chosen energy sort waits, the menu shows the sort in use;
  * applied unchanged (e.g. only the action toggle changed), the energy sort stays chosen.
  */
-export const appliedMemberSort = (chosen: MemberSort, applied: MemberSort, state: EnergySortState): MemberSort =>
-  applied === effectiveMemberSort(chosen, state) ? chosen : applied
+export const appliedMemberSort = (chosen: MemberSortChoice, applied: MemberSortChoice,
+                                  state: EnergySortState): MemberSortChoice => {
+  const shown = effectiveMemberSort(chosen, state)
+  return applied.sort === shown.sort && applied.reversed === shown.reversed ? chosen : applied
+}
 
 // German collation, case-insensitive, umlauts right after their base letter, digits compared as numbers ("2" < "10")
 const collator = new Intl.Collator('de', {sensitivity: 'accent', numeric: true})
@@ -38,11 +57,11 @@ const collator = new Intl.Collator('de', {sensitivity: 'accent', numeric: true})
 type Compare = (a: EegParticipant, b: EegParticipant) => number
 
 // Empty values always go to the end, in both directions.
-const byText = (value: (p: EegParticipant) => string | undefined): Compare => (a, b) => {
+const byText = (value: (p: EegParticipant) => string | undefined, reversed = false): Compare => (a, b) => {
   const va = value(a)?.trim() ?? ""
   const vb = value(b)?.trim() ?? ""
   if (!va || !vb) return (va ? 0 : 1) - (vb ? 0 : 1)
-  return collator.compare(va, vb)
+  return reversed ? collator.compare(vb, va) : collator.compare(va, vb)
 }
 
 const time = (d: unknown) => {
@@ -65,25 +84,35 @@ const firstActiveSince = (p: EegParticipant) => (p.meters ?? [])
 
 const DEBIT_RANK = {CORE: 0, B2B: 1, NONE: 2, UNSET: 3}
 
-const lastname = byText(p => p.lastname)
-const firstname = byText(p => p.firstname)
-const byName: Compare = (a, b) => lastname(a, b) || firstname(a, b)
-const city = byText(p => p.residentAddress?.city)
-const byNumber = byText(p => p.participantNumber)
+const lastname = (reversed = false) => byText(p => p.lastname, reversed)
+const firstname = (reversed = false) => byText(p => p.firstname, reversed)
+const byName = (reversed = false): Compare => {
+  const last = lastname(reversed)
+  const first = firstname(reversed)
+  return (a, b) => last(a, b) || first(a, b)
+}
+const nameAscending = byName()
 
-const compareBy: Record<MemberSort, Compare> = {
-  participantNumber: byNumber,
+// The compare of a criterion in its direction; ties of the debit type and the city by name, always A → Z.
+const compareBy: Record<MemberSort, (reversed: boolean) => Compare> = {
+  participantNumber: reversed => byText(p => p.participantNumber, reversed),
   lastname: byName,
-  firstname: (a, b) => firstname(a, b) || lastname(a, b),
-  sinceNewest: byTime(p => time(p.participantSince), true),
-  sinceOldest: byTime(p => time(p.participantSince), false),
-  activeSince: byTime(firstActiveSince, true),
-  debitType: (a, b) => DEBIT_RANK[debitInstrument(a.accountInfo?.sepaDirectDebit)]
-    - DEBIT_RANK[debitInstrument(b.accountInfo?.sepaDirectDebit)] || byName(a, b),
-  city: (a, b) => city(a, b) || byName(a, b),
+  firstname: reversed => {
+    const first = firstname(reversed)
+    const last = lastname(reversed)
+    return (a, b) => first(a, b) || last(a, b)
+  },
+  since: reversed => byTime(p => time(p.participantSince), !reversed),
+  activeSince: reversed => byTime(firstActiveSince, !reversed),
+  // one order only (hasDirection)
+  debitType: () => (a, b) => DEBIT_RANK[debitInstrument(a.accountInfo?.sepaDirectDebit)]
+    - DEBIT_RANK[debitInstrument(b.accountInfo?.sepaDirectDebit)] || nameAscending(a, b),
+  city: reversed => {
+    const city = byText(p => p.residentAddress?.city, reversed)
+    return (a, b) => city(a, b) || nameAscending(a, b)
+  },
   // the energy order is applied on the shown list (sortByEnergy); here the member number, its tie-break
-  energyHighest: byNumber,
-  energyLowest: byNumber,
+  energy: () => byText(p => p.participantNumber),
 }
 
 // The groups of the former list order: members that are not active first, then members with a metering point that is
@@ -103,8 +132,9 @@ export const consumersFirst = (p: EegParticipant): EegParticipant => {
  * Sorts the members, stable, returns a new array. With actionFirst, members needing an action stay on top and the sort
  * applies within the groups; without, it is the pure sort over all members. Metering points: consumers first.
  */
-export const sortMembers = (participants: EegParticipant[], sort: MemberSort, actionFirst: boolean = true) => {
-  const compare = compareBy[sort] ?? compareBy[DEFAULT_MEMBER_SORT]
+export const sortMembers = (participants: EegParticipant[], sort: MemberSort, actionFirst: boolean = true,
+                            reversed: boolean = false) => {
+  const compare = (compareBy[sort] ?? compareBy[DEFAULT_MEMBER_SORT.sort])(reversed)
   return participants
     .map(consumersFirst)
     .sort((a, b) => (actionFirst ? actionRank(a) - actionRank(b) : 0) || compare(a, b))
@@ -120,13 +150,13 @@ export type MeterEnergy = Record<string, Record<string, number>>
  * member. With actionFirst the entries needing an action stay on top, judged by the shown metering points.
  */
 export const sortByEnergy = (participants: EegParticipant[], energy: MeterEnergy,
-                             sort: 'energyHighest' | 'energyLowest',
-                             {perMeter, actionFirst}: {perMeter: boolean, actionFirst: boolean}): EegParticipant[] => {
+                             {perMeter, actionFirst, reversed}: {perMeter: boolean, actionFirst: boolean, reversed: boolean}): EegParticipant[] => {
   const kWh = (p: EegParticipant, m: Metering) => {
     const v = energy[p.id]?.[m.meteringPoint]
     return v === undefined || isNaN(v) ? 0 : v
   }
-  const order = sort === 'energyHighest' ? -1 : 1
+  // largest first, reversed smallest first
+  const order = reversed ? 1 : -1
   const entries = perMeter
     ? participants.flatMap(p => (p.meters ?? []).map(m => ({p: {...p, meters: [m]}, value: kWh(p, m)})))
     : participants.map(p => {
@@ -141,7 +171,16 @@ export const sortByEnergy = (participants: EegParticipant[], energy: MeterEnergy
 // Each viewer's choice is kept in the browser. Storage can be missing or blocked: then it is the default. A value that
 // is no longer an option ("standard" of 1.9.0) also falls back to the default.
 export const MEMBER_SORT_KEY = "eegfaktura.memberSort"
+export const MEMBER_SORT_REVERSED_KEY = "eegfaktura.memberSortReversed"
 export const MEMBER_ACTION_FIRST_KEY = "eegfaktura.memberSortActionFirst"
+
+// Up to 1.34.0 the direction was part of the stored sort.
+const FORMER_SORTS = new Map<string, MemberSortChoice>([
+  ["sinceNewest", {sort: 'since', reversed: false}],
+  ["sinceOldest", {sort: 'since', reversed: true}],
+  ["energyHighest", {sort: 'energy', reversed: false}],
+  ["energyLowest", {sort: 'energy', reversed: true}],
+])
 
 const read = (key: string) => {
   try {
@@ -159,12 +198,18 @@ const write = (key: string, value: string) => {
   }
 }
 
-export const readMemberSort = (): MemberSort => {
+export const readMemberSort = (): MemberSortChoice => {
   const value = read(MEMBER_SORT_KEY)
-  return MEMBER_SORT_OPTIONS.find(o => o === value) ?? DEFAULT_MEMBER_SORT
+  const former = value === null ? undefined : FORMER_SORTS.get(value)
+  if (former) return former
+  const sort = MEMBER_SORT_OPTIONS.find(o => o === value)
+  return sort ? {sort, reversed: hasDirection(sort) && read(MEMBER_SORT_REVERSED_KEY) === "true"} : DEFAULT_MEMBER_SORT
 }
 
-export const writeMemberSort = (sort: MemberSort) => write(MEMBER_SORT_KEY, sort)
+export const writeMemberSort = (choice: MemberSortChoice) => {
+  write(MEMBER_SORT_KEY, choice.sort)
+  write(MEMBER_SORT_REVERSED_KEY, String(choice.reversed))
+}
 
 // default on: only a stored "false" turns it off
 export const readActionFirst = (): boolean => read(MEMBER_ACTION_FIRST_KEY) !== "false"

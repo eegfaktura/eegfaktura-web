@@ -13,7 +13,7 @@ const member = (id: string, meters: Metering[], status = "ACTIVE") => ({id, stat
 const run = (selectedFilter: string, participants: EegParticipant[], hideProducers = false, hideConsumers = false) =>
   renderHook(() => filterParticipant({
     selectedFilter, participants, sortedParticipants: participants,
-    hideProducers, hideConsumers, hideMeter: true, memberSort: "participantNumber", actionFirst: false,
+    hideProducers, hideConsumers, hideMeter: true, memberSort: {sort: "participantNumber", reversed: false}, actionFirst: false,
   })).result.current
 
 const view = (list: EegParticipant[]) => list.map(p => p.id + ":" + p.meters.map(m => m.meteringPoint).join(","))
@@ -89,7 +89,7 @@ describe("filterParticipant 'all' / 'active' / 'inactive' (platform#214)", () =>
   it("sorts with all metering points of a member: action grouping and consumers first", () => {
     const sorted = renderHook(() => filterParticipant({
       selectedFilter: "all", participants: list, sortedParticipants: list,
-      hideProducers: false, hideConsumers: false, hideMeter: true, memberSort: "participantNumber", actionFirst: true,
+      hideProducers: false, hideConsumers: false, hideMeter: true, memberSort: {sort: "participantNumber", reversed: false}, actionFirst: true,
     })).result.current
     expect(view(sorted)).toEqual([
       "newWithMeter:AT7", "waiting:", "mixed:AT1,AT2,AT3", "onlyRejected:AT4", "left:AT5", "producer:AT6"])
@@ -101,7 +101,7 @@ describe("filterParticipant 'period'", () => {
     const list = [member("a", [meter("AT1", "ACTIVE", "GENERATION")]), member("b", [meter("AT2", "ACTIVE")])]
     const result = renderHook(() => filterParticipant({
       selectedFilter: "period", participants: [], sortedParticipants: list,
-      hideProducers: true, hideConsumers: false, hideMeter: false, memberSort: "participantNumber", actionFirst: true,
+      hideProducers: true, hideConsumers: false, hideMeter: false, memberSort: {sort: "participantNumber", reversed: false}, actionFirst: true,
     })).result.current
     expect(view(result)).toEqual(["b:AT2"])
   })

@@ -11,7 +11,7 @@ import './FilterSegment.component.scss'
 import {eegFilterList} from "../../eegIcons";
 import {useLocale} from "../../store/hook/useLocale";
 import {swapVertical} from "ionicons/icons";
-import {EnergySortState, MemberSort} from "./participantSort";
+import {EnergySortState, hasDirection, MemberSortChoice, sortDirectionKey} from "./participantSort";
 import {MEMBER_FILTER_OPTIONS, MemberFilter} from "./memberFilter.functions";
 import MemberSortPopover from "./MemberSortPopover.component";
 
@@ -23,10 +23,10 @@ export const MEMBER_VIEW_OPTIONS: MemberView[] = ['period', ...MEMBER_FILTER_OPT
 interface FilterSegmentProps {
   selectedOption: string;
   setSelectedOption: (option: string) => void;
-  memberSort: MemberSort;
+  memberSort: MemberSortChoice;
   actionFirst: boolean;
   energySort: EnergySortState;
-  setMemberSort: (sort: MemberSort, actionFirst: boolean) => void;
+  setMemberSort: (sort: MemberSortChoice, actionFirst: boolean) => void;
 }
 
 const FilterSegmentComponent: FC<FilterSegmentProps> = ({selectedOption, setSelectedOption, memberSort, actionFirst, energySort, setMemberSort}) => {
@@ -36,7 +36,7 @@ const FilterSegmentComponent: FC<FilterSegmentProps> = ({selectedOption, setSele
     memberSort,
     actionFirst,
     energySort,
-    onApply: (sort: MemberSort, first: boolean) => {
+    onApply: (sort: MemberSortChoice, first: boolean) => {
       setMemberSort(sort, first)
       dismissSortPopover()
     },
@@ -69,7 +69,8 @@ const FilterSegmentComponent: FC<FilterSegmentProps> = ({selectedOption, setSele
   }
 
   const viewLabel = t('meterlist.filter_text_' + selectedOption)
-  const sortLabel = t('meterlist.sort_header') + ' ' + t('meterlist.sort_' + memberSort)
+  const sortLabel = t('meterlist.sort_header') + ' ' + t('meterlist.sort_' + memberSort.sort)
+    + (hasDirection(memberSort.sort) ? ', ' + t(sortDirectionKey(memberSort.sort, memberSort.reversed)) : '')
 
   return (
     <div className="period-filter-menu">

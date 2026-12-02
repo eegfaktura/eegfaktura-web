@@ -4,6 +4,8 @@ import {Metering} from "../../../models/meteringpoint.model";
 import {
   MEMBER_ACTION_FIRST_KEY,
   MEMBER_SORT_KEY,
+  MEMBER_SORT_REVERSED_KEY,
+  MemberSort,
   readActionFirst,
   readMemberSort,
   sortMembers,
@@ -113,8 +115,8 @@ describe("sortMembers", () => {
       member("bad", {participantSince: "kein Datum" as unknown as Date}),
       member("2024", {participantSince: "2024-01-15" as unknown as Date}),
     ]
-    expect(ids(sortMembers(list, "sinceNewest"))).toEqual(["2024", "2023", "2021", "none", "bad"])
-    expect(ids(sortMembers(list, "sinceOldest"))).toEqual(["2021", "2023", "2024", "none", "bad"])
+    expect(ids(sortMembers(list, "since"))).toEqual(["2024", "2023", "2021", "none", "bad"])
+    expect(ids(sortMembers(list, "since", true, true))).toEqual(["2021", "2023", "2024", "none", "bad"])
   })
 
   it("keeps members needing an action on top and sorts within both groups", () => {
@@ -152,16 +154,36 @@ describe("member sort storage", () => {
   beforeEach(() => localStorage.clear())
 
   it("is the member number when nothing, the former 'standard' or an unknown value is stored", () => {
-    expect(readMemberSort()).toBe("participantNumber")
+    expect(readMemberSort()).toEqual({sort: "participantNumber", reversed: false})
     localStorage.setItem(MEMBER_SORT_KEY, "standard")
-    expect(readMemberSort()).toBe("participantNumber")
+    expect(readMemberSort()).toEqual({sort: "participantNumber", reversed: false})
     localStorage.setItem(MEMBER_SORT_KEY, "shoeSize")
-    expect(readMemberSort()).toBe("participantNumber")
+    expect(readMemberSort()).toEqual({sort: "participantNumber", reversed: false})
+    localStorage.setItem(MEMBER_SORT_KEY, "toString")
+    expect(readMemberSort()).toEqual({sort: "participantNumber", reversed: false})
   })
 
   it("keeps a stored choice of 1.9.0", () => {
     localStorage.setItem(MEMBER_SORT_KEY, "lastname")
-    expect(readMemberSort()).toBe("lastname")
+    expect(readMemberSort()).toEqual({sort: "lastname", reversed: false})
+  })
+
+  it("reads a sort stored up to 1.34.0 with the direction in its name", () => {
+    for (const [stored, sort, reversed] of [["sinceNewest", "since", false], ["sinceOldest", "since", true],
+      ["energyHighest", "energy", false], ["energyLowest", "energy", true]] as const) {
+      localStorage.setItem(MEMBER_SORT_KEY, stored)
+      expect(readMemberSort()).toEqual({sort, reversed})
+    }
+  })
+
+  it("keeps the direction, not for the debit type", () => {
+    writeMemberSort({sort: "city", reversed: true})
+    expect(readMemberSort()).toEqual({sort: "city", reversed: true})
+    localStorage.setItem(MEMBER_SORT_KEY, "debitType")
+    expect(readMemberSort()).toEqual({sort: "debitType", reversed: false})
+    localStorage.setItem(MEMBER_SORT_REVERSED_KEY, "garbage")
+    localStorage.setItem(MEMBER_SORT_KEY, "city")
+    expect(readMemberSort()).toEqual({sort: "city", reversed: false})
   })
 
   it("keeps members needing an action on top unless it was switched off", () => {
@@ -175,8 +197,84 @@ describe("member sort storage", () => {
   })
 
   it("reads back the stored choice", () => {
-    writeMemberSort("sinceOldest")
-    expect(readMemberSort()).toBe("sinceOldest")
+    writeMemberSort({sort: "since", reversed: true})
+    expect(readMemberSort()).toEqual({sort: "since", reversed: true})
+    writeMemberSort({sort: "since", reversed: false})
+    expect(readMemberSort()).toEqual({sort: "since", reversed: false})
+  })
+})
+
+describe("sortMembers: the other direction", () => {
+  const sorted = (list: EegParticipant[], sort: MemberSort) => ids(sortMembers(list, sort, false, true))
+
+  it("member numbers 9 → 1 as numbers, empty numbers still at the end", () => {
+    const list = [
+      member("n10", {participantNumber: "10"}),
+      member("none", {participantNumber: ""}),
+      member("n2", {participantNumber: "2"}),
+      member("n007", {participantNumber: "007"}),
+    ]
+    expect(sorted(list, "participantNumber")).toEqual(["n10", "n007", "n2", "none"])
+  })
+
+  it("last names Z → A, equal last names by first name Z → A, empty last names still at the end", () => {
+    const list = [
+      member("noLast", {firstname: "Anna"}),
+      member("maxHuber", {firstname: "Max", lastname: "Huber"}),
+      member("annaHuber", {firstname: "Anna", lastname: "Huber"}),
+      member("oesterle", {lastname: "Österle"}),
+      member("huberNoFirst", {lastname: "Huber"}),
+    ]
+    expect(sorted(list, "lastname")).toEqual(["oesterle", "maxHuber", "annaHuber", "huberNoFirst", "noLast"])
+  })
+
+  it("first names Z → A, empty first names still at the end", () => {
+    const list = [
+      member("empty", {firstname: "", lastname: "Adam"}),
+      member("eva", {firstname: "Eva"}),
+      member("aeon", {firstname: "Äon"}),
+    ]
+    expect(sorted(list, "firstname")).toEqual(["eva", "aeon", "empty"])
+  })
+
+  it("'Aktiv ab' oldest first, none still at the end", () => {
+    const since = (activeSince: string | undefined) =>
+      meter("ACTIVE", {participantState: {activeSince} as unknown as Metering["participantState"]} as Partial<Metering>)
+    const list = [
+      member("none", {meters: [since(undefined)]}),
+      member("2025", {meters: [since("2025-01-01")]}),
+      member("2022", {meters: [since("2022-06-01")]}),
+    ]
+    expect(sorted(list, "activeSince")).toEqual(["2022", "2025", "none"])
+  })
+
+  it("cities Z → A, members of one city still A → Z, empty cities at the end", () => {
+    const city = (c: string | undefined, lastname: string) =>
+      ({lastname, residentAddress: {city: c}} as Partial<EegParticipant>)
+    const list = [
+      member("empty", city("", "Aigner")),
+      member("linzB", city("Linz", "Berger")),
+      member("wien", city("Wien", "Zach")),
+      member("linzA", city("Linz", "Auer")),
+    ]
+    expect(sorted(list, "city")).toEqual(["wien", "linzA", "linzB", "empty"])
+  })
+
+  it("has one order only for the debit type", () => {
+    const debit = (sepaDirectDebit: string, lastname: string) =>
+      ({lastname, accountInfo: {sepaDirectDebit}} as Partial<EegParticipant>)
+    const list = [member("none", debit("NONE", "A")), member("core", debit("CORE", "B")), member("b2b", debit("B2B", "C"))]
+    expect(sorted(list, "debitType")).toEqual(["core", "b2b", "none"])
+  })
+
+  it("keeps members needing an action on top, the other direction within the groups", () => {
+    const list = [
+      member("okA", {lastname: "Auer"}),
+      member("openB", {lastname: "Berger", meters: [meter("INVALID")]}),
+      member("okZ", {lastname: "Zach"}),
+      member("openY", {lastname: "Yilmaz", meters: [meter("NEW")]}),
+    ]
+    expect(ids(sortMembers(list, "lastname", true, true))).toEqual(["openY", "openB", "okZ", "okA"])
   })
 })
 

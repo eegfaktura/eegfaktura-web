@@ -6,6 +6,8 @@ import {
   DEFAULT_MEMBER_SORT,
   effectiveMemberSort,
   energySortState,
+  MemberSort,
+  MemberSortChoice,
   MeterEnergy,
   sortByEnergy,
 } from "../../../components/participantPane/participantSort";
@@ -37,30 +39,35 @@ describe("energySortState", () => {
   })
 })
 
+const choice = (sort: MemberSort, reversed = false): MemberSortChoice => ({sort, reversed})
+
 describe("effectiveMemberSort", () => {
-  it("keeps an energy sort while it is available", () => {
-    expect(effectiveMemberSort("energyHighest", "available")).toBe("energyHighest")
+  it("keeps an energy sort with its direction while it is available", () => {
+    expect(effectiveMemberSort(choice("energy"), "available")).toEqual(choice("energy"))
+    expect(effectiveMemberSort(choice("energy", true), "available")).toEqual(choice("energy", true))
   })
 
-  it("uses the default while an energy sort is not available", () => {
-    expect(effectiveMemberSort("energyLowest", "disabled")).toBe(DEFAULT_MEMBER_SORT)
-    expect(effectiveMemberSort("energyHighest", "hidden")).toBe(DEFAULT_MEMBER_SORT)
+  it("uses the default, not reversed, while an energy sort is not available", () => {
+    expect(effectiveMemberSort(choice("energy", true), "disabled")).toEqual(DEFAULT_MEMBER_SORT)
+    expect(effectiveMemberSort(choice("energy"), "hidden")).toEqual(DEFAULT_MEMBER_SORT)
   })
 
   it("leaves the other sorts unchanged", () => {
-    expect(effectiveMemberSort("city", "disabled")).toBe("city")
+    expect(effectiveMemberSort(choice("city", true), "disabled")).toEqual(choice("city", true))
   })
 })
 
 describe("appliedMemberSort", () => {
   it("keeps a waiting energy sort when the menu is applied unchanged", () => {
-    expect(appliedMemberSort("energyHighest", DEFAULT_MEMBER_SORT, "disabled")).toBe("energyHighest")
+    expect(appliedMemberSort(choice("energy", true), DEFAULT_MEMBER_SORT, "disabled")).toEqual(choice("energy", true))
   })
 
-  it("takes another sort picked in the menu", () => {
-    expect(appliedMemberSort("energyHighest", "city", "disabled")).toBe("city")
-    expect(appliedMemberSort("energyHighest", "energyLowest", "available")).toBe("energyLowest")
-    expect(appliedMemberSort("city", "lastname", "available")).toBe("lastname")
+  it("takes another sort or direction picked in the menu", () => {
+    expect(appliedMemberSort(choice("energy"), choice("city"), "disabled")).toEqual(choice("city"))
+    expect(appliedMemberSort(choice("energy"), choice("participantNumber", true), "disabled"))
+      .toEqual(choice("participantNumber", true))
+    expect(appliedMemberSort(choice("energy"), choice("energy", true), "available")).toEqual(choice("energy", true))
+    expect(appliedMemberSort(choice("city"), choice("lastname"), "available")).toEqual(choice("lastname"))
   })
 })
 
@@ -77,44 +84,44 @@ describe("sortByEnergy", () => {
   ]
 
   it("„Nur Zählpunkte“: one entry per metering point, across all members", () => {
-    const sorted = sortByEnergy(list, energy, "energyHighest", {perMeter: true, actionFirst: false})
+    const sorted = sortByEnergy(list, energy, {perMeter: true, actionFirst: false, reversed: false})
     expect(meterIds(sorted)).toEqual(["a2", "b1", "c1", "a1"])
     expect(ids(sorted)).toEqual(["a", "b", "c", "a"])
   })
 
   it("smallest first in the other direction", () => {
-    expect(meterIds(sortByEnergy(list, energy, "energyLowest", {perMeter: true, actionFirst: false}))).toEqual(["a1", "c1", "b1", "a2"])
+    expect(meterIds(sortByEnergy(list, energy, {perMeter: true, actionFirst: false, reversed: true}))).toEqual(["a1", "c1", "b1", "a2"])
   })
 
   it("with members shown: members by the sum of their metering points, these sorted within", () => {
-    const sorted = sortByEnergy(list, energy, "energyHighest", {perMeter: false, actionFirst: false})
+    const sorted = sortByEnergy(list, energy, {perMeter: false, actionFirst: false, reversed: false})
     expect(ids(sorted)).toEqual(["a", "b", "c"])
     expect(sorted[0].meters.map(m => m.meteringPoint)).toEqual(["a2", "a1"])
-    expect(ids(sortByEnergy(list, energy, "energyLowest", {perMeter: false, actionFirst: false}))).toEqual(["c", "b", "a"])
+    expect(ids(sortByEnergy(list, energy, {perMeter: false, actionFirst: false, reversed: true}))).toEqual(["c", "b", "a"])
   })
 
   it("a metering point without energy in the period counts as 0 kWh", () => {
     const withEmpty = [...list, member("d", [meter("d1")]), member("e", [meter("e1")])]
-    const sorted = sortByEnergy(withEmpty, {...energy, e: {e1: NaN}}, "energyLowest", {perMeter: true, actionFirst: false})
+    const sorted = sortByEnergy(withEmpty, {...energy, e: {e1: NaN}}, {perMeter: true, actionFirst: false, reversed: true})
     expect(meterIds(sorted).slice(0, 2)).toEqual(["d1", "e1"])
-    expect(meterIds(sortByEnergy(withEmpty, energy, "energyHighest", {perMeter: true, actionFirst: false})).slice(-2)).toEqual(["d1", "e1"])
+    expect(meterIds(sortByEnergy(withEmpty, energy, {perMeter: true, actionFirst: false, reversed: false})).slice(-2)).toEqual(["d1", "e1"])
   })
 
   it("keeps the given order for equal energy", () => {
     const same = [member("x", [meter("x1")]), member("y", [meter("y1")]), member("z", [meter("z1")])]
-    expect(ids(sortByEnergy(same, {x: {x1: 5}, y: {y1: 5}, z: {z1: 5}}, "energyHighest", {perMeter: true, actionFirst: false}))).toEqual(["x", "y", "z"])
+    expect(ids(sortByEnergy(same, {x: {x1: 5}, y: {y1: 5}, z: {z1: 5}}, {perMeter: true, actionFirst: false, reversed: false}))).toEqual(["x", "y", "z"])
   })
 
   it("with actionFirst, entries needing an action stay on top, judged by the shown metering point", () => {
     const open = member("open", [meter("o1", {processState: "REJECTED"}), meter("o2")])
-    const sorted = sortByEnergy([...list, open], {...energy, open: {o1: 1, o2: 1000}}, "energyHighest", {perMeter: true, actionFirst: true})
+    const sorted = sortByEnergy([...list, open], {...energy, open: {o1: 1, o2: 1000}}, {perMeter: true, actionFirst: true, reversed: false})
     expect(meterIds(sorted)).toEqual(["o1", "o2", "a2", "b1", "c1", "a1"])
-    expect(meterIds(sortByEnergy([...list, open], {...energy, open: {o1: 1, o2: 1000}}, "energyHighest", {perMeter: true, actionFirst: false}))[0])
+    expect(meterIds(sortByEnergy([...list, open], {...energy, open: {o1: 1, o2: 1000}}, {perMeter: true, actionFirst: false, reversed: false}))[0])
       .toBe("o2")
   })
 
   it("does not change the given members", () => {
-    sortByEnergy(list, energy, "energyHighest", {perMeter: false, actionFirst: false})
+    sortByEnergy(list, energy, {perMeter: false, actionFirst: false, reversed: false})
     expect(list[0].meters.map(m => m.meteringPoint)).toEqual(["a1", "a2"])
   })
 })
