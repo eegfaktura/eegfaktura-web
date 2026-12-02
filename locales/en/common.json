@@ -18,11 +18,12 @@
   "tenantSearchPlaceholder": "Search community",
   "tenantSearchEmpty": "No community found.",
   "common-info": {
+    "business-nr": "Company number",
     "business-nr_verein": "ZVR number",
     "business-nr_genossenschaft": "Company register number",
     "business-nr_gesellschaft": "Company register number",
     "business-nr_keine": "Register number",
-    "business-nr-hint": "Enter the number only, without „ZVR“ or „FN“ in front.",
+    "business-nr-hint": "Enter the number only, without “ZVR” or “FN” in front.",
     "area": "Model",
     "zone-level": "Zone level",
     "zone-level_1": "Main/riser line",
