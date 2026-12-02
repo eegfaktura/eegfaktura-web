@@ -54,8 +54,8 @@ let history: ReturnType<typeof useHistory>
 const Nav = () => { history = useHistory(); return null }
 
 // Like core, the entering page becomes visible (the router hides the leaving one). Replaced on the element class
-// before the first render: Ionic's own commit animates on jsdom's animation frames, and when the first page's
-// commit was still running as the test went on, that page stayed invisible (web 261202-mm1).
+// before the first render: Ionic's own commit finishes asynchronously over jsdom's animation frames, and when the
+// first page's commit was still running as the test went on, that page stayed invisible (web 261202-mm1).
 const commit = async (entering: HTMLElement) => {
   entering.classList.remove("ion-page-invisible", "ion-page-hidden")
   return true
@@ -98,7 +98,8 @@ const expectMenuWorks = async () => {
 describe("the outlet shows the page of the URL after the EEG reloads (platform#237)", () => {
   beforeEach(() => {
     localStorage.setItem("tenant", "TE100200")
-    vi.spyOn(customElements.get("ion-router-outlet")!.prototype as any, "commit").mockImplementation(commit as any)
+    const outlet: HTMLIonRouterOutletElement = customElements.get("ion-router-outlet")!.prototype
+    vi.spyOn(outlet, "commit").mockImplementation(commit)
   })
   afterEach(() => {
     cleanup()
