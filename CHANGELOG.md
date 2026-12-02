@@ -8,6 +8,17 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Changed
+- **Metering point chart: a switch of the period type stays inside the chosen period** (decision 02.12.2026).
+  A shorter type („Monat“, „Quartal“, „Halbjahr“, „Tag“) opens on this metering point's last data, but not later
+  than the period shown before: with „Jul–Sep 2026“ chosen, „Monat“ opens September 2026 and „Tag“ 30.09.2026, also
+  when the data goes on. A type at least as long opens the period containing the chosen one (a click on „Tag“ in the day view keeps
+  the day; before, it jumped to the last day with data). Before, month,
+  quarter and half year jumped to the end of the whole community's data (e.g. Dezember 2026), and the day of an
+  earlier period opened on the start of the data range. If the metering point's data ends before the chosen period,
+  a shorter type opens on its last data, also in an earlier year, as the day did before; without a known end at most
+  on yesterday (day) or today.
+
 ### Fixed
 - **Flaky test `AppOutlet.tenantSwitch` fixed** (tracking web 261202-mm1, tests only). The first page change ran
   through Ionic's real, animated commit before the test's replacement was in place, and sometimes left the first page

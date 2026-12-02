@@ -18,44 +18,46 @@ describe("createNewPeriod 'D'", () => {
   afterEach(() => vi.useRealTimers())
 
   it("opens on the last day with data when the data ends before yesterday", () => {
-    expect(isoDay(createNewPeriod(q4, 'D', 1, range("01.01.2026 00:00:00", "21.10.2026 23:45:00")))).toBe("2026-10-21")
+    expect(isoDay(createNewPeriod(q4, 'D', range("01.01.2026 00:00:00", "21.10.2026 23:45:00")))).toBe("2026-10-21")
   })
 
   it("an end at 00:00:00 (exclusive end) belongs to the day before", () => {
-    expect(isoDay(createNewPeriod(q4, 'D', 1, range("01.01.2026 00:00:00", "22.10.2026 00:00:00")))).toBe("2026-10-21")
-    expect(isoDay(createNewPeriod(q4, 'D', 1, range("01.01.2026 00:00:00", "22.10.2026 00:15:00")))).toBe("2026-10-22")
+    expect(isoDay(createNewPeriod(q4, 'D', range("01.01.2026 00:00:00", "22.10.2026 00:00:00")))).toBe("2026-10-21")
+    expect(isoDay(createNewPeriod(q4, 'D', range("01.01.2026 00:00:00", "22.10.2026 00:15:00")))).toBe("2026-10-22")
   })
 
   it("opens on yesterday when the data reaches yesterday or later", () => {
-    expect(isoDay(createNewPeriod(q4, 'D', 1, range("01.01.2026 00:00:00", "24.10.2026 23:45:00")))).toBe("2026-10-24")
-    expect(isoDay(createNewPeriod(q4, 'D', 1, range("01.01.2026 00:00:00", "25.10.2026 10:00:00")))).toBe("2026-10-24")
+    expect(isoDay(createNewPeriod(q4, 'D', range("01.01.2026 00:00:00", "24.10.2026 23:45:00")))).toBe("2026-10-24")
+    expect(isoDay(createNewPeriod(q4, 'D', range("01.01.2026 00:00:00", "25.10.2026 10:00:00")))).toBe("2026-10-24")
   })
 
   it("opens on yesterday without a known data end", () => {
-    expect(isoDay(createNewPeriod(q4, 'D', 1))).toBe("2026-10-24")
-    expect(isoDay(createNewPeriod(q4, 'D', 1, range("25.10.2026 12:00:00", "")))).toBe("2026-10-24")
+    expect(isoDay(createNewPeriod(q4, 'D'))).toBe("2026-10-24")
+    expect(isoDay(createNewPeriod(q4, 'D', range("25.10.2026 12:00:00", "")))).toBe("2026-10-24")
   })
 
   it("keeps the year of the last day with data across a year boundary", () => {
     vi.setSystemTime(new Date(2026, 0, 2, 12, 0))   // 02.01.2026, data until 30.12.2025
-    const p = createNewPeriod({type: "YM", year: 2026, segment: 1}, 'D', 1, range("01.01.2025 00:00:00", "30.12.2025 23:45:00"))
+    const p = createNewPeriod({type: "YM", year: 2026, segment: 1}, 'D', range("01.01.2025 00:00:00", "30.12.2025 23:45:00"))
     expect(p?.year).toBe(2025)
     expect(isoDay(p)).toBe("2025-12-30")
   })
 
   it("a second 'D' after the jump into the earlier year stays on the last day with data", () => {
     vi.setSystemTime(new Date(2026, 0, 2, 12, 0))   // 02.01.2026, data until 30.12.2025
-    const p = createNewPeriod({type: "YM", year: 2025, segment: 12}, 'D', 1, range("01.03.2023 00:00:00", "30.12.2025 23:45:00"))
+    const p = createNewPeriod({type: "YM", year: 2025, segment: 12}, 'D', range("01.03.2023 00:00:00", "30.12.2025 23:45:00"))
     expect(isoDay(p)).toBe("2025-12-30")
   })
 
   it("a metering point whose data ended in the selected earlier year opens on its last day with data", () => {
-    expect(isoDay(createNewPeriod({type: "Y", year: 2024, segment: 0}, 'D', 1,
+    expect(isoDay(createNewPeriod({type: "Y", year: 2024, segment: 0}, 'D',
       range("01.01.2023 00:00:00", "15.06.2024 23:45:00")))).toBe("2024-06-15")
   })
 
-  it("a period of an earlier year still opens on the start of the range", () => {
-    expect(isoDay(createNewPeriod({type: "Y", year: 2025, segment: 0}, 'D', 1,
-      range("01.03.2025 00:00:00", "21.10.2026 23:45:00")))).toBe("2025-03-01")
+  it("a period whose data goes on after it opens on its last day (decision 02.12.2026, before: on the range start)", () => {
+    expect(isoDay(createNewPeriod({type: "Y", year: 2025, segment: 0}, 'D',
+      range("01.03.2025 00:00:00", "21.10.2026 23:45:00")))).toBe("2025-12-31")
+    expect(isoDay(createNewPeriod({type: "YQ", year: 2026, segment: 3}, 'D',
+      range("01.01.2026 00:00:00", "21.10.2026 23:45:00")))).toBe("2026-09-30")
   })
 })

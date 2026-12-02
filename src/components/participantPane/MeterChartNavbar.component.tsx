@@ -3,7 +3,6 @@ import {IonButton, IonButtons, IonDatetime, IonDatetimeButton, IonIcon, IonModal
 import {chevronBack, chevronForward} from "ionicons/icons";
 import {createNewPeriod, dateToDayOfYear, dayOfYearToDate, splitDate, toLocalISODate} from "../../util/Helper.util";
 import {
-  EnergySeries,
   SelectedPeriod
 } from "../../models/energy.model";
 import PeriodSelectorElement from "../core/PeriodSelector.element";
@@ -19,13 +18,12 @@ interface MeterChartNavbarComponentProps {
 
 const MeterChartNavbarComponent: FC<MeterChartNavbarComponentProps> = ({selectedMeterId, activePeriod, onSelectionChanged}) => {
   const periods = useAppSelector(periodsSelector);
-  // the day view ("D") opens on this metering point's last day with data; the begin stays the community's.
-  // Without a known end of this metering point it opens on yesterday, as before.
+  // a switch of the period type opens on this metering point's last data inside the chosen period
+  // (createNewPeriod); without a known end of this metering point it opens on yesterday (day) or today.
   const meterMeta = useAppSelector(useMemo(() => selectMeta(selectedMeterId), [selectedMeterId]))
-  const dayPeriod: CpPeriodType = {begin: periods.begin, end: meterMeta?.period_end ?? ""}
+  const meterPeriod: CpPeriodType = {begin: periods.begin, end: meterMeta?.period_end ?? ""}
 
   const [selectedPeriod, setSelectedPeriod] = useState<SelectedPeriod|undefined>(activePeriod)
-  const [lastSegmentIdx, setLastSegmentIdx] = useState<number>(1)
 
   useEffect(() => {
     setSelectedPeriod(activePeriod)
@@ -33,19 +31,9 @@ const MeterChartNavbarComponent: FC<MeterChartNavbarComponentProps> = ({selected
 
   const isPeriodSelected = (periodType: string) => selectedPeriod?.type === periodType
 
-  const selectLastSegmentIdx = (series: EnergySeries[]) => {
-    if (series && series.length > 0) {
-      setLastSegmentIdx(series[series.length-1].segmentIdx)
-    } else {
-      setLastSegmentIdx(1)
-    }
-    return series
-  }
-
   const updateSeries = (meterId: string, selectedPeriod: SelectedPeriod) => {
     // eegService.fetchReport(tenant, selectedPeriod.year, selectedPeriod.segment, selectedPeriod.type)
     //   .then((r) => calcSelectedEnergySeries(selectedPeriod.type, meterId, r))
-    //   .then((r) => selectLastSegmentIdx(r) )
     //   .then((r) => setEnergySeries({period: selectedPeriod, series:r}))
 
     onSelectionChanged(selectedPeriod)
@@ -100,7 +88,7 @@ const MeterChartNavbarComponent: FC<MeterChartNavbarComponentProps> = ({selected
           {(["Y", "YH", "YQ", "YM", "D"] as ('YH' | "YQ" | 'YM' | 'Y' | 'D')[]).map((p, i) => (
             <IonButton
               key={i}
-              onClick={() => onChangePeriod(createNewPeriod(selectedPeriod, p, lastSegmentIdx, p === 'D' ? dayPeriod : periods))}
+              onClick={() => onChangePeriod(createNewPeriod(selectedPeriod, p, meterPeriod))}
               shape="round"
               size="small"
               className="stateButton"
