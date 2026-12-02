@@ -53,12 +53,12 @@ const Eeg_: FC<{children: ReactNode}> = ({children}) => {
 let history: ReturnType<typeof useHistory>
 const Nav = () => { history = useHistory(); return null }
 
-// jsdom has no ion-router-outlet.commit; like core, the entering page becomes visible (the router hides the leaving one)
-const installCommit = () => {
-  (document.querySelector("ion-router-outlet") as any).commit = async (entering: HTMLElement) => {
-    entering.classList.remove("ion-page-invisible", "ion-page-hidden")
-    return true
-  }
+// Like core, the entering page becomes visible (the router hides the leaving one). Replaced on the element class
+// before the first render: Ionic's own commit animates on jsdom's animation frames, and when the first page's
+// commit was still running as the test went on, that page stayed invisible (web 261202-mm1).
+const commit = async (entering: HTMLElement) => {
+  entering.classList.remove("ion-page-invisible", "ion-page-hidden")
+  return true
 }
 const settle = async () => { await act(async () => { await new Promise(r => setTimeout(r, 0)) }) }
 // the menu navigates with routerDirection "none"
@@ -75,7 +75,6 @@ const expectShown = (path: string) => {
 const start = async () => {
   window.history.pushState({}, "", "/page/participants")
   const {store} = renderWithProviders(<IonApp><IonReactRouter><Eeg_><Nav/><PageRoutes/></Eeg_></IonReactRouter></IonApp>)
-  installCommit()
   act(() => {
     store.dispatch(selectTenant("TE100200"))
     store.dispatch(fetchEegModel.fulfilled({eeg: eegOf("TE100200")}, "r1", {tenant: "TE100200"}))
@@ -97,8 +96,14 @@ const expectMenuWorks = async () => {
 }
 
 describe("the outlet shows the page of the URL after the EEG reloads (platform#237)", () => {
-  beforeEach(() => localStorage.setItem("tenant", "TE100200"))
-  afterEach(() => cleanup())
+  beforeEach(() => {
+    localStorage.setItem("tenant", "TE100200")
+    vi.spyOn(customElements.get("ion-router-outlet")!.prototype as any, "commit").mockImplementation(commit as any)
+  })
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
 
   it("after switching to a community that is not loaded yet", async () => {
     const store = await start()
