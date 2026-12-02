@@ -59,11 +59,7 @@ const MemberSortPopover: FC<MemberSortPopoverProps> = ({memberSort, actionFirst,
               {greyed &&
                 <IonButton slot="end" fill="clear" size="small" className="sort-hint-button"
                            title={t('meterlist.sort_energy_hint')} aria-label={t('meterlist.sort_energy_hint')}
-                           aria-expanded={energyHint}
-                           onClick={e => {
-                             e.stopPropagation()
-                             setEnergyHint(!energyHint)
-                           }}>
+                           onClick={() => setEnergyHint(shown => !shown)}>
                   <IonIcon slot="icon-only" icon={informationCircleOutline}/>
                 </IonButton>}
             </IonItem>

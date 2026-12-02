@@ -85,7 +85,6 @@ describe("MemberSortPopover (platform#214)", () => {
     expect(info.closest("ion-item")!.textContent).toContain("Energiemenge")
     fireEvent.click(info)
     expect(screen.getByText(/zuerst Erzeuger oder Verbraucher wählen/)).toBeTruthy()
-    expect(info.getAttribute("aria-expanded")).toBe("true")
     fireEvent.click(info)
     expect(screen.queryByText(/zuerst Erzeuger oder Verbraucher wählen/)).toBeNull()
   })

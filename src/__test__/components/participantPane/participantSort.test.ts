@@ -278,7 +278,6 @@ describe("sortMembers: new sorts (platform#214)", () => {
     ]
     expect(ids(sortMembers(list, "activeSince"))).toEqual(["2025", "2023", "2022", "none", "bad"])
   })
-
 })
 
 describe("sortMembers: metering points of a member", () => {
