@@ -8,6 +8,14 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Changed
+- **Dashboard: a switch of the period type opens the segment of the last data, not of today** (decision
+  02.12.2026). The reference is the last day with energy data of the community (at most yesterday) instead of
+  today: with „Okt–Dez 2026“ chosen on 2 December, „Monat“ opens November, which has data, instead of the empty
+  December. From a chosen day, a longer type opens the month, quarter or half year containing that day (before: the
+  one of today). The switch still stays inside the chosen period; summer and winter are unchanged. Without a data
+  range the reference stays today.
+
 ## [1.36.0] – 2026-12-02
 
 ### Changed
