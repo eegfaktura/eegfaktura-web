@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.36.0] – 2026-12-02
+
 ### Changed
 - **Metering point chart: a switch of the period type stays inside the chosen period** (decision 02.12.2026).
   A shorter type („Monat“, „Quartal“, „Halbjahr“, „Tag“) opens on this metering point's last data, but not later
