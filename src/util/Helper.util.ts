@@ -169,7 +169,10 @@ const periodRange = (period: SelectedPeriod): [Date, Date] => {
     case 'YM': return [new Date(year, segment - 1, 1), new Date(year, segment, 0)]
     case 'YQ': return [new Date(year, (segment - 1) * 3, 1), new Date(year, segment * 3, 0)]
     case 'YH': return [new Date(year, (segment - 1) * 6, 1), new Date(year, segment * 6, 0)]
-    case 'YS': return segment === 1 ? [new Date(year, 3, 1), new Date(year, 8, 30)] : [new Date(year, 9, 1), new Date(year + 1, 2, 31)]
+    case 'YS': {
+      const r = seasonRange(period)
+      return [new Date(r.startYear, r.startMonth - 1, 1), new Date(r.endYear, r.endMonth, 0)]
+    }
     default: return [new Date(year, 0, 1), new Date(year, 11, 31)]
   }
 }
