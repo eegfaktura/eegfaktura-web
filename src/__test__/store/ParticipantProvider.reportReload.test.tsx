@@ -75,26 +75,20 @@ describe("ParticipantProvider: the energy report loads again only for another re
     expect(fetchReport).toHaveBeenCalledTimes(4)
   })
 
-  it("other ZVT time windows load again", () => {
-    const {dispatch} = setup()
-    dispatch(rates([tariff({timeTariff1To: "15:00"})]))
-    expect(fetchReport).toHaveBeenCalledTimes(2)
-    expect(fetchReport.mock.calls[1][4][0].meters[0].timeWindows).toEqual([{key: "T1", from: "11:00", to: "15:00"}])
+  // platform#289 (concept day sums, stage 5): the shown report carries no time windows, so the energystore answers it
+  // from its day sums; only a billing run fetches the per-window sums
+  it("the request carries no time windows, also for a time-based tariff", () => {
+    setup()
+    expect(fetchReport.mock.calls[0][4]).toEqual([{participantId: "a1", meters: [{meterId: "AT001",
+      meterDir: "CONSUMPTION", from: new Date("2025-01-01").getTime(), until: new Date("2999-12-31").getTime()}]}])
   })
 
-  it("a tariff that becomes time-based loads again", () => {
-    const {dispatch} = setup([tariff({useTimeTariff: false})])
-    expect(fetchReport.mock.calls[0][4][0].meters[0].timeWindows).toBeUndefined()
-    dispatch(rates([tariff()]))
-    expect(fetchReport).toHaveBeenCalledTimes(2)
-    expect(fetchReport.mock.calls[1][4][0].meters[0].timeWindows).toEqual([{key: "T1", from: "11:00", to: "14:00"}])
-  })
-
-  it("time-based tariffs that load after the members load again", () => {
+  it("other time windows, a tariff becoming time-based or tariffs loading after the members load nothing", () => {
     const {dispatch} = setup([])
+    dispatch(rates([tariff({useTimeTariff: false})]))
     dispatch(rates([tariff()]))
-    expect(fetchReport).toHaveBeenCalledTimes(2)
-    expect(fetchReport.mock.calls[1][4][0].meters[0].timeWindows).toEqual([{key: "T1", from: "11:00", to: "14:00"}])
+    dispatch(rates([tariff({timeTariff1To: "15:00"})]))
+    expect(fetchReport).toHaveBeenCalledTimes(1)
   })
 
   it("a refresh loads again with the same request", () => {

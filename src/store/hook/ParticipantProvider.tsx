@@ -12,8 +12,6 @@ import {isEEGFetching, useTenant} from "./Eeg.provider";
 import {filterActiveParticipantAndMeter} from "../../util/FilterHelper.unit";
 import {getPeriodDates} from "../../util/FilterHelper";
 import participants from "../../pages/Participants";
-import {ratesMapSelector} from "../rate";
-import {zvtTimeWindows} from "../../util/Helper.util";
 import {useConfirmDiscard, useReportDirty} from "../../components/core/UnsavedChangesGuard.component";
 
 
@@ -73,7 +71,6 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
   const activePeriod = useAppSelector(selectedPeriodSelector)
   // const participants = useAppSelector(activeParticipantsSelector1)
   const allParticipants = useAppSelector(allParticipantsSelector)
-  const tariffById = useAppSelector(ratesMapSelector)
 
   const isFechting = isEEGFetching()
 
@@ -94,24 +91,22 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
   // the body of the energy report request for these members; undefined without members
   const reportRequest = useMemo(() => {
     if (!activePeriod || activeParticipants.length === 0) return undefined
-    // ZVT: je Zaehlpunkt mit zeitbasiertem Tarif die generischen
-    // Zeitfenster mitschicken - energystore liefert dann buckets zurueck.
+    // ZVT: no time windows here, so the energystore answers from its day sums; only a billing run fetches the
+    // per-window sums (buildBillingAllocations, platform#289)
     const participantsReport = activeParticipants.map(p => {
       return {
         participantId: p.id,
         meters: p.meters.filter(m => !!m.participantState).map(m => {
-          const timeWindows = zvtTimeWindows(tariffById[m.tariff_id])
           return {meterId: m.meteringPoint, meterDir: m.direction,
             from: new Date(m.participantState.activeSince).getTime(),
-            until: new Date(m.participantState.inactiveSince).getTime(),
-            ...(timeWindows ? {timeWindows} : {})} as MeterReport})
+            until: new Date(m.participantState.inactiveSince).getTime()} as MeterReport})
       } as ParticipantReport
     })
     return {year: activePeriod.year, segment: activePeriod.segment, type: activePeriod.type,
       participants: participantsReport.filter(p => p.meters.length > 0)}
-  }, [activePeriod, activeParticipants, tariffById])
+  }, [activePeriod, activeParticipants])
   // The report takes seconds for a large community: fetch it again only when the request changes (community, period,
-  // metering points with direction and active range, ZVT time windows - also when the tariffs load after the members).
+  // metering points with direction and active range).
   // Any other change of a member or metering point gives a new member array, but the same request.
   const reportKey = useMemo(() => JSON.stringify([tenant.tenant, tenant.ecId, tenant.rcNr, reportRequest]),
     [tenant.tenant, tenant.ecId, tenant.rcNr, reportRequest])

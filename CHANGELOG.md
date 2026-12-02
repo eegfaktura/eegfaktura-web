@@ -13,6 +13,13 @@ this changelog highlights the changes relevant for overview and operations.
   form changed only the form; it was never sent, unlike every other field of the page, and was lost on reload.
 
 ### Changed
+- **Communities with time-based tariffs (Zeitfenster-Tarif) load as fast as others** (platform#289, concept day sums
+  stage 5). The member list and the metering point view request the energy report without time windows, so
+  energystore 1.13.0 answers it from its day sums. Only a billing run or preview reads the per-window sums: it fetches
+  the report once more with the windows, for the time-based metering points of the billed members and the billing
+  period, and builds their allocations from that answer as before. If that fetch fails or a time-based metering point
+  comes back without per-window sums, the run does not start („Die Energiemengen der Zeitfenster-Tarife konnten nicht
+  geladen werden …“) and nothing is sent to billing. Communities without time-based tariffs make no extra request.
 - **Label of the register number in the community settings follows the legal form** (platform#263). „Verein“ shows
   „ZVR-Zahl“, „Genossenschaft“ and „Gesellschaft“ „Firmenbuchnummer“, „Keine“ „Registernummer“; without a legal form
   it stays „Firmennummer“. The label follows the form at once, before saving; the stored value is unchanged.

@@ -3,6 +3,9 @@ import {EegParticipant} from "../../models/members.model";
 import {meteringEnergyGroup1} from "../../store/energy";
 import {store} from "../../store";
 import {hasOpenProblem} from "../../util/FilterHelper.unit";
+import {EnergyReportResponse, MeterReport, ParticipantReport} from "../../models/energy.model";
+import {EegTariff} from "../../models/eeg.model";
+import {zvtTimeWindows} from "../../util/Helper.util";
 
 /**
  * A member a billing run includes (platform#194: always the whole community, no selection): active, with a tariff
@@ -40,33 +43,120 @@ export const billingSwitchTooltip = (s: {canSwitchOn: boolean, on: boolean, hasP
   return s.on ? "Abrechnungsmodus beenden" : "Abrechnungsmodus aktivieren"
 }
 
-/** The energy of every billable member of the period, from the loaded energy report; built when the run starts. */
-export const buildAllocationMap = (participants: EegParticipant[]): MeteringEnergyGroupType[] => {
-  const participantReport = meteringEnergyGroup1(store.getState())
-  const activeMeters = participants.flatMap(p => p.meters.filter(m=>m.status !== "INIT").map(m => m.meteringPoint))
+// the metering points a run bills: those not in registration
+const billedMeters = (participants: EegParticipant[]) =>
+  new Set(participants.flatMap(p => p.meters.filter(m=>m.status !== "INIT").map(m => m.meteringPoint)))
+
+/**
+ * A report entry as billed: its allocation and the participation it belongs to. A member can hold a metering point
+ * twice in one period with two active ranges, so the key holds the range the energystore echoes (from/until).
+ */
+export interface BilledEntry {
+  key: string
+  allocation: MeteringEnergyGroupType
+}
+
+const entryKey = (participantId: string, m: {meterId: string, from: number, until: number}) =>
+  `${participantId}/${m.meterId}/${m.from}/${m.until}`
+
+/** The energy of every billable member of the period from an energy report, as billing allocations. */
+const billedEntries = (participantReport: ParticipantReport[], participants: EegParticipant[]): BilledEntry[] => {
+  const activeMeters = billedMeters(participants)
   const billable = new Set(participants.filter(isBillableParticipant).map(p => p.id))
 
   return participantReport
     .filter(p => billable.has(p.participantId))
     .flatMap(p => {
-      return p.meters.filter(m => activeMeters.includes(m.meterId)).map(m => {
+      return p.meters.filter(m => activeMeters.has(m.meterId)).map(m => {
         // ZVT: die Fenster-Teilsummen (buckets) mit genau den Fenstern mitgeben, fuer die der energystore sie
         // berechnet hat (er schickt sie im Report zurueck), nicht mit den Fenstern des aktuellen Tarifs: nach
         // einer Tarifaenderung kann der Report noch der alte sein (platform#174). billing vergleicht die Fenster
         // mit dem Tarif und bricht fail-loud ab, wenn sie fehlen oder nicht (mehr) passen - nie eine Rechnung
         // mit Teilsummen zu anderen Fenstern.
         const timeWindows = m.timeWindows && m.timeWindows.length > 0 ? m.timeWindows : undefined
-        return {
+        return {key: entryKey(p.participantId, m), allocation: {
           participantId: p.participantId,
           meteringPoint: m.meterId,
           allocationKWh: m.meterDir === "GENERATION"
             ? m.report.summary.production - m.report.summary.allocation
             : m.report.summary.utilization,
           ...(timeWindows ? {timeWindows: timeWindows, buckets: m.report.buckets} : {})
-        } as MeteringEnergyGroupType
+        } as MeteringEnergyGroupType}
       })//.filter(e => e.allocationKWh > 0)
     })
 };
+
+/** The billed entries of the loaded energy report (shown without windows); built when the run starts. */
+export const billedReportEntries = (participants: EegParticipant[]): BilledEntry[] =>
+  billedEntries(meteringEnergyGroup1(store.getState()), participants)
+
+/** The energy of every billable member of the period, from the loaded energy report (shown without windows). */
+export const buildAllocationMap = (participants: EegParticipant[]): MeteringEnergyGroupType[] =>
+  billedReportEntries(participants).map(e => e.allocation)
+
+/**
+ * The report request for the time-based (ZVT) metering points a run bills, with the windows of their tariffs. The
+ * shown report is loaded without windows, so the energystore answers it from its day sums; only a billing run needs
+ * the per-window sums (buckets) — platform#289, concept day sums stage 5. Empty without a time-based tariff.
+ */
+export const zvtBillingRequest = (participants: EegParticipant[], tariffById: Record<string, EegTariff>): ParticipantReport[] => {
+  const activeMeters = billedMeters(participants)
+  return participants.filter(isBillableParticipant).map(p => ({
+    participantId: p.id,
+    meters: p.meters.filter(m => !!m.participantState && activeMeters.has(m.meteringPoint)).flatMap(m => {
+      const timeWindows = zvtTimeWindows(tariffById[m.tariff_id])
+      return timeWindows ? [{meterId: m.meteringPoint, meterDir: m.direction,
+        from: new Date(m.participantState.activeSince).getTime(),
+        until: new Date(m.participantState.inactiveSince).getTime(), timeWindows} as MeterReport] : []
+    }),
+  } as ParticipantReport)).filter(p => p.meters.length > 0)
+}
+
+export const ZVT_REPORT_FAILED = "Die Energiemengen der Zeitfenster-Tarife konnten nicht geladen werden. " +
+  "Die Abrechnung wurde nicht gestartet. Bitte erneut versuchen."
+
+/** Time-based metering points came back without their per-window sums; the message names them for the user. */
+export class ZvtWindowsMissing extends Error {
+  constructor(meteringPoints: string[]) {
+    super(`Für ${meteringPoints.length === 1 ? "den Zählpunkt" : "die Zählpunkte"} ${meteringPoints.join(", ")} ` +
+      "fehlen die Energiemengen der Zeitfenster. Die Abrechnung wurde nicht gestartet. Bitte erneut versuchen.")
+  }
+}
+
+/**
+ * The allocations of a billing run or preview from the billed entries of the loaded report. Without a time-based
+ * tariff those, no further request. With one, the report of the time-based metering points is fetched again with
+ * their windows, and their allocations come from that answer, built as before. Rejects when that fetch fails or a
+ * time-based metering point comes back without windows or buckets (ZvtWindowsMissing): the run must not start
+ * (billing also refuses a time-based tariff without buckets).
+ */
+export const buildBillingAllocations = async (entries: BilledEntry[], participants: EegParticipant[],
+                                              tariffById: Record<string, EegTariff>,
+                                              fetchReport: (request: ParticipantReport[]) => Promise<EnergyReportResponse>)
+  : Promise<MeteringEnergyGroupType[]> => {
+  const request = zvtBillingRequest(participants, tariffById)
+  if (request.length === 0) return entries.map(e => e.allocation)
+  const timeBased = new Set(request.flatMap(p => p.meters.map(m => entryKey(p.participantId, m))))
+  const timeBasedMeters = new Set(request.flatMap(p => p.meters.map(m => `${p.participantId}/${m.meterId}`)))
+  const knownRanges = new Set(participants.flatMap(p => p.meters.filter(m => !!m.participantState).map(m =>
+    entryKey(p.id, {meterId: m.meteringPoint, from: new Date(m.participantState.activeSince).getTime(),
+      until: new Date(m.participantState.inactiveSince).getTime()}))))
+  // an entry whose range is not one requested (not echoed) counts as time-based when its metering point is: never billed
+  // without windows by mistake
+  const needsWindows = (e: BilledEntry) => timeBased.has(e.key)
+    || (!knownRanges.has(e.key) && timeBasedMeters.has(`${e.allocation.participantId}/${e.allocation.meteringPoint}`))
+  const report = await fetchReport(request)
+  const withWindows = new Map(billedEntries(report.participantReports ?? [], participants).map(e => [e.key, e.allocation]))
+  const missing = new Set<string>()
+  const allocations = entries.map(e => {
+    if (!needsWindows(e)) return e.allocation
+    const allocation = withWindows.get(e.key)
+    if (!allocation?.buckets?.length || !allocation.timeWindows?.length) missing.add(e.allocation.meteringPoint)
+    return allocation ?? e.allocation
+  })
+  if (missing.size > 0) throw new ZvtWindowsMissing([...missing])
+  return allocations
+}
 
 const inRegistration = (m: Metering) =>
   m.processState === 'NEW' || m.processState === 'INIT' || m.processState === 'PENDING' || m.processState === 'APPROVED'
