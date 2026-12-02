@@ -60,6 +60,7 @@ const MemberSortPopover: FC<MemberSortPopoverProps> = ({memberSort, actionFirst,
         <IonItem>
           <IonNote className="ion-text-wrap">{t('meterlist.sort_energy_hint')}</IonNote>
         </IonItem>}
+      <IonListHeader>{t('meterlist.sort_direction')}</IonListHeader>
       <IonItem>
         <IonSegment value={choice.reversed ? 'reversed' : 'usual'} disabled={!directed}
                     aria-label={t('meterlist.sort_direction')}

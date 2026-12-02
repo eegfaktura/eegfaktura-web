@@ -12,8 +12,8 @@ this changelog highlights the changes relevant for overview and operations.
 - **Member list: every sort in both directions** (platform#293). The sort menu lists each criterion once (8 instead
   of 10 entries) with a switch for the direction below, named the way the list looks: „1 → 9 / 9 → 1“, „A → Z /
   Z → A“, „neueste / älteste zuerst“, „größte / kleinste zuerst“. Another criterion starts in its usual direction, so
-  picking a criterion sorts as before. Empty values stay at the end in both directions; the debit type has one order
-  only (switch greyed out). A choice stored by 1.34.0 (e.g. „Mitglied seit (älteste zuerst)“) is taken over; the
+  picking a criterion sorts as before. Empty values stay at the end in both directions (energy: a metering point
+  without values still counts as the smallest amount); the debit type has one order only (switch greyed out). A choice stored by 1.34.0 (e.g. „Mitglied seit (älteste zuerst)“) is taken over; the
   direction is kept in the browser under `eegfaktura.memberSortReversed`.
 
 ## [1.34.0] – 2026-12-02

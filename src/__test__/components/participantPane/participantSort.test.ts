@@ -264,7 +264,7 @@ describe("sortMembers: the other direction", () => {
     const debit = (sepaDirectDebit: string, lastname: string) =>
       ({lastname, accountInfo: {sepaDirectDebit}} as Partial<EegParticipant>)
     const list = [member("none", debit("NONE", "A")), member("core", debit("CORE", "B")), member("b2b", debit("B2B", "C"))]
-    expect(sorted(list, "debitType")).toEqual(ids(sortMembers(list, "debitType", false)))
+    expect(sorted(list, "debitType")).toEqual(["core", "b2b", "none"])
   })
 
   it("keeps members needing an action on top, the other direction within the groups", () => {

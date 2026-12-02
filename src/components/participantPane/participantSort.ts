@@ -11,7 +11,8 @@ export const MEMBER_SORT_OPTIONS: MemberSort[] =
 
 /**
  * A criterion and its direction: not reversed is the usual one of the criterion (numbers and names ascending, dates
- * newest and energy largest first), reversed the other one. Empty values stay at the end in both directions.
+ * newest and energy largest first), reversed the other one. Empty values stay at the end in both directions; for the
+ * energy a metering point without values counts as 0 kWh (platform#259), so it comes first when smallest first.
  */
 export interface MemberSortChoice {
   sort: MemberSort
@@ -93,32 +94,25 @@ const byName = (reversed = false): Compare => {
 const nameAscending = byName()
 
 // The compare of a criterion in its direction; ties of the debit type and the city by name, always A → Z.
-const compareFor = (sort: MemberSort, reversed: boolean): Compare => {
-  switch (sort) {
-    case 'lastname':
-      return byName(reversed)
-    case 'firstname': {
-      const first = firstname(reversed)
-      const last = lastname(reversed)
-      return (a, b) => first(a, b) || last(a, b)
-    }
-    case 'since':
-      return byTime(p => time(p.participantSince), !reversed)
-    case 'activeSince':
-      return byTime(firstActiveSince, !reversed)
-    case 'debitType':
-      return (a, b) => DEBIT_RANK[debitInstrument(a.accountInfo?.sepaDirectDebit)]
-        - DEBIT_RANK[debitInstrument(b.accountInfo?.sepaDirectDebit)] || nameAscending(a, b)
-    case 'city': {
-      const city = byText(p => p.residentAddress?.city, reversed)
-      return (a, b) => city(a, b) || nameAscending(a, b)
-    }
-    case 'energy':
-      // the energy order is applied on the shown list (sortByEnergy); here the member number, its tie-break
-      return byText(p => p.participantNumber)
-    default:
-      return byText(p => p.participantNumber, reversed)
-  }
+const compareBy: Record<MemberSort, (reversed: boolean) => Compare> = {
+  participantNumber: reversed => byText(p => p.participantNumber, reversed),
+  lastname: byName,
+  firstname: reversed => {
+    const first = firstname(reversed)
+    const last = lastname(reversed)
+    return (a, b) => first(a, b) || last(a, b)
+  },
+  since: reversed => byTime(p => time(p.participantSince), !reversed),
+  activeSince: reversed => byTime(firstActiveSince, !reversed),
+  // one order only (hasDirection)
+  debitType: () => (a, b) => DEBIT_RANK[debitInstrument(a.accountInfo?.sepaDirectDebit)]
+    - DEBIT_RANK[debitInstrument(b.accountInfo?.sepaDirectDebit)] || nameAscending(a, b),
+  city: reversed => {
+    const city = byText(p => p.residentAddress?.city, reversed)
+    return (a, b) => city(a, b) || nameAscending(a, b)
+  },
+  // the energy order is applied on the shown list (sortByEnergy); here the member number, its tie-break
+  energy: () => byText(p => p.participantNumber),
 }
 
 // The groups of the former list order: members that are not active first, then members with a metering point that is
@@ -140,7 +134,7 @@ export const consumersFirst = (p: EegParticipant): EegParticipant => {
  */
 export const sortMembers = (participants: EegParticipant[], sort: MemberSort, actionFirst: boolean = true,
                             reversed: boolean = false) => {
-  const compare = compareFor(sort, reversed && hasDirection(sort))
+  const compare = (compareBy[sort] ?? compareBy[DEFAULT_MEMBER_SORT.sort])(reversed)
   return participants
     .map(consumersFirst)
     .sort((a, b) => (actionFirst ? actionRank(a) - actionRank(b) : 0) || compare(a, b))
