@@ -51,6 +51,13 @@ describe("createNewPeriod 'YM', 'YQ', 'YH'", () => {
       .toEqual({type: "YH", year: 2026, segment: 1})
   })
 
+  it("to a type at least as long: the period containing the chosen one, also when the data ended before it", () => {
+    const sep = range("08.09.2026 23:45:00")
+    expect(createNewPeriod({type: "YM", year: 2026, segment: 11}, 'YQ', sep)).toEqual({type: "YQ", year: 2026, segment: 4})
+    expect(createNewPeriod({type: "YM", year: 2026, segment: 11}, 'YM', sep)).toEqual({type: "YM", year: 2026, segment: 11})
+    expect(createNewPeriod({type: "D", year: 2026, segment: 324}, 'YM', sep)).toEqual({type: "YM", year: 2026, segment: 11})
+  })
+
   it("without a known data end: not later than today", () => {
     expect(createNewPeriod({type: "Y", year: 2026, segment: 0}, 'YM')).toEqual({type: "YM", year: 2026, segment: 12})
     expect(createNewPeriod(q3, 'YQ')).toEqual({type: "YQ", year: 2026, segment: 3})

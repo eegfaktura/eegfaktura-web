@@ -169,23 +169,30 @@ const periodRange = (period: SelectedPeriod): [Date, Date] => {
     case 'YM': return [new Date(year, segment - 1, 1), new Date(year, segment, 0)]
     case 'YQ': return [new Date(year, (segment - 1) * 3, 1), new Date(year, segment * 3, 0)]
     case 'YH': return [new Date(year, (segment - 1) * 6, 1), new Date(year, segment * 6, 0)]
+    case 'YS': return segment === 1 ? [new Date(year, 3, 1), new Date(year, 8, 30)] : [new Date(year, 9, 1), new Date(year + 1, 2, 31)]
     default: return [new Date(year, 0, 1), new Date(year, 11, 31)]
   }
 }
 
-// The period of type target that a switch from period opens on: the one with the metering point's last data
-// (cpPeriod.end), but not later than period, so a switch stays inside the chosen period (decision 02.12.2026).
-// The day view opens at most on yesterday, the others at most on today: today's data is still incomplete. If the
-// data ends before period, the switch opens on the last data. Without a known end it uses yesterday/today.
+const periodLength: Record<ReportType, number> = {D: 0, YM: 1, YQ: 2, YH: 3, YS: 3, Y: 4}
+
+// The period of type target that a switch from period opens on (decision 02.12.2026):
+// - a type at least as long as period: the one containing period;
+// - a shorter type: the one with the metering point's last data (cpPeriod.end), but not later than period. The day
+//   view opens at most on yesterday, the others at most on today: today's data is still incomplete. If the data ends
+//   before period, it opens on the last data, also in an earlier year. Without a known end it uses yesterday/today.
 export const createNewPeriod = (period: SelectedPeriod | undefined, target: ReportType, cpPeriod?: CpPeriodType) => {
   if (period === undefined) return undefined
   if (target === 'Y') return {type: target, segment: 0, year: period.year}
-  const now = new Date()
-  const cap = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (target === 'D' ? 1 : 0))
-  const end = lastDataDay(cpPeriod)
-  const last = end && end.getTime() < cap.getTime() ? end : cap
   const [first, periodEnd] = periodRange(period)
-  const day = last.getTime() < first.getTime() || last.getTime() < periodEnd.getTime() ? last : periodEnd
+  let day = first
+  if (periodLength[target] < periodLength[period.type]) {
+    const now = new Date()
+    const cap = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (target === 'D' ? 1 : 0))
+    const end = lastDataDay(cpPeriod)
+    const last = end && end.getTime() < cap.getTime() ? end : cap
+    day = last.getTime() < periodEnd.getTime() ? last : periodEnd
+  }
   const month = day.getMonth() + 1
   switch (target) {
     case 'D': return {type: target, year: day.getFullYear(), segment: dateToDayOfYear(day)}
