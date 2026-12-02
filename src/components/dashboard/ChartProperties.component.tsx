@@ -59,10 +59,10 @@ const ChartProperties:FC<ChartPropertiesProps> = ({selectedPeriod, periods, onDi
 
   const getSelectedPeriod = (periodType: SwitchTarget) => {
     if (periodType === 'YH' && selectedPeriod.type === 'YS') return getPeriodValue(selectedPeriod)
-    // Default segment when switching period: current date, NOT the EEG period
-    // end. periods.end is typically the year end → the switch would land in a
-    // segment that has no data yet. (Matches prod behaviour.)
-    return getPeriodValue(transformPeriodFromSegment(periodType, selectedPeriod, moment()))
+    // Default segment when switching period: the last day with energy data (dayRange.last: the data end, at most
+    // yesterday), not today: with Oct-Dec chosen on 2 December, "Monat" opens November, which has data (decision
+    // 02.12.2026). Not periods.end alone, which may lie after the delivered data. Without a range: today, as before.
+    return getPeriodValue(transformPeriodFromSegment(periodType, selectedPeriod, dayRange ? moment(dayRange.last) : moment()))
   }
 
   const getPeroidFromString = (periodString: string): SelectedPeriod => {

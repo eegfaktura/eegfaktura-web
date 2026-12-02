@@ -159,7 +159,7 @@ const lastDataDay = (cpPeriod?: CpPeriodType): Date | undefined => {
 }
 
 // First and last day (local 00:00) of a period.
-const periodRange = (period: SelectedPeriod): [Date, Date] => {
+export const periodRange = (period: SelectedPeriod): [Date, Date] => {
   const {year, segment} = period
   switch (period.type) {
     case 'D': {
