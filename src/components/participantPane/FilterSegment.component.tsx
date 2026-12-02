@@ -11,7 +11,7 @@ import './FilterSegment.component.scss'
 import {eegFilterList} from "../../eegIcons";
 import {useLocale} from "../../store/hook/useLocale";
 import {swapVertical} from "ionicons/icons";
-import {EnergySortState, hasDirection, MemberSortChoice, sortDirectionKey} from "./participantSort";
+import {EnergySortState, MemberSortChoice, sortDirectionKey} from "./participantSort";
 import {MEMBER_FILTER_OPTIONS, MemberFilter} from "./memberFilter.functions";
 import MemberSortPopover from "./MemberSortPopover.component";
 
@@ -70,7 +70,7 @@ const FilterSegmentComponent: FC<FilterSegmentProps> = ({selectedOption, setSele
 
   const viewLabel = t('meterlist.filter_text_' + selectedOption)
   const sortLabel = t('meterlist.sort_header') + ' ' + t('meterlist.sort_' + memberSort.sort)
-    + (hasDirection(memberSort.sort) ? ', ' + t(sortDirectionKey(memberSort.sort, memberSort.reversed)) : '')
+    + ', ' + t(sortDirectionKey(memberSort.sort, memberSort.reversed))
 
   return (
     <div className="period-filter-menu">

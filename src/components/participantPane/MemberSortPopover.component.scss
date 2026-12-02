@@ -8,6 +8,13 @@
     text-overflow: clip;
   }
 
+  // the ⓘ next to a greyed-out sort: small, right in the row
+  & .sort-hint-button {
+    margin: 0;
+    --padding-start: 4px;
+    --padding-end: 4px;
+  }
+
   // the direction: two halves of the narrow popover, „neueste zuerst“ / „älteste zuerst“ wrap instead of being cut
   & ion-segment-button {
     min-width: 0;

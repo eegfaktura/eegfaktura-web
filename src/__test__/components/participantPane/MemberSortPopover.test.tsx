@@ -20,22 +20,24 @@ const directions = () => Array.from(document.querySelectorAll("ion-segment-butto
 describe("MemberSortPopover (platform#214)", () => {
   it("offers each criterion once, the action toggle and German buttons", () => {
     renderPopover()
-    for (const label of ["Mitgliedsnummer", "Nachname", "Vorname", "Mitglied seit", "Aktiv ab", "Einzugsart", "Ort",
+    for (const label of ["Mitgliedsnummer", "Nachname", "Vorname", "Mitglied seit", "Aktiv ab",
       "Energiemenge", "Mitglieder mit nötiger Aktion oben", "Abbrechen", "Übernehmen"]) {
       expect(screen.getByText(label)).toBeTruthy()
     }
-    expect(document.querySelectorAll("ion-radio")).toHaveLength(8)
+    expect(document.querySelectorAll("ion-radio")).toHaveLength(6)
     expect(screen.queryByText("Standard")).toBeNull()
+    expect(screen.queryByText("Einzugsart")).toBeNull()
+    expect(screen.queryByText("Ort")).toBeNull()
   })
 
   it("applies the changed choice only with 'Übernehmen'", () => {
     const onApply = vi.fn()
     renderPopover(NUMBER, "available", onApply)
-    pickSort("city")
+    pickSort("firstname")
     fireEvent(document.querySelector("ion-checkbox")!, new CustomEvent("ionChange", {detail: {checked: false}}))
     expect(onApply).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText("Übernehmen"))
-    expect(onApply).toHaveBeenCalledWith({sort: "city", reversed: false}, false)
+    expect(onApply).toHaveBeenCalledWith({sort: "firstname", reversed: false}, false)
   })
 
   it("names the directions the way the list shows them", () => {
@@ -62,18 +64,9 @@ describe("MemberSortPopover (platform#214)", () => {
     const onApply = vi.fn()
     renderPopover({sort: "lastname", reversed: true}, "available", onApply)
     expect(document.querySelector("ion-segment")!.getAttribute("value")).toBe("reversed")
-    pickSort("city")
+    pickSort("activeSince")
     fireEvent.click(screen.getByText("Übernehmen"))
-    expect(onApply).toHaveBeenCalledWith({sort: "city", reversed: false}, true)
-  })
-
-  it("greys out the direction for the debit type, with a hint", () => {
-    renderPopover({sort: "debitType", reversed: false})
-    expect(document.querySelector("ion-segment")!.getAttribute("disabled")).toBe("true")
-    expect(screen.getByText("Bei der Einzugsart gibt es nur eine Reihenfolge.")).toBeTruthy()
-    pickSort("city")
-    expect(document.querySelector("ion-segment")!.getAttribute("disabled")).not.toBe("true")
-    expect(screen.queryByText(/nur eine Reihenfolge/)).toBeNull()
+    expect(onApply).toHaveBeenCalledWith({sort: "activeSince", reversed: false}, true)
   })
 
   // platform#259
@@ -83,16 +76,28 @@ describe("MemberSortPopover (platform#214)", () => {
     expect(screen.queryByText(/zuerst Erzeuger oder Verbraucher wählen/)).toBeNull()
   })
 
-  it("greys out the energy sort with a hint when no direction is chosen", () => {
+  it("greys out the energy sort, the hint behind an ⓘ that opens and closes it", () => {
     renderPopover(NUMBER, "disabled")
     expect(screen.getByText("Energiemenge").closest("ion-radio")!.getAttribute("disabled")).toBe("true")
+    expect(screen.queryByText(/zuerst Erzeuger oder Verbraucher wählen/)).toBeNull()
+    const info = document.querySelector("ion-button.sort-hint-button")!
+    expect(info.getAttribute("title")).toMatch(/zuerst Erzeuger oder Verbraucher wählen/)
+    expect(info.closest("ion-item")!.textContent).toContain("Energiemenge")
+    fireEvent.click(info)
     expect(screen.getByText(/zuerst Erzeuger oder Verbraucher wählen/)).toBeTruthy()
+    fireEvent.click(info)
+    expect(screen.queryByText(/zuerst Erzeuger oder Verbraucher wählen/)).toBeNull()
+  })
+
+  it("shows no ⓘ while the energy sort can be chosen", () => {
+    renderPopover(NUMBER, "available")
+    expect(document.querySelector("ion-button.sort-hint-button")).toBeNull()
   })
 
   it("does not show the energy sort in „Nur Mitglieder“", () => {
     renderPopover(NUMBER, "hidden")
     expect(screen.queryByText(/Energiemenge/)).toBeNull()
-    expect(screen.getByText("Ort")).toBeTruthy()
+    expect(screen.getByText("Aktiv ab")).toBeTruthy()
   })
 
   it("'Abbrechen' only closes", () => {

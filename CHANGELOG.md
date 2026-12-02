@@ -8,6 +8,12 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Changed
+- **Member list sort menu shorter** (platform#293, decided 02.12.2026 after the pilot look). The sorts „Einzugsart“
+  and „Ort“ are gone (6 criteria left, each in both directions); a stored choice of one of them falls back to the
+  member number. The hint why „Energiemenge“ is greyed out sits behind an ⓘ next to it and opens on a tap (tooltip on
+  hover), instead of taking four lines below the list.
+
 ## [1.35.0] – 2026-12-02
 
 ### Changed

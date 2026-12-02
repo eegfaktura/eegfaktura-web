@@ -176,14 +176,19 @@ describe("member sort storage", () => {
     }
   })
 
-  it("keeps the direction, not for the debit type", () => {
-    writeMemberSort({sort: "city", reversed: true})
-    expect(readMemberSort()).toEqual({sort: "city", reversed: true})
-    localStorage.setItem(MEMBER_SORT_KEY, "debitType")
-    expect(readMemberSort()).toEqual({sort: "debitType", reversed: false})
+  it("keeps the direction; anything but 'true' is the usual one", () => {
+    writeMemberSort({sort: "firstname", reversed: true})
+    expect(readMemberSort()).toEqual({sort: "firstname", reversed: true})
     localStorage.setItem(MEMBER_SORT_REVERSED_KEY, "garbage")
-    localStorage.setItem(MEMBER_SORT_KEY, "city")
-    expect(readMemberSort()).toEqual({sort: "city", reversed: false})
+    expect(readMemberSort()).toEqual({sort: "firstname", reversed: false})
+  })
+
+  it("falls back to the member number for the dropped sorts debit type and city", () => {
+    for (const stored of ["debitType", "city"]) {
+      localStorage.setItem(MEMBER_SORT_KEY, stored)
+      localStorage.setItem(MEMBER_SORT_REVERSED_KEY, "true")
+      expect(readMemberSort()).toEqual({sort: "participantNumber", reversed: false})
+    }
   })
 
   it("keeps members needing an action on top unless it was switched off", () => {
@@ -248,25 +253,6 @@ describe("sortMembers: the other direction", () => {
     expect(sorted(list, "activeSince")).toEqual(["2022", "2025", "none"])
   })
 
-  it("cities Z → A, members of one city still A → Z, empty cities at the end", () => {
-    const city = (c: string | undefined, lastname: string) =>
-      ({lastname, residentAddress: {city: c}} as Partial<EegParticipant>)
-    const list = [
-      member("empty", city("", "Aigner")),
-      member("linzB", city("Linz", "Berger")),
-      member("wien", city("Wien", "Zach")),
-      member("linzA", city("Linz", "Auer")),
-    ]
-    expect(sorted(list, "city")).toEqual(["wien", "linzA", "linzB", "empty"])
-  })
-
-  it("has one order only for the debit type", () => {
-    const debit = (sepaDirectDebit: string, lastname: string) =>
-      ({lastname, accountInfo: {sepaDirectDebit}} as Partial<EegParticipant>)
-    const list = [member("none", debit("NONE", "A")), member("core", debit("CORE", "B")), member("b2b", debit("B2B", "C"))]
-    expect(sorted(list, "debitType")).toEqual(["core", "b2b", "none"])
-  })
-
   it("keeps members needing an action on top, the other direction within the groups", () => {
     const list = [
       member("okA", {lastname: "Auer"}),
@@ -291,33 +277,6 @@ describe("sortMembers: new sorts (platform#214)", () => {
       member("2023", {meters: [since("2023-02-01"), since(undefined)]}),
     ]
     expect(ids(sortMembers(list, "activeSince"))).toEqual(["2025", "2023", "2022", "none", "bad"])
-  })
-
-  it("'Einzugsart': CORE, B2B, Kein SEPA, none, then by last name", () => {
-    const debit = (sepaDirectDebit: string | undefined) => ({accountInfo: {sepaDirectDebit}} as Partial<EegParticipant>)
-    const list = [
-      member("unsetA", {lastname: "Auer", ...debit("")}),
-      member("noneB", {lastname: "Berger", ...debit("NONE")}),
-      member("coreZ", {lastname: "Zach", ...debit("CORE")}),
-      member("b2b", {lastname: "Mayr", ...debit("B2B")}),
-      member("coreA", {lastname: "Aigner", ...debit("core")}),
-      member("missing", {lastname: "Adam", accountInfo: undefined}),
-    ]
-    expect(ids(sortMembers(list, "debitType"))).toEqual(["coreA", "coreZ", "b2b", "noneB", "missing", "unsetA"])
-  })
-
-  it("'Ort': city of the residence in German collation, empty at the end, then by last name (Abel before Aigner)", () => {
-    const city = (c: string | undefined, lastname: string) =>
-      ({lastname, residentAddress: {city: c}} as Partial<EegParticipant>)
-    const list = [
-      member("wien", city("Wien", "Auer")),
-      member("empty", city("", "Aigner")),
-      member("oedB", city("Ödenburg", "Berger")),
-      member("linz", city("linz", "Zach")),
-      member("oedA", city("Ödenburg", "Adam")),
-      member("noAddress", {lastname: "Abel", residentAddress: undefined} as unknown as Partial<EegParticipant>),
-    ]
-    expect(ids(sortMembers(list, "city"))).toEqual(["linz", "oedA", "oedB", "wien", "noAddress", "empty"])
   })
 })
 
