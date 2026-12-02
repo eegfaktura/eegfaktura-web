@@ -8,6 +8,11 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Fixed
+- **Flaky test `AppOutlet.tenantSwitch` fixed** (tracking web 261202-mm1, tests only). The first page change ran
+  through Ionic's real, animated commit before the test's replacement was in place, and sometimes left the first page
+  invisible; the replacement now sits on the element class before the first render.
+
 ## [1.35.1] – 2026-12-02
 
 ### Changed
