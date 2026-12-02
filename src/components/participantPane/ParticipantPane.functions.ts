@@ -3,6 +3,9 @@ import {EegParticipant} from "../../models/members.model";
 import {meteringEnergyGroup1} from "../../store/energy";
 import {store} from "../../store";
 import {hasOpenProblem} from "../../util/FilterHelper.unit";
+import {EnergyReportResponse, MeterReport, ParticipantReport} from "../../models/energy.model";
+import {EegTariff} from "../../models/eeg.model";
+import {zvtTimeWindows} from "../../util/Helper.util";
 
 /**
  * A member a billing run includes (platform#194: always the whole community, no selection): active, with a tariff
@@ -40,10 +43,13 @@ export const billingSwitchTooltip = (s: {canSwitchOn: boolean, on: boolean, hasP
   return s.on ? "Abrechnungsmodus beenden" : "Abrechnungsmodus aktivieren"
 }
 
-/** The energy of every billable member of the period, from the loaded energy report; built when the run starts. */
-export const buildAllocationMap = (participants: EegParticipant[]): MeteringEnergyGroupType[] => {
-  const participantReport = meteringEnergyGroup1(store.getState())
-  const activeMeters = participants.flatMap(p => p.meters.filter(m=>m.status !== "INIT").map(m => m.meteringPoint))
+// the metering points a run bills: those not in registration
+const billedMeters = (participants: EegParticipant[]) =>
+  participants.flatMap(p => p.meters.filter(m=>m.status !== "INIT").map(m => m.meteringPoint))
+
+/** The energy of every billable member of the period from an energy report, as billing allocations. */
+const allocationsFromReport = (participantReport: ParticipantReport[], participants: EegParticipant[]): MeteringEnergyGroupType[] => {
+  const activeMeters = billedMeters(participants)
   const billable = new Set(participants.filter(isBillableParticipant).map(p => p.id))
 
   return participantReport
@@ -67,6 +73,57 @@ export const buildAllocationMap = (participants: EegParticipant[]): MeteringEner
       })//.filter(e => e.allocationKWh > 0)
     })
 };
+
+/** The energy of every billable member of the period, from the loaded energy report (shown without windows). */
+export const buildAllocationMap = (participants: EegParticipant[]): MeteringEnergyGroupType[] =>
+  allocationsFromReport(meteringEnergyGroup1(store.getState()), participants)
+
+/**
+ * The report request for the time-based (ZVT) metering points a run bills, with the windows of their tariffs. The
+ * shown report is loaded without windows, so the energystore answers it from its day sums; only a billing run needs
+ * the per-window sums (buckets) — platform#289, concept day sums stage 5. Empty without a time-based tariff.
+ */
+export const zvtBillingRequest = (participants: EegParticipant[], tariffById: Record<string, EegTariff>): ParticipantReport[] => {
+  const activeMeters = billedMeters(participants)
+  return participants.filter(isBillableParticipant).map(p => ({
+    participantId: p.id,
+    meters: p.meters.filter(m => !!m.participantState && activeMeters.includes(m.meteringPoint)).flatMap(m => {
+      const timeWindows = zvtTimeWindows(tariffById[m.tariff_id])
+      return timeWindows ? [{meterId: m.meteringPoint, meterDir: m.direction,
+        from: new Date(m.participantState.activeSince).getTime(),
+        until: new Date(m.participantState.inactiveSince).getTime(), timeWindows} as MeterReport] : []
+    }),
+  } as ParticipantReport)).filter(p => p.meters.length > 0)
+}
+
+export const ZVT_REPORT_FAILED = "Die Energiemengen der Zeitfenster-Tarife konnten nicht geladen werden. " +
+  "Die Abrechnung wurde nicht gestartet. Bitte erneut versuchen."
+
+/**
+ * The allocations of a billing run or preview. Without a time-based tariff those of the loaded report, no further
+ * request. With one, the report of the time-based metering points is fetched again with their windows, and their
+ * allocations come from that answer, built as before. Rejects when that fetch fails or a time-based metering point
+ * comes back without buckets: the run must not start (billing also refuses a time-based tariff without buckets).
+ */
+export const buildBillingAllocations = async (participants: EegParticipant[], tariffById: Record<string, EegTariff>,
+                                              fetchReport: (request: ParticipantReport[]) => Promise<EnergyReportResponse>)
+  : Promise<MeteringEnergyGroupType[]> => {
+  const allocations = buildAllocationMap(participants)
+  const request = zvtBillingRequest(participants, tariffById)
+  if (request.length === 0) return allocations
+  const key = (participantId: string, meteringPoint: string) => `${participantId}/${meteringPoint}`
+  const timeBased = new Set(request.flatMap(p => p.meters.map(m => key(p.participantId, m.meterId))))
+  const report = await fetchReport(request)
+  const withWindows = new Map(allocationsFromReport(report.participantReports ?? [], participants)
+    .map(a => [key(a.participantId, a.meteringPoint), a]))
+  return allocations.map(a => {
+    const k = key(a.participantId, a.meteringPoint)
+    if (!timeBased.has(k)) return a
+    const allocation = withWindows.get(k)
+    if (!allocation?.buckets?.length) throw new Error(ZVT_REPORT_FAILED)
+    return allocation
+  })
+}
 
 const inRegistration = (m: Metering) =>
   m.processState === 'NEW' || m.processState === 'INIT' || m.processState === 'PENDING' || m.processState === 'APPROVED'

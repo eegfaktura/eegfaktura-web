@@ -87,7 +87,7 @@ import {filterActiveMeter, filterActiveParticipantAndMeter,} from "../../util/Fi
 import moment from "moment";
 import {Api} from "../../service";
 import BillingSendButton, {documentCount} from "./BillingSendButton.component";
-import {billingRunBlocker, billingSwitchTooltip, billTotal, buildAllocationMap, downloadWithFeedback, filterSearchQuery} from "./ParticipantPane.functions";
+import {billingRunBlocker, billingSwitchTooltip, billTotal, buildAllocationMap, buildBillingAllocations, downloadWithFeedback, filterSearchQuery, ZVT_REPORT_FAILED} from "./ParticipantPane.functions";
 import {exportMasterdataWithJoiningFees, hasJoiningFee, JOINING_FEE_EXPORT_WITHOUT_BILLING} from "../../util/JoiningFee.util";
 import {filterParticipant, sortParticipants} from "./ParticipantPane.effects";
 import {withOpenProblems} from "./ParticipantPane.functions";
@@ -580,17 +580,33 @@ const ParticipantPaneComponent: FC = () => {
   // the run reports FAILED instead of an error text, its documents can be partial).
   const totals = runTotals && billingRun && runTotals.runId === billingRun.id
     && billingRun.runStatus !== "RUNNING" && billingRun.runStatus !== "FAILED" ? runTotals.totals : undefined;
-  const onDoBilling =(preview: boolean, documentDate: Date) => {
+  const onDoBilling = async (preview: boolean, documentDate: Date) => {
     if (activePeriod) {
       // platform#189: never start a run without energy (an empty list gave a finished run without documents). Read
       // from the store now: this runs from the dialog's closure, the rendered values can be older than the report.
       const state = store.getState();
-      const loading = energyReportLoadingSelector(state);
+      const reportLoading = energyReportLoadingSelector(state);
       const error = energyReportErrorSelector(state);
-      const allocations = loading || error ? [] : buildAllocationMap(participants);
-      const blocker = billingRunBlocker(loading, error, allocations.length);
+      const blocker = billingRunBlocker(reportLoading, error,
+        reportLoading || error ? 0 : buildAllocationMap(participants).length);
       if (blocker) {
         presentAlert({subHeader: "Abrechnung nicht möglich", message: blocker, buttons: ["OK"]});
+        return;
+      }
+      // ZVT (platform#289): the shown report has no time windows; the per-window sums are fetched for the run only
+      let allocations;
+      try {
+        allocations = await buildBillingAllocations(participants, ratesMapSelector(state), async (request) => {
+          await loading({message: "Energiemengen der Zeitfenster werden geladen ..."});
+          try {
+            return await Api.energyService.fetchReportV2({tenant, ecId, rcNr}, activePeriod.year,
+              activePeriod.segment, activePeriod.type, request);
+          } finally {
+            await dismissLoading();
+          }
+        });
+      } catch {
+        presentAlert({subHeader: "Abrechnung nicht möglich", message: ZVT_REPORT_FAILED, buttons: ["OK"]});
         return;
       }
       documentDate?.setHours(12);

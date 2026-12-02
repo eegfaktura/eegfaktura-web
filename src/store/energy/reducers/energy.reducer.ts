@@ -19,7 +19,7 @@ export const reducer = createReducer(initialState, builder =>
       state.reportLoading = true
     })
     .addCase(fetchEnergyReportV2.fulfilled, (state, action) => {
-      // an older request answering after a newer one (e.g. without and then with ZVT time windows) is ignored
+      // an older request answering after a newer one (e.g. of the period shown before) is ignored
       if (state.reportRequestId && action.meta.requestId !== state.reportRequestId) return
       const {report} = action.payload
       // state.selectedPeriod = reportIdToPeriod(report.id)

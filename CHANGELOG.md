@@ -8,6 +8,15 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Changed
+- **Communities with time-based tariffs (Zeitfenster-Tarif) load as fast as others** (platform#289, concept day sums
+  stage 5). The member list and the metering point view request the energy report without time windows, so
+  energystore 1.13.0 answers it from its day sums. Only a billing run or preview reads the per-window sums: it fetches
+  the report once more with the windows, for the time-based metering points of the billed members and the billing
+  period, and builds their allocations from that answer as before. If that fetch fails or a time-based metering point
+  comes back without per-window sums, the run does not start („Die Energiemengen der Zeitfenster-Tarife konnten nicht
+  geladen werden …“) and nothing is sent to billing. Communities without time-based tariffs make no extra request.
+
 ## [1.33.0] – 2026-11-29
 
 ### Fixed
