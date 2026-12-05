@@ -39,9 +39,7 @@ describe("saving a tariff", () => {
 
     await act(async () => { fireEvent.submit(container.querySelector("form#s")!) })
     await waitFor(() => expect((Api as any).eegService.addRate).toHaveBeenCalled())
-    await act(async () => { await new Promise(r => setTimeout(r, 200)) })
-
-    expect(onDirty).toHaveBeenLastCalledWith(false)
+    await waitFor(() => expect(onDirty).toHaveBeenLastCalledWith(false))
     expect((container.querySelector('ion-input[name="name"]') as any).value).toBe("Bezug2")
   })
 })
