@@ -27,7 +27,7 @@ import {FormProvider, useForm} from "react-hook-form";
 import {Metering} from "../models/meteringpoint.model";
 import {RouteComponentProps} from "react-router";
 import {useOnlineState, useTenant} from "../store/hook/Eeg.provider";
-import moment from "moment/moment";
+import {toDayString} from "../util/DateFormat.util";
 import UnsavedChangesGuard from "../components/core/UnsavedChangesGuard.component";
 
 export const METER_NOT_ADDED_MESSAGE = "Der Zählpunkt ist noch nicht hinzugefügt. Bitte zuerst „Hinzufügen“ (bzw. "
@@ -72,7 +72,7 @@ const ParticipantRegisterPage: FC<RouteComponentProps> = ({history}) => {
     participantNumber: nextParticipantNumber,
     // today as "YYYY-MM-DD": a Date goes out as UTC, between 00:00 and 01:00/02:00 that is the day before, and the
     // backend keeps the date part (web 261128-mm5)
-    participantSince: moment().format("YYYY-MM-DD") as unknown as EegParticipant["participantSince"],
+    participantSince: toDayString(new Date()) as unknown as EegParticipant["participantSince"],
     firstname: '',
     lastname: '',
     status: 'NEW',

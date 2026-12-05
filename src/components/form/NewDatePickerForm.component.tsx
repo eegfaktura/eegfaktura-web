@@ -5,20 +5,16 @@ import 'react-datepicker/dist/react-datepicker.css';
 import React from "react";
 import moment from "moment";
 import {LocalDate} from "local-date";
-import {DATE_PICKER_PROPS} from "../../util/DateFormat.util";
+import {DATE_PICKER_PROPS, toDayString} from "../../util/DateFormat.util";
 import DateTextInput from "./DateTextInput.component";
 import {useDateOnLeave} from "./useDateOnLeave.hook";
-
-// Kalenderdatum als "YYYY-MM-DD" im lokalen Kalender - so, wie der Benutzer es im
-// DatePicker ausgewaehlt hat, ohne Uhrzeit und ohne Zeitzonen-Umrechnung.
-export const toFormDateValue = (date: Date): string => moment(date).format("YYYY-MM-DD")
 
 // Neues Mitglied (kein Teilspeichern): Wert setzen und das Feld gleich pruefen. Das Formular
 // validiert im Modus "onBlur", bei offenem Kalender meldet react-datepicker aber kein Verlassen.
 // Ohne erneute Pruefung bliebe ein vorher gesetzter Fehler ("Mandatsdatum fehlt") trotz gewaehltem
 // Datum stehen.
 export const commitFormDate = (field: { onChange: (value: string) => void, onBlur: () => void }, date: Date) => {
-  field.onChange(toFormDateValue(date))
+  field.onChange(toDayString(date))
   field.onBlur()
 }
 
@@ -54,7 +50,7 @@ const DatePickerInput = <TFieldValues extends FieldValues>({
   const stored = typeof value === 'string' ? (value ? moment(value).toDate() : undefined) : value instanceof Date ? value : undefined
 
   const {picker, onTyping, pickerProps} = useDateOnLeave(stored, (date) => {
-    const localDate = new LocalDate(moment(date).format("YYYY-MM-DD"))
+    const localDate = new LocalDate(toDayString(date))
     // Ins Formular als String "YYYY-MM-DD", nicht als LocalDate: react-hook-form klont
     // die Werte in handleSubmit und macht dabei aus jedem Date (auch LocalDate) ein
     // gewoehnliches Date. Das serialisiert als UTC - lokale Mitternacht wird so zum

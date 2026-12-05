@@ -2,7 +2,8 @@ import {describe, expect, it} from "vitest";
 import {act, renderHook, waitFor} from "@testing-library/react";
 import {useController, useForm} from "react-hook-form";
 import {LocalDate} from "local-date";
-import {commitFormDate, toFormDateValue} from "../../../components/form/NewDatePickerForm.component";
+import {commitFormDate} from "../../../components/form/NewDatePickerForm.component";
+import {toDayString} from "../../../util/DateFormat.util";
 
 // Fehlerbild: Beim Anlegen eines Mitglieds wurde das SEPA-Mandatsdatum aus dem DatePicker
 // um einen Tag zu frueh gespeichert. react-hook-form klont die Werte in handleSubmit und
@@ -22,13 +23,13 @@ const submit = async (value: unknown) => {
 describe("DatePickerInput - Datum uebersteht das Speichern", () => {
 
   it("liefert das gewaehlte Kalenderdatum als YYYY-MM-DD, unabhaengig von der Uhrzeit", () => {
-    expect(toFormDateValue(new Date(2026, 5, 4))).toBe("2026-06-04");
-    expect(toFormDateValue(new Date(2026, 5, 4, 23, 59))).toBe("2026-06-04");
-    expect(toFormDateValue(new Date(2026, 0, 1))).toBe("2026-01-01");
+    expect(toDayString(new Date(2026, 5, 4))).toBe("2026-06-04");
+    expect(toDayString(new Date(2026, 5, 4, 23, 59))).toBe("2026-06-04");
+    expect(toDayString(new Date(2026, 0, 1))).toBe("2026-01-01");
   });
 
   it("der Formularwert kommt nach handleSubmit unveraendert an", async () => {
-    expect(await submit(toFormDateValue(new Date(2026, 5, 4)))).toBe('"2026-06-04"');
+    expect(await submit(toDayString(new Date(2026, 5, 4)))).toBe('"2026-06-04"');
   });
 
   it("ein LocalDate verliert beim Klonen sein Datumsformat - deshalb kein LocalDate im Formular", async () => {

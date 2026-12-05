@@ -1,16 +1,14 @@
 import React, {FC} from "react";
 import DatePicker from "react-datepicker";
-import {Control, FieldError, useController, UseFormClearErrors} from "react-hook-form";
-import moment from "moment";
+import {Control, FieldError, useController} from "react-hook-form";
 
 import "./DatePickerForm.element.scss"
-import {DATE_PICKER_EXAMPLE, DATE_PICKER_PROPS} from "../../util/DateFormat.util";
+import {DATE_PICKER_EXAMPLE, DATE_PICKER_PROPS, toDayString} from "../../util/DateFormat.util";
 import DateTextInput from "./DateTextInput.component";
 import {useDateOnLeave} from "./useDateOnLeave.hook";
 
 interface DatePickerFormProps {
   control: Control<any, any>,
-  clear?: UseFormClearErrors<any>
   name: string,
   label: string,
   placeholder?: string,
@@ -33,7 +31,7 @@ const DatePickerFormElement: FC<DatePickerFormProps> = ({name, control, rules, l
   // The form gets the day as "YYYY-MM-DD", not as Date: a Date of local midnight serialises as the UTC time of the day
   // before ("2027-01-01" went out as "2026-12-31T23:00:00.000Z"), and the backend keeps the date part of it
   const {picker, onTyping, pickerProps} = useDateOnLeave(stored, (date) => {
-    const day = moment(date).format("YYYY-MM-DD")
+    const day = toDayString(date)
     field.onChange(day)
     onChangeDate && onChangeDate(name, day)
   })

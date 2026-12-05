@@ -12,6 +12,7 @@ import ProcessContentComponent from "./ProcessContent.component";
 import {Api} from "../../service";
 import {BasicSelectComponent} from "../form/BasicSelect.component";
 import {JoinStrings} from "../../util/Helper.util";
+import {toDayString} from "../../util/DateFormat.util";
 import {memberLabel, memberOptions, meteringDisplayName} from "../../util/FilterHelper";
 import {TFunction} from "i18next";
 import {useLocale} from "../../store/hook/useLocale";
@@ -87,7 +88,7 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
     }
     const stored = chosenMeter.registeredSince ? moment(chosenMeter.registeredSince) : undefined
     const day = stored && (requested || !stored.isBefore(tomorrow(), "day")) ? stored : moment(tomorrow())
-    setValue('registrationDate', day.format("YYYY-MM-DD"), {shouldValidate: true})
+    setValue('registrationDate', toDayString(day), {shouldValidate: true})
   }, [participantId, meteringPoint])
 
   useEffect(() => {
