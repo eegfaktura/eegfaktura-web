@@ -11,7 +11,7 @@ interface SortParticipantProps {
 }
 export const sortParticipants = (options: SortParticipantProps) => {
   const {participants, memberSort: {sort, reversed}, actionFirst} = options
-  return useMemo(() => sortMembers(participants, sort, actionFirst, reversed), [participants, sort, reversed, actionFirst])
+  return useMemo(() => sortMembers(participants, {sort, reversed}, actionFirst), [participants, sort, reversed, actionFirst])
 }
 
 interface FilterParticipantProps {
@@ -31,7 +31,7 @@ export const filterParticipant = (options: FilterParticipantProps) => {
       return filterMeters(sortedParticipants, hideProducers, hideConsumers, hideMeter /*!(hideProducers || hideConsumers)*/)
     }
     // sorted with all metering points of a member, then filtered: the order does not depend on the filter
-    return filterMembers(sortMembers(participants, sort, actionFirst, reversed), toMemberFilter(selectedFilter),
+    return filterMembers(sortMembers(participants, {sort, reversed}, actionFirst), toMemberFilter(selectedFilter),
       hideProducers, hideConsumers)
   }, [selectedFilter, participants, sortedParticipants, hideConsumers, hideProducers, hideMeter, sort, reversed, actionFirst])
 }

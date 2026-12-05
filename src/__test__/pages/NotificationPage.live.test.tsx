@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act} from "@testing-library/react";
-import {renderWithProviders} from "../test-utils";
+import {renderWithProviders, stubApi} from "../test-utils";
 
 let tenant = "TE100100"
 vi.mock("../../store/hook/Eeg.provider", () => ({useTenant: () => ({tenant})}))
@@ -20,7 +20,7 @@ const summary = (live?: boolean) => ({
 
 const mockNotifications = (rows: object[]) => {
   const get = vi.fn().mockImplementation(async () => rows.map(r => JSON.parse(JSON.stringify(r))))
-  Api.eegService = {getNotifications: get} as unknown as typeof Api.eegService
+  stubApi({eegService: {getNotifications: get} as unknown as typeof Api.eegService})
   return get
 }
 
@@ -62,7 +62,7 @@ describe("Messages page: a running energy request refreshes", () => {
     const get = vi.fn()
       .mockImplementationOnce(() => new Promise(resolve => { first = resolve }))
       .mockImplementation(async () => [JSON.parse(JSON.stringify(summary()))])
-    Api.eegService = {getNotifications: get} as unknown as typeof Api.eegService
+    stubApi({eegService: {getNotifications: get} as unknown as typeof Api.eegService})
     const page = renderWithProviders(<NotificationPage/>)
     tenant = "TE100200"
     page.rerender(<NotificationPage/>)

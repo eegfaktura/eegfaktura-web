@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import React from "react";
 import {EegService} from "../../service/eeg.service";
@@ -13,6 +13,7 @@ import MeteringPointConfirmElement from "../../components/core/elements/Metering
 import ProcessRegisterMeterComponent from "../../components/processDetails/ProcessRegisterMeter.component";
 import "../../util/I18n";
 import AllowParticipantDialog from "../../components/dialogs/AllowParticipant.dialog";
+import {stubApi} from "../test-utils";
 
 // IonModal does not open in jsdom: a stand-in that opens on mount and dismisses through its ref, as the real one does
 vi.mock("@ionic/react", async (importOriginal) => {
@@ -45,7 +46,6 @@ describe("registration sends ONLINE without an activation code", () => {
     fetchMock.mockResolvedValue(ok({}))
     vi.stubGlobal("fetch", fetchMock);
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   it("process „Zählpunkt aktivieren“ sends activationMode ONLINE and no activationCode", async () => {
     const service = new EegService({} as AuthService);
@@ -110,7 +110,7 @@ describe("no offline option in the GUI", () => {
   })
 
   it("process „Zählpunkt aktivieren“ offers neither „Offline-Registrierung“ nor „Aktivierungs-Code“", () => {
-    Api.eegService = new EegService({} as AuthService)
+    stubApi({eegService: new EegService({} as AuthService)})
     vi.spyOn(Api.eegService, "fetchRegistrationWindow").mockResolvedValue({from: new Date(2026, 10, 29), to: new Date(2099, 0, 1)})
     const participant = {id: "p1", firstname: "Max", lastname: "Muster", participantNumber: "1", meters: [meter("AT1")]} as unknown as EegParticipant
     render(<ProcessRegisterMeterComponent eeg={{id: "rc1", communityId: "AT00100000RC1"} as Eeg} meters={participant.meters}

@@ -20,7 +20,7 @@ export interface MemberSortChoice {
 
 export const DEFAULT_MEMBER_SORT: MemberSortChoice = {sort: 'participantNumber', reversed: false}
 
-export const isEnergySort = (sort: MemberSort) => sort === 'energy'
+export const isEnergySort = (sort: MemberSort): sort is 'energy' => sort === 'energy'
 
 /** The text key naming a direction the way the list shows it, e.g. „A → Z“ or „neueste zuerst“. */
 export const sortDirectionKey = (sort: MemberSort, reversed: boolean) =>
@@ -86,7 +86,7 @@ const sortName = (p: EegParticipant) => isCompany(p) ? p.firstname : (p.lastname
 const givenName = (p: EegParticipant) => isCompany(p) || !p.lastname?.trim() ? undefined : p.firstname
 
 // The compare of a criterion in its direction.
-const compareBy: Record<MemberSort, (reversed: boolean) => Compare> = {
+const compareBy: Record<Exclude<MemberSort, 'energy'>, (reversed: boolean) => Compare> = {
   participantNumber: reversed => byText(p => p.participantNumber, reversed),
   name: reversed => {
     const name = byText(sortName, reversed)
@@ -95,8 +95,6 @@ const compareBy: Record<MemberSort, (reversed: boolean) => Compare> = {
   },
   since: reversed => byTime(p => time(p.participantSince), !reversed),
   activeSince: reversed => byTime(firstActiveSince, !reversed),
-  // the energy order is applied on the shown list (sortByEnergy); here the member number, its tie-break
-  energy: () => byText(p => p.participantNumber),
 }
 
 // The groups of the former list order: members that are not active first, then members with a metering point that is
@@ -116,9 +114,10 @@ export const consumersFirst = (p: EegParticipant): EegParticipant => {
  * Sorts the members, stable, returns a new array. With actionFirst, members needing an action stay on top and the sort
  * applies within the groups; without, it is the pure sort over all members. Metering points: consumers first.
  */
-export const sortMembers = (participants: EegParticipant[], sort: MemberSort, actionFirst: boolean = true,
-                            reversed: boolean = false) => {
-  const compare = (compareBy[sort] ?? compareBy[DEFAULT_MEMBER_SORT.sort])(reversed)
+export const sortMembers = (participants: EegParticipant[], {sort, reversed}: MemberSortChoice,
+                            actionFirst: boolean = true) => {
+  // the energy order is applied on the shown list (sortByEnergy); here the member number, its tie-break
+  const compare = isEnergySort(sort) ? compareBy.participantNumber(false) : compareBy[sort](reversed)
   return participants
     .map(consumersFirst)
     .sort((a, b) => (actionFirst ? actionRank(a) - actionRank(b) : 0) || compare(a, b))

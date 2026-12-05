@@ -1,5 +1,6 @@
 import {Metering, MeteringProcessStateType} from "../models/meteringpoint.model";
-import {SelectedPeriod} from "../models/energy.model";
+import {EegParticipant} from "../models/members.model";
+import {JoinStrings} from "./Helper.util";
 import {TFunction} from "i18next";
 
 
@@ -19,6 +20,18 @@ export const selectedMeters = (offered: Metering[], ids: string[] | undefined): 
     })
     .filter((m): m is Metering => !!m)
 
+// Label of a member in the process selections and their confirmations: member number, last name, first name; a
+// missing part shows as "-".
+export const memberLabel = (p: EegParticipant): string =>
+  JoinStrings(" ", "-", p.participantNumber, p.lastname ? p.lastname : "", p.firstname)
+
+// The member selection of the process forms: by last name (by first name when one of the two has none), labelled
+// with memberLabel. A new array: the given list stays as it is.
+export const memberOptions = (participants: EegParticipant[]): {value: string, label: string}[] =>
+  [...participants]
+    .sort((a, b) => a.lastname && b.lastname ? a.lastname.localeCompare(b.lastname) : a.firstname.localeCompare(b.firstname))
+    .map(p => ({value: p.id, label: memberLabel(p)}))
+
 // Label of a metering point in the process selections: direction (the terms of the meter form, "Verbraucher" /
 // "Erzeuger"), the equipment name when set, and the metering point number.
 export const meteringDisplayName = (m: Metering, t: TFunction): string => {
@@ -27,30 +40,4 @@ export const meteringDisplayName = (m: Metering, t: TFunction): string => {
     return `${direction} - ${m.equipmentName} - ${m.meteringPoint}`
   }
   return `${direction} - ${m.meteringPoint}`
-}
-
-export const getPeriodDates = (period?: SelectedPeriod) => {
-  if (period) {
-    switch (period.type) {
-      case 'Y':
-        return [
-          new Date(period.year, 0, 1, 0, 0, 0),
-          new Date(period.year, 12, 0, 0, 0, 0)
-        ]
-      case 'YQ':
-        return [
-          new Date(period.year, ((period.segment - 1) * 3), 1, 0, 0, 0),
-          new Date(period.year, ((period.segment) * 3), 0, 0, 0, 0)]
-      case 'YH':
-        return [
-          new Date(period.year, (period.segment - 1) * 6, 1, 0, 0, 0),
-          new Date(period.year, period.segment * 6, 0, 0, 0, 0)]
-      default:
-        return [
-          new Date(period.year, period.segment - 1, 1, 0, 0, 0),
-          new Date(period.year, period.segment, 0, 0, 0, 0)]
-    }
-  } else {
-    return [new Date(), new Date()]
-  }
 }

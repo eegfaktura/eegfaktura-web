@@ -40,10 +40,6 @@ const initialState: EegState = {
 
 export const EegContext = createContext(initialState)
 
-// the period preselected for the community's settlement interval: today's (after an interval change the EEG page
-// selects the first open period instead, eegfaktura-dev#54 #7)
-export const getCurrentPeriod = async (eeg: Eeg | undefined) => firstOpenPeriod(eeg?.settlementInterval, null)
-
 export const EegProvider: FC<{ children: ReactNode }> = ({children}) => {
 
   const dispatch = useAppDispatch();
@@ -168,11 +164,10 @@ export const EegProvider: FC<{ children: ReactNode }> = ({children}) => {
           seq === loadSeq.current ? dispatch(fetchRatesModel({tenant: activeTenant})) : undefined),
         dispatch(fetchParticipantModel({tenant: activeTenant})),
       ]).then(() => {
-        const eeg = eegSelector(store.getState())
-        return getCurrentPeriod(eeg)
-      }).then((a) => {
         if (seq !== loadSeq.current) return
-        dispatch(setSelectedPeriod(a))
+        // the period preselected for the community's settlement interval: today's (after an interval change the EEG
+        // page selects the first open period instead, eegfaktura-dev#54 #7)
+        dispatch(setSelectedPeriod(firstOpenPeriod(eegSelector(store.getState())?.settlementInterval, null)))
         setFetching(false)
       }))
     }

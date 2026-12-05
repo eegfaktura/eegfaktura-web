@@ -1,4 +1,5 @@
 import {EegParticipant} from "../models/members.model";
+import {REGISTERING_STATES} from "../models/meteringpoint.model";
 
 // Status of a member derived from its metering points (platform#165, the rule of the backend's master data export):
 // ACTIVE with at least one active metering point; PENDING without one but with one being registered, or with no
@@ -8,15 +9,13 @@ import {EegParticipant} from "../models/members.model";
 // metering points (the store entity), not a filtered list entry.
 export type MemberActivity = 'ACTIVE' | 'PENDING' | 'INACTIVE'
 
-// a registration is running; a metering point with status INACTIVE never counts (stale registration states in prod,
-// 20.10.2026), a re-registered one counts once it is active again
-const REGISTERING: string[] = ['NEW', 'INIT', 'PENDING', 'APPROVED']
-
 export const memberActivity = (p: EegParticipant): MemberActivity => {
   const meters = p.meters ?? []
   if (meters.some(m => m.status === 'ACTIVE')) return 'ACTIVE'
   if (meters.length === 0) return p.status === 'ACTIVE' ? 'INACTIVE' : 'PENDING'
-  if (meters.some(m => m.status !== 'INACTIVE' && REGISTERING.includes(m.processState))) return 'PENDING'
+  // a registration is running; a metering point with status INACTIVE never counts (stale registration states in prod,
+  // 20.10.2026), a re-registered one counts once it is active again
+  if (meters.some(m => m.status !== 'INACTIVE' && REGISTERING_STATES.includes(m.processState))) return 'PENDING'
   return 'INACTIVE'
 }
 

@@ -35,7 +35,6 @@ describe("downscaleImage", () => {
   }
 
   afterEach(() => {
-    vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 

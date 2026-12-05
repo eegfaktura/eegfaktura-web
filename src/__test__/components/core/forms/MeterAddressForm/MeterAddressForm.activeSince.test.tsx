@@ -10,6 +10,7 @@ import MeterAddressFormElement from "../../../../../components/core/forms/MeterA
 import {EegContext, EegState} from "../../../../../store/hook/Eeg.provider";
 import {Metering} from "../../../../../models/meteringpoint.model";
 import {registrationDateError} from "../../../../../components/form/useRegistrationWindow.hook";
+import {stubApi, flush} from "../../../../test-utils";
 
 // platform#272: „Aktiv ab“ of an online community is the requested day until the grid operator reports the activation
 
@@ -22,7 +23,7 @@ const ctx = {tenant: "TE100100", eeg: undefined, isAdmin: () => true, isOwner: (
 const regWindow = {from: new Date(2026, 10, 27), to: new Date(2027, 0, 13)}
 let fetchWindow: ReturnType<typeof vi.spyOn>
 beforeEach(() => {
-  Api.eegService = new EegService({} as AuthService)
+  stubApi({eegService: new EegService({} as AuthService)})
   fetchWindow = vi.spyOn(Api.eegService, "fetchRegistrationWindow").mockResolvedValue(regWindow)
 })
 afterEach(() => {
@@ -45,7 +46,6 @@ const setup = (online: boolean, processState: string | undefined, registeredSinc
   const field = () => r.container.querySelector("ion-input[label^='Aktiv ab']") as HTMLIonInputElement
   return {...r, field, form: () => form}
 }
-const flush = () => act(async () => { await new Promise(r => setTimeout(r, 0)) })
 
 describe("„Aktiv ab“ per state of the metering point", () => {
   it.each([
@@ -163,5 +163,16 @@ describe("registrationDateError", () => {
   it("has no upper bound while the window is not loaded", () => {
     expect(registrationDateError("2030-01-01", {from: new Date(2026, 10, 29)})).toBeUndefined()
     expect(registrationDateError("2026-11-28", {from: new Date(2026, 10, 29)})).toBe("before")
+  })
+})
+
+describe("„Aktiv ab“ bound to participantState.activeSince", () => {
+  it("shows the error of its own field, not the one of registeredSince", async () => {
+    const {form, container} = setup(false, "ACTIVE")
+    await flush()
+    await act(async () => { form().setError("registeredSince", {type: "validate", message: "registeredSince error"}) })
+    expect(container.querySelector(".error-line")).toBeNull()
+    await act(async () => { form().setError("participantState.activeSince", {type: "validate", message: "activeSince error"}) })
+    expect(container.querySelector(".error-line")?.textContent).toBe("activeSince error")
   })
 })

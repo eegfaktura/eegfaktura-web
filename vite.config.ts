@@ -40,5 +40,7 @@ export default defineConfig({
     // one time zone for every test file: local dates and DST days do not depend on the machine (CI: UTC)
     env: {TZ: 'Europe/Vienna'},
     setupFiles: './src/setupTests.ts',
+    // globals stubbed by a test (vi.stubGlobal) never reach the next one (261205-mm2-4)
+    unstubGlobals: true,
   }
 })

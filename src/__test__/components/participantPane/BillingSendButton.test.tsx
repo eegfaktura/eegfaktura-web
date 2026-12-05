@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import React from "react";
 import {act, fireEvent, screen} from "@testing-library/react";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi, flush} from "../../test-utils";
 
 const alert = vi.fn()
 const toaster = vi.fn()
@@ -28,7 +28,6 @@ const run = (extra: Partial<BillingRun> = {}) => ({id: "run-1", runStatus: "DONE
   mailStatusDateTime: null, ...extra} as unknown as BillingRun)
 const sum = (count: number) => ({count, net: 0, vat: 0, gross: 0})
 
-const flush = () => act(async () => { await new Promise(r => setTimeout(r, 0)) })
 const dismiss = (role: string) => act(async () => alert.mock.lastCall![0].onDidDismiss({detail: {role}}))
 
 describe("sendMailState (platform#228 step 3)", () => {
@@ -69,10 +68,10 @@ describe("BillingSendButton", () => {
   beforeEach(() => {
     alert.mockReset()
     toaster.mockReset()
-    Api.eegService = {
+    stubApi({eegService: {
       billingRunSendmail: vi.fn().mockResolvedValue(true),
       fetchBillingRunById: vi.fn().mockResolvedValue(run({mailStatus: "SENT"})),
-    } as unknown as typeof Api.eegService
+    } as unknown as typeof Api.eegService})
   })
 
   const click = () => {

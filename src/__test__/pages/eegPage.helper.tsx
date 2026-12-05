@@ -3,7 +3,7 @@ import {act} from "@testing-library/react";
 import React from "react";
 import {MemoryRouter} from "react-router";
 import "../../util/I18n";
-import {renderWithProviders} from "../test-utils";
+import {renderWithProviders, stubApi} from "../test-utils";
 import {EegContext, EegState} from "../../store/hook/Eeg.provider";
 import {Eeg} from "../../models/eeg.model";
 import {fetchEegModel, selectTenant} from "../../store/eeg";
@@ -28,15 +28,9 @@ export const renderEegPage = (eeg: Eeg, admin = true) => {
   return r
 }
 
-const eegService = Api.eegService
-
 /** Saving on the page goes to this stub, no request: it answers with the community and the changes. */
 export const stubUpdateEeg = (eeg: Eeg) => {
-  Api.eegService = new EegService({} as AuthService)
+  stubApi({eegService: new EegService({} as AuthService)})
   return vi.spyOn(Api.eegService, "updateEeg").mockImplementation(async (_tenant, changes) => ({...eeg, ...changes}) as Eeg)
 }
 
-export const restoreEegService = () => {
-  vi.restoreAllMocks()
-  Api.eegService = eegService
-}

@@ -12,11 +12,10 @@ import {EegParticipant} from "../../models/members.model";
 import CorePageTemplate from "../core/CorePage.template";
 import ProcessHeaderComponent from "./ProcessHeader.component";
 import ProcessContentComponent from "./ProcessContent.component";
-import {BasicSelectComponent, SelectOptions} from "../form/BasicSelect.component";
+import {BasicSelectComponent} from "../form/BasicSelect.component";
 import {Api} from "../../service";
-import {meteringDisplayName, selectedMeters} from "../../util/FilterHelper";
+import {memberOptions, meteringDisplayName, selectedMeters} from "../../util/FilterHelper";
 import {useLocale} from "../../store/hook/useLocale";
-import {JoinStrings} from "../../util/Helper.util";
 import moment from "moment";
 import {useProcessFeedback} from "./useProcessFeedback";
 import {useConfirm} from "../core/useConfirm";
@@ -125,11 +124,7 @@ const ProcessRevokeMeteringpointComponent: FC<ProcessRevokeMeteringpointComponen
           <>
             <InputForm name="communityId" label={t("common-info.community-id")} control={control} protectedControl={true}/>
             <BasicSelectComponent control={control} name={"participantId"}
-                                  options={[...participants]
-                                    .sort((a,b) => a.lastname && b.lastname ? a.lastname.localeCompare(b.lastname) : a.firstname.localeCompare(b.firstname))
-                                    .map((p) => {
-              return {value: p.id, label: JoinStrings(" ", " - ", p.participantNumber, (p.lastname ? p.lastname : ""), p.firstname)} as SelectOptions
-            })} label={t("participant")} rules={{required: true}}/>
+                                  options={memberOptions(participants)} label={t("participant")} rules={{required: true}}/>
             <SelectForm control={control} name={"meteringPoints"} options={useableMeters.map((p) => {
               return {key: p.meteringPoint, value: meteringDisplayName(p, t)}
             })} label={t("metering")} selectInterface={"popover"} multiple={true} rules={{required: true}}/>

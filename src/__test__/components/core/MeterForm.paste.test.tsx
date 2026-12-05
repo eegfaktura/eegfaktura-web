@@ -1,6 +1,6 @@
-import {describe, expect, it} from "vitest";
+import {describe, expect, it, onTestFinished, vi} from "vitest";
 import {renderWithReactHookForm} from "../../test-utils";
-import {fireEvent, waitFor} from "@testing-library/react";
+import {act, fireEvent, waitFor} from "@testing-library/react";
 import React from "react";
 import MeterFormElement from "../../../components/core/MeterForm.element";
 import {Metering} from "../../../models/meteringpoint.model";
@@ -57,9 +57,12 @@ describe("metering point: paste takes the plain text, not the first clipboard it
   it("metering point: a clipboard without text (an image, a file) leaves the field alone", async () => {
     const {container} = renderMeter("AT0030000000000000000000000012345")
     const input = await meterInput(container)
+    // the paste sets the cleaned value in a timer: run the pending ones instead of waiting a fixed time
+    vi.useFakeTimers()
+    onTestFinished(() => { vi.useRealTimers() })
     fireEvent.paste(input, {clipboardData: {items: [{kind: "file", type: "image/png", getAsString: () => {}}],
       types: ["Files"], getData: () => ""}})
-    await new Promise(r => setTimeout(r, 20))
+    await act(async () => { vi.runOnlyPendingTimers() })
     expect(valueOf(input)).toBe("AT0030000000000000000000000012345")
   });
 });

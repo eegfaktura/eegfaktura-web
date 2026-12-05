@@ -9,10 +9,25 @@ this changelog highlights the changes relevant for overview and operations.
 ## [Unreleased]
 
 ### Fixed
+- **Metering point: the field „Aktiv ab“ of an offline community or of a metering point reported active shows its own
+  error** (261205-mm1). It was given the error of the requested day (`registeredSince`); no visible effect today, as
+  the field has no rule of its own.
+- **Tests: the billing settings test no longer fails the run now and then** (pre-existing): `ion-img` loaded its image
+  in a timer that fired after the test environment was gone („requestAnimationFrame is not defined“).
 - **Export dialog: „Export“ without a period says so** („Bitte zuerst einen Zeitraum wählen.“). Before, nothing
   happened and nothing said why; the hint goes once a period is chosen.
 
 ### Changed
+- **Member search ignores accents** like the tariff search and the community picker (261205-mm2-10): „muller“ finds
+  „Müller“, „zoe“ finds „Zoë“, in names, member numbers, e-mail addresses and metering points.
+- **Code quality** (code-quality review 2026-12-05, 261205-mm2-1, -2, -4 to -9, -11, -13): one helper each for the
+  date range of a period (the copy for the active members lacked season and day; neither reaches it today), the
+  window of a metering point in the energy report requests, the list of registration states and the member selection
+  of the process forms; month names of the date picker for the settlement periods; the member sort takes the chosen
+  sort as one value; no async wrapper for the preselected period, one reducer case for a changed EEG; leftovers
+  removed. In „Zählpunkt abmelden“ a member without last name now reads „7 - Anna“ as in the other process forms
+  (before with doubled spaces). Tests: Api services and stubbed globals are reset after every test (`stubApi`,
+  `unstubGlobals`), one `flush` helper, no fixed wait in the paste test, one test directory for utilities.
 - **Energy export: the sheet „Energiedaten“ (quarter-hour values) only when ticked** (platform#303, project group
   04.12.2026). The export dialog has a checkbox „Mit Viertelstundenwerten“, off by default:
   the file then holds only the summary, much smaller. Needs energystore with `summaryOnly`

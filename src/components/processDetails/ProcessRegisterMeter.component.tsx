@@ -3,7 +3,7 @@ import {IonButton, IonItem} from "@ionic/react";
 import moment from "moment";
 import InputForm from "../form/InputForm.component";
 import {useForm} from "react-hook-form";
-import {Metering} from "../../models/meteringpoint.model";
+import {Metering, REQUESTED_STATES} from "../../models/meteringpoint.model";
 import {EdaProcess, Eeg} from "../../models/eeg.model";
 import {EegParticipant} from "../../models/members.model";
 import CorePageTemplate from "../core/CorePage.template";
@@ -12,14 +12,14 @@ import ProcessContentComponent from "./ProcessContent.component";
 import {Api} from "../../service";
 import {BasicSelectComponent} from "../form/BasicSelect.component";
 import {JoinStrings} from "../../util/Helper.util";
-import {meteringDisplayName} from "../../util/FilterHelper";
+import {memberLabel, memberOptions, meteringDisplayName} from "../../util/FilterHelper";
 import {TFunction} from "i18next";
 import {useLocale} from "../../store/hook/useLocale";
 import {useProcessFeedback} from "./useProcessFeedback";
 import {useConfirm} from "../core/useConfirm";
 import {registerSummary} from "./ProcessConfirm.functions";
 import DatePickerFormElement from "../form/DatePickerForm.element";
-import {REQUESTED_STATES, tomorrow, useRegistrationDateRule} from "../form/useRegistrationWindow.hook";
+import {tomorrow, useRegistrationDateRule} from "../form/useRegistrationWindow.hook";
 
 interface ProcessValues {
   communityId: string | undefined
@@ -121,7 +121,7 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
       const meter = p?.meters.find(m => m.meteringPoint === data.meteringPoint)
       if (p && meter) {
         // goes to the grid operator: ask first; the submit button stays disabled while the dialog is open
-        const member = JoinStrings(" ", "-", p.participantNumber, (p.lastname ? p.lastname : ""), p.firstname)
+        const member = memberLabel(p)
         if (!await confirm(edaProcess.name, registerSummary(data.meteringPoint, member), "Senden")) return
         const from = REQUESTED_STATES.includes(meter.processState) || !data.registrationDate ? undefined
           : moment(data.registrationDate, "YYYY-MM-DD").toDate()
@@ -150,14 +150,7 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
             {/*})} label={"Zählpunkt"} selectInterface={"popover"}  rules={{required: true}}/>*/}
 
             <BasicSelectComponent control={control} name={"participantId"}
-                                  options={[...participants]
-                                    .sort((a, b) => a.lastname && b.lastname ? a.lastname.localeCompare(b.lastname) : a.firstname.localeCompare(b.firstname))
-                                    .map((p) => {
-                                    return {
-                                      value: p.id,
-                                      label: JoinStrings(" ", "-", p.participantNumber, (p.lastname ? p.lastname : ""), p.firstname)
-                                    }
-                                  })} label={t("participant")} rules={{required: true}}/>
+                                  options={memberOptions(participants)} label={t("participant")} rules={{required: true}}/>
             <BasicSelectComponent control={control} name={"meteringPoint"}
                                   options={useableMeters.filter(p => p.processState !== 'ACTIVE' /*&& p.status !== 'APPROVED' && p.status !== 'PENDING'*/)
                                     // without a chosen member a moved metering point is listed once

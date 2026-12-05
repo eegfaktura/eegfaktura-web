@@ -1,5 +1,5 @@
 import React from "react";
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {act, render, screen} from "@testing-library/react";
 import {Provider} from "react-redux";
 import {configureStore} from "@reduxjs/toolkit";
@@ -8,11 +8,11 @@ import {setSelectedPeriod} from "../../../store/energy";
 import {EegContext, EegState} from "../../../store/hook/Eeg.provider";
 import EegOverviewComponent from "../../../components/dashboard/EegOverview.component";
 import EnergyOverviewComponent from "../../../components/dashboard/EnergyOverview.component";
-import {Api} from "../../../service";
 import {PieSeriesType} from "../../../pages/Dashboard.page";
 import {SelectedPeriod} from "../../../models/energy.model";
 import {initialState as participantInitial} from "../../../store/participant/states/participant.state";
 import {EegParticipant} from "../../../models/members.model";
+import {stubApi} from "../../test-utils";
 
 // Both upper dashboard cards name the period their values belong to (as the load curve and day curve cards do).
 
@@ -30,13 +30,11 @@ const energyOverview = <EnergyOverviewComponent consumed={series("c")} produced=
                                                 rates={{}}/>
 
 describe("period of the upper dashboard cards", () => {
-  const energyService = Api.energyService
   let fetchSummary: ReturnType<typeof vi.fn>
   beforeEach(() => {
     fetchSummary = vi.fn().mockResolvedValue({consumed: 0, distributed: 0, produced: 0})
-    Api.energyService = {fetchSummary} as any
+    stubApi({energyService: {fetchSummary} as any})
   })
-  afterEach(() => { Api.energyService = energyService })
 
   // the EEG overview shows today's state as a whole, not the selected period (07.11.2026)
   it("EEG overview shows today's state once and no period", () => {

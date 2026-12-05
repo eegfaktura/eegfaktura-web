@@ -8,6 +8,7 @@ import {linkLimitReached} from "../../../components/mailtemplate/mailTemplate.ut
 import {Api} from "../../../service";
 import {MailTemplateError} from "../../../service/mailtemplate.service";
 import {MailTemplate, MailTemplateLimits} from "../../../models/mailtemplate.model";
+import {stubApi} from "../../test-utils";
 
 const render = (ui: ReactElement) => rtlRender(ui, {wrapper: MemoryRouter})
 
@@ -25,9 +26,9 @@ const template = (limits: MailTemplateLimits): MailTemplate => ({
 })
 
 const open = async (limits: MailTemplateLimits, saveTemplate = vi.fn(), tpl = template(limits)) => {
-  Api.mailTemplateService = {
+  stubApi({mailTemplateService: {
     fetchTemplate: vi.fn().mockResolvedValue(tpl), fetchFile: vi.fn(), saveTemplate,
-  } as unknown as typeof Api.mailTemplateService
+  } as unknown as typeof Api.mailTemplateService})
   render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active" eegEmail="eeg@example.at"
                              onClose={vi.fn()} onChanged={vi.fn()}/>)
   await waitFor(() => expect(screen.getByText(/Bilder: 0 von höchstens/)).toBeTruthy())

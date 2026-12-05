@@ -15,6 +15,7 @@ import JoiningFeeMember from "../../../components/core/JoiningFeeMember.componen
 import {Api} from "../../../service";
 import {JoiningFeeAlreadyBilledError} from "../../../service/eeg.service";
 import {EegTariff, JoiningFeeState} from "../../../models/eeg.model";
+import {stubApi, flush} from "../../test-utils";
 
 // platform#217 + extension 2026-10-27: status line, hint and actions in the member details
 
@@ -22,7 +23,6 @@ const HINT = "Dieses Mitglied wurde schon abgerechnet – die Beitrittsgebühr w
   "Mit „Beitrittsgebühr nachverrechnen“ lässt sie sich im nächsten Abrechnungslauf verrechnen."
 const tariff = (joiningFee: number, extra: Partial<EegTariff> = {}) =>
   ({id: "t1", name: "Mitglied", type: "EEG", joiningFee, ...extra}) as EegTariff
-const flush = () => act(async () => { await new Promise(r => setTimeout(r, 0)) })
 const entry = (extra: Partial<JoiningFeeState> = {}): JoiningFeeState =>
   ({participantId: "p1", energyBilled: true, joiningFee: null, requested: false, paidExternally: null, ...extra})
 
@@ -45,11 +45,11 @@ describe("JoiningFeeMember", () => {
   beforeEach(() => {
     alert.mockReset()
     toast.mockReset()
-    Api.eegService = {
+    stubApi({eegService: {
       fetchJoiningFeeState: vi.fn(),
       saveJoiningFeeRecord: vi.fn().mockResolvedValue(undefined),
       deleteJoiningFeeRecord: vi.fn().mockResolvedValue(undefined),
-    } as unknown as typeof Api.eegService
+    } as unknown as typeof Api.eegService})
   })
 
   it("asks billing nothing and shows nothing when no tariff of the community has a fee", async () => {

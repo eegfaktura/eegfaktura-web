@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {EegService} from "../../service/eeg.service";
 import {AuthService} from "../../service/auth.service";
 
@@ -10,7 +10,6 @@ describe("EegService.getHistories1", () => {
     fetchMock.mockResolvedValue({ok: true, status: 200, json: async () => ({data: {}})});
     vi.stubGlobal("fetch", fetchMock);
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   it("encodes the protocol list, a raw ';' is dropped by the backend (platform#170)", async () => {
     const service = new EegService({} as AuthService);

@@ -13,6 +13,7 @@ import "../../../util/I18n";
 import MailTemplateEditor from "../../../components/mailtemplate/MailTemplateEditor.component";
 import {Api} from "../../../service";
 import {MailTemplate} from "../../../models/mailtemplate.model";
+import {stubApi} from "../../test-utils";
 
 // the switch „Eigenen Text verwenden“ (off = standard text, editor locked)
 const render = (ui: ReactElement) => rtlRender(ui, {wrapper: MemoryRouter})
@@ -35,7 +36,7 @@ const NOT_SAVED = "Noch nicht gespeichert – verschickt wird weiterhin der Stan
 const setup = (service: Record<string, unknown>) => {
   const onClose = vi.fn()
   const onChanged = vi.fn()
-  Api.mailTemplateService = {fetchFile: vi.fn(), ...service} as unknown as typeof Api.mailTemplateService
+  stubApi({mailTemplateService: {fetchFile: vi.fn(), ...service} as unknown as typeof Api.mailTemplateService})
   const {container} = render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active"
                                                  onClose={onClose} onChanged={onChanged}/>)
   const q = (selector: string) => container.querySelector(selector) as any

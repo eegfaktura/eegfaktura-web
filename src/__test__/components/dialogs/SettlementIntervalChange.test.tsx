@@ -6,6 +6,7 @@ import SettlementIntervalChangeDialog, {
 } from "../../../components/dialogs/SettlementIntervalChange.dialog";
 import {Api} from "../../../service";
 import {Eeg, SettlementIntervalResult} from "../../../models/eeg.model";
+import {stubApi} from "../../test-utils";
 
 // platform#230: the interval change dialog checks with billing's state first and saves only after the confirmation
 
@@ -40,7 +41,7 @@ describe("SettlementIntervalChangeDialog (platform#230)", () => {
     fetchSettlementState.mockReset().mockResolvedValue(billingState)
     changeSettlementInterval.mockReset()
     onSaving.mockReset()
-    Api.eegService = {fetchSettlementState, changeSettlementInterval} as unknown as typeof Api.eegService
+    stubApi({eegService: {fetchSettlementState, changeSettlementInterval} as unknown as typeof Api.eegService})
   })
 
   it("checks with billing's state (dryRun) and shows old, new, from when, last final period and the hints", async () => {

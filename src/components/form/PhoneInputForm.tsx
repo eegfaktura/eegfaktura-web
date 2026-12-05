@@ -12,7 +12,6 @@ interface PhoneInputFormProps<T extends object> {
 }
 
 export function PhoneInputForm<T extends object>(props : PhoneInputFormProps<T>) {
-// export function PhoneInputForm<T extends object>(props : PhoneInputFormProps<T>) {
   const phoneMask = useMaskito({
     options: {
       // mask: /^\d{0,4}\s{0,1}\d*$/,

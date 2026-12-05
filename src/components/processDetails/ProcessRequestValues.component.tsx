@@ -15,9 +15,9 @@ import ProcessContentComponent from "./ProcessContent.component";
 import {Api} from "../../service";
 import CheckboxComponent from "../form/Checkbox.component";
 import {useLocale} from "../../store/hook/useLocale";
-import {BasicSelectComponent, SelectOptions} from "../form/BasicSelect.component";
+import {BasicSelectComponent} from "../form/BasicSelect.component";
 import {JoinStrings} from "../../util/Helper.util";
-import {meteringDisplayName, selectedMeters} from "../../util/FilterHelper";
+import {memberOptions, meteringDisplayName, selectedMeters} from "../../util/FilterHelper";
 import {TFunction} from "i18next";
 import {useProcessFeedback} from "./useProcessFeedback";
 import {useTenant} from "../../store/hook/Eeg.provider";
@@ -191,11 +191,7 @@ const ProcessRequestValuesComponent: FC<ProcessRequestValuesComponentProps> = ({
                                checked={selectEntire!}/>
             <CheckboxComponent label="Nur fehlende Daten oder L3-Werte anfordern (Smart)" setChecked={setSmart} checked={smart}/>
             <BasicSelectComponent control={control} name={"participantId"}
-                                  options={participants
-                                    .sort((a,b) => a.lastname && b.lastname ? a.lastname.localeCompare(b.lastname) : a.firstname.localeCompare(b.firstname))
-                                    .map((p) => {
-                                    return {value: p.id, label: JoinStrings(" ", "-", p.participantNumber, (p.lastname ? p.lastname : ""), p.firstname)} as SelectOptions
-                                  })} label={t("participant")} disabled={selectEntire}/>
+                                  options={memberOptions(participants)} label={t("participant")} disabled={selectEntire}/>
             <BasicSelectComponent control={control} name={"meteringPoints"}
                                   options={useableMeters.filter(p => p.processState === 'ACTIVE' || p.processState == 'INACTIVE').map((p) => {
                                     return {value: p.meteringPoint, label: requestValuesMeterLabel(p, t)}

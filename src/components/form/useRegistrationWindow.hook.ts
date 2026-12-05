@@ -15,9 +15,6 @@ export const tomorrow = () => moment().add(1, "day").startOf("day").toDate()
 // as the form holds a day: "YYYY-MM-DD" goes out as that day, a Date of local midnight as the day before
 export const tomorrowDay = () => moment().add(1, "day").format("YYYY-MM-DD")
 
-// the registration is on its way: a changed day would not reach it any more
-export const REQUESTED_STATES = ["INIT", "PENDING", "APPROVED"]
-
 type Day = Date | string | null | undefined
 
 // „Mitglied seit“ decides the start of the registration: it is after the requested day and after tomorrow (the start

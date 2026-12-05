@@ -41,6 +41,5 @@ describe("member routes and crash fallback (261024-ca12)", () => {
     expect(reload).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByText("Zur Startseite"))
     expect(assign).toHaveBeenCalledWith("/")
-    vi.unstubAllGlobals()
   })
 })

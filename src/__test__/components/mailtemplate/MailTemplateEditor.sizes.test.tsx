@@ -6,6 +6,7 @@ import "../../../util/I18n";
 import MailTemplateEditor from "../../../components/mailtemplate/MailTemplateEditor.component";
 import {Api} from "../../../service";
 import {MailTemplate} from "../../../models/mailtemplate.model";
+import {stubApi} from "../../test-utils";
 
 // createImageBitmap does not exist in jsdom; the scaling itself has its own tests
 vi.mock("../../../util/ImageScale.util", () => ({downscaleImage: vi.fn(async (f: File) => f)}))
@@ -35,10 +36,10 @@ const setup = (tpl: MailTemplate) => {
   const uploadFile = vi.fn().mockResolvedValue(
     {id: UPLOADED, kind: "image", filename: "bild.png", mimeType: "image/png", size: 3, committed: false})
   const saveTemplate = vi.fn().mockResolvedValue(tpl)
-  Api.mailTemplateService = {
+  stubApi({mailTemplateService: {
     fetchTemplate: vi.fn().mockResolvedValue(tpl), saveTemplate, uploadFile,
     fetchFile: vi.fn().mockResolvedValue(new Blob(["x"])),
-  } as unknown as typeof Api.mailTemplateService
+  } as unknown as typeof Api.mailTemplateService})
   const {container} = render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active"
                                                  onClose={vi.fn()} onChanged={vi.fn()}/>)
   const pm = () => container.querySelector(".ProseMirror") as HTMLElement

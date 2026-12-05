@@ -4,6 +4,7 @@ import {BillingCheckDialog} from "../../../components/participantPane/BillingChe
 import {Api} from "../../../service";
 import {ActiveTenant} from "../../../models/eeg.model";
 import {SelectedPeriod} from "../../../models/energy.model";
+import {stubApi} from "../../test-utils";
 
 const tenant = {tenant: "RC100100", ecId: "AT00800000000RC100100000000000001", rcNr: "RC100100"} as ActiveTenant
 const period = {type: "YM", year: 2026, segment: 9} as SelectedPeriod
@@ -11,7 +12,7 @@ const period = {type: "YM", year: 2026, segment: 9} as SelectedPeriod
 describe("BillingCheckDialog buttons (pilot feedback 20.10.2026)", () => {
   it("keeps the run disabled while the check runs, then enables it; „Abbrechen“ cancels", async () => {
     let resolve: (v: unknown) => void = () => {}
-    Api.energyService = {fetchBillingCheck: vi.fn(() => new Promise(r => { resolve = r }))} as unknown as typeof Api.energyService
+    stubApi({energyService: {fetchBillingCheck: vi.fn(() => new Promise(r => { resolve = r }))} as unknown as typeof Api.energyService})
     const onDismiss = vi.fn()
     render(<BillingCheckDialog mode="billing" tenant={tenant} period={period} participants={[]} rates={{}} onDismiss={onDismiss}/>)
 
@@ -27,7 +28,7 @@ describe("BillingCheckDialog buttons (pilot feedback 20.10.2026)", () => {
   })
 
   it("enables the run also when the check fails (result „nicht geprüft“)", async () => {
-    Api.energyService = {fetchBillingCheck: vi.fn(() => Promise.reject(new Error("down")))} as unknown as typeof Api.energyService
+    stubApi({energyService: {fetchBillingCheck: vi.fn(() => Promise.reject(new Error("down")))} as unknown as typeof Api.energyService})
     render(<BillingCheckDialog mode="preview" tenant={tenant} period={period} participants={[]} rates={{}} onDismiss={vi.fn()}/>)
     await waitFor(() => expect(screen.getByText(/Vorschau erstellen/)).toBeTruthy())
     expect(screen.getByText(/Vorschau erstellen/).closest("ion-button")!.getAttribute("disabled")).toBe("false")

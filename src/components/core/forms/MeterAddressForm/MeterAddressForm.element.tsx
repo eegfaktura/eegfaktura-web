@@ -1,6 +1,6 @@
 import React, {FC, useEffect, useState} from "react";
 import {useFormContext} from "react-hook-form";
-import {Metering} from "../../../../models/meteringpoint.model";
+import {Metering, REQUESTED_STATES} from "../../../../models/meteringpoint.model";
 import {EegParticipant} from "../../../../models/members.model";
 import {IonList, IonListHeader} from "@ionic/react";
 import CheckboxComponent from "../../../form/Checkbox.component";
@@ -10,7 +10,7 @@ import {useAccessGroups, useTenant} from "../../../../store/hook/Eeg.provider";
 
 import DatePickerFormElement from "../../../form/DatePickerForm.element";
 import {useLocale} from "../../../../store/hook/useLocale";
-import {REQUESTED_STATES, useRegistrationDateRule} from "../../../form/useRegistrationWindow.hook";
+import {useRegistrationDateRule} from "../../../form/useRegistrationWindow.hook";
 
 interface MeterAddressFormElementProps {
   participant?: EegParticipant
@@ -129,7 +129,7 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
                                  maxDate={choosable ? registrationWindow.to : undefined}
                                  hint={choosable ? hint : undefined}/> :
           <DatePickerFormElement key="activeSince" control={control} name={"participantState.activeSince"} label={activeSinceLabel}
-                                 placeholder={t("date")} error={errors?.registeredSince} onChangeDate={_onChange}
+                                 placeholder={t("date")} error={errors?.participantState?.activeSince} onChangeDate={_onChange}
                                  disabled={reported}/>
       }
       {/*}*/}

@@ -1,11 +1,12 @@
-import {Metering, MeteringEnergyGroupType, ParticipantBillType} from "../../models/meteringpoint.model";
+import {Metering, MeteringEnergyGroupType, ParticipantBillType, REGISTERING_STATES} from "../../models/meteringpoint.model";
 import {EegParticipant} from "../../models/members.model";
 import {meteringEnergyGroup1} from "../../store/energy";
 import {store} from "../../store";
-import {hasOpenProblem} from "../../util/FilterHelper.unit";
+import {hasOpenProblem, meterWindow} from "../../util/FilterHelper.unit";
 import {EnergyReportResponse, MeterReport, ParticipantReport} from "../../models/energy.model";
 import {EegTariff} from "../../models/eeg.model";
 import {zvtTimeWindows} from "../../util/Helper.util";
+import {foldForSearch} from "../../util/Search.util";
 
 /**
  * A member a billing run includes (platform#194: always the whole community, no selection): active, with a tariff
@@ -105,9 +106,7 @@ export const zvtBillingRequest = (participants: EegParticipant[], tariffById: Re
     participantId: p.id,
     meters: p.meters.filter(m => !!m.participantState && activeMeters.has(m.meteringPoint)).flatMap(m => {
       const timeWindows = zvtTimeWindows(tariffById[m.tariff_id])
-      return timeWindows ? [{meterId: m.meteringPoint, meterDir: m.direction,
-        from: new Date(m.participantState.activeSince).getTime(),
-        until: new Date(m.participantState.inactiveSince).getTime(), timeWindows} as MeterReport] : []
+      return timeWindows ? [{...meterWindow(m), timeWindows} as MeterReport] : []
     }),
   } as ParticipantReport)).filter(p => p.meters.length > 0)
 }
@@ -139,8 +138,7 @@ export const buildBillingAllocations = async (entries: BilledEntry[], participan
   const timeBased = new Set(request.flatMap(p => p.meters.map(m => entryKey(p.participantId, m))))
   const timeBasedMeters = new Set(request.flatMap(p => p.meters.map(m => `${p.participantId}/${m.meterId}`)))
   const knownRanges = new Set(participants.flatMap(p => p.meters.filter(m => !!m.participantState).map(m =>
-    entryKey(p.id, {meterId: m.meteringPoint, from: new Date(m.participantState.activeSince).getTime(),
-      until: new Date(m.participantState.inactiveSince).getTime()}))))
+    entryKey(p.id, meterWindow(m)))))
   // an entry whose range is not one requested (not echoed) counts as time-based when its metering point is: never billed
   // without windows by mistake
   const needsWindows = (e: BilledEntry) => timeBased.has(e.key)
@@ -158,9 +156,6 @@ export const buildBillingAllocations = async (entries: BilledEntry[], participan
   return allocations
 }
 
-const inRegistration = (m: Metering) =>
-  m.processState === 'NEW' || m.processState === 'INIT' || m.processState === 'PENDING' || m.processState === 'APPROVED'
-
 /**
  * List view only: adds the metering points with an open problem (rejected, invalid, revoked registration) or a
  * registration in progress that the period filter dropped, e.g. a re-registration after leaving (it keeps the old
@@ -170,7 +165,7 @@ const inRegistration = (m: Metering) =>
 export const withOpenProblems = (periodParticipants: EegParticipant[], allParticipants: EegParticipant[]) =>
   periodParticipants.map(p => {
     const extra = (allParticipants.find(a => a.id === p.id)?.meters ?? [])
-      .filter(m => (hasOpenProblem(m) || inRegistration(m)) && !p.meters.some(x => x.meteringPoint === m.meteringPoint))
+      .filter(m => (hasOpenProblem(m) || REGISTERING_STATES.includes(m.processState)) && !p.meters.some(x => x.meteringPoint === m.meteringPoint))
     return extra.length > 0 ? {...p, meters: [...p.meters, ...extra]} : p
   })
 
@@ -197,15 +192,16 @@ export const filterMeters = (p: EegParticipant[], hideProducers: boolean, hideCo
 
 // Search of the member list (platform#244): the input is split at spaces into terms; a member matches when every term
 // is found in one of its fields (last name, first name, member number, e-mail) or in one of its metering points
-// (number, name), case-insensitively. Terms that the member's own fields do not cover narrow its metering points to
-// the hits; a term that hits the member itself keeps all its metering points (platform#253: „markt“ shows every
-// metering point of „Marktgemeinde …“, not only „Pumpwerk Marktplatz“).
+// (number, name), ignoring case and accents like the other searches („muller“ finds „Müller“). Terms that the member's
+// own fields do not cover narrow its metering points to the hits; a term that hits the member itself keeps all its
+// metering points (platform#253: „markt“ shows every metering point of „Marktgemeinde …“, not only „Pumpwerk
+// Marktplatz“).
 export const filterSearchQuery = (entities: EegParticipant[], query: string | undefined) => {
-  const terms = (query ?? "").toLowerCase().split(/\s+/).filter(t => t.length > 0)
+  const terms = foldForSearch(query ?? "").split(/\s+/).filter(t => t.length > 0)
   if (terms.length === 0) {
     return entities
   }
-  const has = (value: string | null | undefined, term: string) => !!value && value.toLowerCase().includes(term)
+  const has = (value: string | null | undefined, term: string) => !!value && foldForSearch(value).includes(term)
   const memberHas = (d: EegParticipant, term: string) =>
     has(d.lastname, term) || has(d.firstname, term) || has(d.participantNumber, term) || has(d.contact?.email, term)
   const meterHas = (m: Metering, term: string) => has(m.meteringPoint, term) || has(m.equipmentName, term)

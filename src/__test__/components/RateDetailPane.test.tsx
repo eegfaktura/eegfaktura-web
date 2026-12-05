@@ -1,6 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, screen} from "@testing-library/react";
-import {renderWithProviders} from "../test-utils";
+import {renderWithProviders, stubApi} from "../test-utils";
 
 const alert = vi.fn()
 const toaster = vi.fn()
@@ -31,7 +31,7 @@ const tariff = {id: "t1", name: "Standard", type: "EEG"} as EegTariff
 describe("RateDetailPane: archive a tariff (261024-ca16)", () => {
   beforeEach(() => {
     alert.mockReset()
-    Api.tariffService = {archiveTariff: vi.fn().mockResolvedValue(undefined)} as unknown as typeof Api.tariffService
+    stubApi({tariffService: {archiveTariff: vi.fn().mockResolvedValue(undefined)} as unknown as typeof Api.tariffService})
   })
 
   const render = (participants: any[]) => {
@@ -63,7 +63,7 @@ describe("RateDetailPane: archive a tariff (261024-ca16)", () => {
   it("a tariff the backend refuses as in use (400, code 4002) gets a German message (review: backend#106)", async () => {
     const service = new TariffService({} as AuthService)
     vi.spyOn(service as any, "lookupToken").mockResolvedValue("token")
-    Api.tariffService = service
+    stubApi({tariffService: service})
     const body = JSON.stringify({error: {code: 4002, error: "Tariff is currently used", message: "Tariff is currently used"}})
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(body, {status: 400, statusText: "Bad Request"})))
     toaster.mockReset()
@@ -72,13 +72,12 @@ describe("RateDetailPane: archive a tariff (261024-ca16)", () => {
     await act(async () => { await new Promise(r => setTimeout(r, 0)) })
     expect(toaster.mock.lastCall![0].message)
       .toBe("Der Tarif wird noch von Mitgliedern oder Zählpunkten verwendet und kann nicht gelöscht werden.")
-    vi.unstubAllGlobals()
   })
 
   it("a bulk change of the support blocks the archive (409, code 4003): German warning, no raw key (platform#267)", async () => {
     const service = new TariffService({} as AuthService)
     vi.spyOn(service as any, "lookupToken").mockResolvedValue("token")
-    Api.tariffService = service
+    stubApi({tariffService: service})
     const body = JSON.stringify({error: {code: 4003, error: "Bulk change is running", message: "Bulk change is running"}})
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(body, {status: 409, statusText: "Conflict"})))
     toaster.mockReset()
@@ -88,7 +87,6 @@ describe("RateDetailPane: archive a tariff (261024-ca16)", () => {
     expect(toaster.mock.lastCall![0].message)
       .toBe("Gerade läuft eine Massenänderung für diese Gemeinschaft. Bitte in ein paar Minuten erneut versuchen.")
     expect(toaster.mock.lastCall![0].color).toBe("warning")
-    vi.unstubAllGlobals()
   })
 })
 
@@ -100,7 +98,7 @@ describe("RateDetailPane: saving a joining fee warns first (platform#217)", () =
   beforeEach(() => {
     alert.mockReset()
     onSubmit.mockReset()
-    Api.eegService = {fetchJoiningFeeState: vi.fn().mockResolvedValue([])} as unknown as typeof Api.eegService
+    stubApi({eegService: {fetchJoiningFeeState: vi.fn().mockResolvedValue([])} as unknown as typeof Api.eegService})
   })
 
   // before: the tariff as stored when the dialog opened (default: no joining fee yet)

@@ -10,10 +10,9 @@ import {EdaProcess, Eeg} from "../../models/eeg.model";
 import {Metering, MeteringProcessStateType} from "../../models/meteringpoint.model";
 import {EegParticipant} from "../../models/members.model";
 import {useForm} from "react-hook-form";
-import {FilterByMeterState, meteringDisplayName, selectedMeters} from "../../util/FilterHelper";
+import {FilterByMeterState, memberOptions, meteringDisplayName, selectedMeters} from "../../util/FilterHelper";
 import {Api} from "../../service";
 import {useLocale} from "../../store/hook/useLocale";
-import {JoinStrings} from "../../util/Helper.util";
 import {TFunction} from "i18next";
 import {isInPartFactWindow, PARTFACT_WINDOW_TEXT} from "../../util/PartFactWindow.util";
 import {useProcessFeedback} from "./useProcessFeedback";
@@ -122,11 +121,7 @@ const ProcessChangeParticipantFactorComponent: FC<ProcessChangeParticipantFactor
           <>
             <InputForm name="communityId" label={t("common-info.community-id")} control={control} protectedControl={true}/>
             <BasicSelectComponent control={control} name={"participantId"}
-                                  options={[...participants]
-                                    .sort((a,b) => a.lastname && b.lastname ? a.lastname.localeCompare(b.lastname) : a.firstname.localeCompare(b.firstname))
-                                    .map((p) => {
-                                    return {value: p.id, label: JoinStrings(" ", "-", p.participantNumber, (p.lastname ? p.lastname : ""), p.firstname)}
-                                  })} label={t("participant")}/>
+                                  options={memberOptions(participants)} label={t("participant")}/>
             <BasicSelectComponent control={control} name={"meteringPoints"}
                                   options={useableMeters.map((p) => {
                                     return {value: p.meteringPoint, label: partFactMeterLabel(p, t)}

@@ -1,4 +1,4 @@
-import {describe, it, expect, vi, beforeEach, afterEach} from "vitest";
+import {describe, it, expect, vi, beforeEach} from "vitest";
 import {FileService} from "../../service/file.service";
 import {AuthService} from "../../service/auth.service";
 
@@ -16,7 +16,6 @@ describe("FileService.uploadContractDocuments", () => {
     fetchMock.mockReset();
     vi.stubGlobal("fetch", fetchMock);
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   it("uploads every selected file, one request per file", async () => {
     fetchMock.mockResolvedValueOnce(added("f1", "a.pdf")).mockResolvedValueOnce(added("f2", "b.pdf"));
@@ -60,7 +59,6 @@ describe("FileService.deleteContractDocuments (261005-ca3)", () => {
     fetchMock.mockReset();
     vi.stubGlobal("fetch", fetchMock);
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   const del = () => new FileService(authService).deleteContractDocuments("TE1", "f1")
 

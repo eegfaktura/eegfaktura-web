@@ -1,10 +1,7 @@
 import {ReactDatePickerCustomHeaderProps} from "react-datepicker";
-import deAT from "date-fns/locale/de-AT";
+import {MONTH_NAMES} from "../../util/MonthNames.util";
 
 import "./DatePicker.theme.scss"
-
-// Month names of the header ("Jänner" … "Dezember").
-export const MONTH_NAMES = Array.from({length: 12}, (_, i) => deAT.localize!.month(i) as string)
 
 const yearRange = (shown: number) => {
   const first = Math.min(2020, shown)

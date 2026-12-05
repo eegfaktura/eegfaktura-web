@@ -48,6 +48,20 @@ describe("season date range for the energystore", () => {
   })
 })
 
+describe("date range for the energystore per period type (one helper, 261205-mm2-1)", () => {
+  const service = new EnergyService({} as AuthService)
+  const range = (type: SelectedPeriod["type"], segment: number, from: Date, to: Date) =>
+    expect(service.calcStartEndTime({type, segment, year: 2026})).toEqual({start: from.getTime(), end: to.getTime()})
+
+  it("year, half year, quarter, month and day: first to last day", () => {
+    range('Y', 0, new Date(2026, 0, 1), new Date(2026, 11, 31))
+    range('YH', 2, new Date(2026, 6, 1), new Date(2026, 11, 31))
+    range('YQ', 1, new Date(2026, 0, 1), new Date(2026, 2, 31))
+    range('YM', 2, new Date(2026, 1, 1), new Date(2026, 1, 28))
+    range('D', 32, new Date(2026, 1, 1), new Date(2026, 1, 1))
+  })
+})
+
 describe("switching from a season to the other types stays within the season", () => {
   it("today after the season: its last month", () => {
     const today = moment("2026-11-14")

@@ -3,7 +3,7 @@ import {configureStore} from "@reduxjs/toolkit";
 import * as billing from "../../store/billing";
 import * as billingRun from "../../store/billingRun";
 import {fetchEnergyBills, fetchParticipantAmounts} from "../../store/billing/actions";
-import {Api} from "../../service";
+import {stubApi} from "../test-utils";
 
 // web#175 review: the amounts reload during a RUNNING run must not make the poller look finished,
 // otherwise the resume effect in ParticipantPane starts a second poller for the same run.
@@ -16,11 +16,11 @@ describe("billing polling flag", () => {
   beforeEach(() => {
     vi.useFakeTimers()
     runStatus = "RUNNING";
-    (Api as any).eegService = {
+    stubApi({eegService: {
       startBilling: vi.fn().mockResolvedValue({status: 202, billingRunId: "r1"}),
       fetchBillingRunById: vi.fn().mockImplementation(async () => ({id: "r1", runStatus})),
       fetchParticipantAmounts: vi.fn().mockResolvedValue([]),
-    }
+    }} as any)
   })
   afterEach(() => {
     vi.useRealTimers()

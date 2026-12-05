@@ -2,7 +2,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, screen} from "@testing-library/react";
 import React from "react";
 import {MemoryRouter} from "react-router";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 import "../../../util/I18n";
 
 // platform#272: a metering point added to a member of an online community sends the requested day as registeredSince;
@@ -64,7 +64,7 @@ describe("adding a metering point: the requested day (platform#272)", () => {
   beforeEach(() => {
     registerMeteringpoint.mockReset()
     registerMeteringpoint.mockImplementation(() => () => ({unwrap: () => Promise.resolve()}))
-    Api.eegService = new EegService({} as AuthService)
+    stubApi({eegService: new EegService({} as AuthService)})
     vi.spyOn(Api.eegService, "fetchRegistrationWindow").mockResolvedValue({from: tomorrow(), to: moment().add(40, "days").toDate()})
   })
   afterEach(() => vi.restoreAllMocks())
