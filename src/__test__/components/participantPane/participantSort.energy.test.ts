@@ -67,7 +67,7 @@ describe("appliedMemberSort", () => {
     expect(appliedMemberSort(choice("energy"), choice("participantNumber", true), "disabled"))
       .toEqual(choice("participantNumber", true))
     expect(appliedMemberSort(choice("energy"), choice("energy", true), "available")).toEqual(choice("energy", true))
-    expect(appliedMemberSort(choice("activeSince"), choice("lastname"), "available")).toEqual(choice("lastname"))
+    expect(appliedMemberSort(choice("activeSince"), choice("name"), "available")).toEqual(choice("name"))
   })
 })
 

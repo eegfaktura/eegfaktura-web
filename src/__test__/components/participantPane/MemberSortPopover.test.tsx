@@ -20,12 +20,14 @@ const directions = () => Array.from(document.querySelectorAll("ion-segment-butto
 describe("MemberSortPopover (platform#214)", () => {
   it("offers each criterion once, the action toggle and German buttons", () => {
     renderPopover()
-    for (const label of ["Mitgliedsnummer", "Nachname", "Vorname", "Mitglied seit", "Aktiv ab",
+    for (const label of ["Mitgliedsnummer", "Name", "Mitglied seit", "Aktiv ab",
       "Energiemenge", "Mitglieder mit nötiger Aktion oben", "Abbrechen", "Übernehmen"]) {
       expect(screen.getByText(label)).toBeTruthy()
     }
-    expect(document.querySelectorAll("ion-radio")).toHaveLength(6)
+    expect(document.querySelectorAll("ion-radio")).toHaveLength(5)
     expect(screen.queryByText("Standard")).toBeNull()
+    expect(screen.queryByText("Nachname")).toBeNull()
+    expect(screen.queryByText("Vorname")).toBeNull()
     expect(screen.queryByText("Einzugsart")).toBeNull()
     expect(screen.queryByText("Ort")).toBeNull()
   })
@@ -33,17 +35,17 @@ describe("MemberSortPopover (platform#214)", () => {
   it("applies the changed choice only with 'Übernehmen'", () => {
     const onApply = vi.fn()
     renderPopover(NUMBER, "available", onApply)
-    pickSort("firstname")
+    pickSort("name")
     fireEvent(document.querySelector("ion-checkbox")!, new CustomEvent("ionChange", {detail: {checked: false}}))
     expect(onApply).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText("Übernehmen"))
-    expect(onApply).toHaveBeenCalledWith({sort: "firstname", reversed: false}, false)
+    expect(onApply).toHaveBeenCalledWith({sort: "name", reversed: false}, false)
   })
 
   it("names the directions the way the list shows them", () => {
     renderPopover()
     expect(directions()).toEqual(["1 → 9", "9 → 1"])
-    pickSort("lastname")
+    pickSort("name")
     expect(directions()).toEqual(["A → Z", "Z → A"])
     pickSort("since")
     expect(directions()).toEqual(["neueste zuerst", "älteste zuerst"])
@@ -62,7 +64,7 @@ describe("MemberSortPopover (platform#214)", () => {
 
   it("starts another criterion in its usual direction", () => {
     const onApply = vi.fn()
-    renderPopover({sort: "lastname", reversed: true}, "available", onApply)
+    renderPopover({sort: "name", reversed: true}, "available", onApply)
     expect(document.querySelector("ion-segment")!.getAttribute("value")).toBe("reversed")
     pickSort("activeSince")
     fireEvent.click(screen.getByText("Übernehmen"))
@@ -103,7 +105,7 @@ describe("MemberSortPopover (platform#214)", () => {
   it("'Abbrechen' only closes", () => {
     const onApply = vi.fn()
     const onDismiss = vi.fn()
-    renderPopover({sort: "lastname", reversed: false}, "available", onApply, onDismiss, false)
+    renderPopover({sort: "name", reversed: false}, "available", onApply, onDismiss, false)
     fireEvent.click(screen.getByText("Abbrechen"))
     expect(onDismiss).toHaveBeenCalled()
     expect(onApply).not.toHaveBeenCalled()
