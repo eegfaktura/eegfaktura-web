@@ -9,6 +9,8 @@ this changelog highlights the changes relevant for overview and operations.
 ## [Unreleased]
 
 ### Fixed
+- **Period selector: no state is set while rendering, and the fallback month without a period end is 1-based**
+  (261205-mm5). The options and the selected entry are derived, not stored; the visible list is unchanged.
 - **Metering point: the field „Aktiv ab“ of an offline community or of a metering point reported active shows its own
   error** (261205-mm1). It was given the error of the requested day (`registeredSince`); no visible effect today, as
   the field has no rule of its own.
