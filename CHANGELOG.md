@@ -12,6 +12,8 @@ this changelog highlights the changes relevant for overview and operations.
 - **Metering point: the field „Aktiv ab“ of an offline community or of a metering point reported active shows its own
   error** (261205-mm1). It was given the error of the requested day (`registeredSince`); no visible effect today, as
   the field has no rule of its own.
+- **Tests: the billing settings test no longer fails the run now and then** (pre-existing): `ion-img` loaded its image
+  in a timer that fired after the test environment was gone („requestAnimationFrame is not defined“).
 - **Export dialog: „Export“ without a period says so** („Bitte zuerst einen Zeitraum wählen.“). Before, nothing
   happened and nothing said why; the hint goes once a period is chosen.
 

@@ -8,6 +8,9 @@ vi.mock("@ionic/react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@ionic/react")>()),
   useIonToast: () => [toaster],
   useIonAlert: () => [alert],
+  // ion-img loads its image in a timer (IntersectionObserver fallback) that fired after jsdom's teardown:
+  // „requestAnimationFrame is not defined“ ended the run with an error now and then. A plain img instead.
+  IonImg: ({src, alt}: {src?: string, alt?: string}) => <img src={src} alt={alt}/>,
 }))
 
 import EegBillingConfigCardComponent from "../../../components/EegBillingConfigCard.component";
