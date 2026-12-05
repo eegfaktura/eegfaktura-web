@@ -1,9 +1,9 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, screen} from "@testing-library/react";
 import React, {useState} from "react";
 import {MemoryRouter, useHistory} from "react-router";
 import {useFormContext} from "react-hook-form";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 import {Metering} from "../../../models/meteringpoint.model";
 import "../../../util/I18n";
 import {Api} from "../../../service";
@@ -95,12 +95,11 @@ describe("adding a metering point: unsaved input asks before it is lost (platfor
 })
 
 describe("adding a metering point registers it online (decision 2026-10-30)", () => {
-  afterEach(() => vi.unstubAllGlobals())
 
   it("„Registrieren“ sends /create with activationMode ONLINE and no activationCode", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ok: true, status: 200, json: async () => ({})} as unknown as Response)
     vi.stubGlobal("fetch", fetchMock)
-    Api.eegService = new EegService({} as AuthService)
+    stubApi({eegService: new EegService({} as AuthService)})
     vi.spyOn(Api.eegService as any, "lookupToken").mockResolvedValue("token")
     renderWithProviders(
       <MemoryRouter>

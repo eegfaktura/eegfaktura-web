@@ -1,6 +1,6 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, waitFor} from "@testing-library/react";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 
 const toaster = vi.fn()
 const alert = vi.fn()
@@ -32,14 +32,13 @@ describe("EegBillingConfigCard (261024-ca15)", () => {
     toaster.mockReset()
     alert.mockReset()
     vi.stubGlobal("URL", Object.assign(URL, {createObjectURL: () => "blob:logo"}))
-    Api.eegService = {
+    stubApi({eegService: {
       fetchBillingConfigByTenantId: vi.fn().mockResolvedValue(config),
       getImageBillingConfig: vi.fn().mockResolvedValue(new Blob()),
       updateBillingConfig: vi.fn().mockRejectedValue(new Error("Bad Gateway")),
       deleteImageBillingConfig: vi.fn().mockResolvedValue({...config, headerImageFileDataId: undefined}),
-    } as unknown as typeof Api.eegService
+    } as unknown as typeof Api.eegService})
   })
-  afterEach(() => vi.unstubAllGlobals())
 
   const render = async () => {
     const eeg = {tenant: "TE100200", isAdmin: () => true, getTenants: () => []} as any

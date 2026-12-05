@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import React from "react";
 import {Provider} from "react-redux";
@@ -25,6 +25,7 @@ vi.mock("recharts", () => {
 })
 
 import MeterChartComponent from "../../../components/participantPane/MeterChart.component";
+import {stubApi} from "../../test-utils";
 
 const meterId = "AT0030000000000000000000000000001"
 const meter = {meteringPoint: meterId, direction: "CONSUMPTION",
@@ -63,13 +64,11 @@ const renderChart = () => {
 const chartValue = () => JSON.parse(screen.getByTestId("chart").textContent!)[0].distributed
 
 describe("meter chart: switching the period", () => {
-  const energyService = Api.energyService
   const fetchReport = vi.fn()
   beforeEach(() => {
     fetchReport.mockReset()
-    Api.energyService = {fetchReportV2: fetchReport} as unknown as typeof Api.energyService
+    stubApi({energyService: {fetchReportV2: fetchReport} as unknown as typeof Api.energyService})
   })
-  afterEach(() => { Api.energyService = energyService })
 
   it("keeps the period chosen last when the answer for an earlier one comes later", async () => {
     const year = deferred(), month = deferred()

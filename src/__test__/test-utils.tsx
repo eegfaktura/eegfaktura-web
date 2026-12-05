@@ -5,6 +5,8 @@ import {AppStore, reducer} from "../store";
 import React, {PropsWithChildren} from "react";
 import { Provider } from 'react-redux'
 import {FormProvider, useForm} from "react-hook-form";
+import {onTestFinished} from "vitest";
+import {Api} from "../service";
 
 // This type interface extends the default options for render from RTL, as well
 // as allows the user to specify other things such as initialState, store.
@@ -50,4 +52,17 @@ export function renderWithReactHookForm(ui: React.ReactElement, { defaultValues 
   return {
     ...render(ui, { wrapper: Wrapper }),
   };
+}
+
+/**
+ * Replaces services of Api for the running test (call it in the test or in beforeEach); the former ones come back when
+ * the test has finished, also when it failed (261205-mm2-4). Stubbed globals (vi.stubGlobal) are reset by the config
+ * (unstubGlobals).
+ */
+export const stubApi = (services: Partial<typeof Api>) => {
+  const former = {...Api}
+  Object.assign(Api, services)
+  onTestFinished(() => {
+    for (const key of Object.keys(services) as (keyof typeof Api)[]) (Api as any)[key] = former[key]
+  })
 }

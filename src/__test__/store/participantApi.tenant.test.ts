@@ -1,9 +1,9 @@
-import {afterEach, describe, expect, it, vi} from "vitest";
+import {describe, expect, it, vi} from "vitest";
 import {configureStore} from "@reduxjs/toolkit";
 import {reducer} from "../../store/store";
 import {selectTenant} from "../../store/eeg";
 import {participantApi} from "../../store/participant/api";
-import {Api} from "../../service";
+import {stubApi} from "../test-utils";
 
 // the API base URL is read when the module loads
 vi.hoisted(() => { vi.stubEnv("VITE_API_SERVER_URL", "http://api.test") })
@@ -12,11 +12,10 @@ vi.hoisted(() => { vi.stubEnv("VITE_API_SERVER_URL", "http://api.test") })
 // community is switched while the token is looked up.
 
 describe("participantApi tenant header (261024-ca13)", () => {
-  afterEach(() => { vi.unstubAllGlobals() })
 
   it("sends the community of the call, not the one selected after the token lookup", async () => {
     let releaseToken: (t: string) => void = () => {}
-    ;(Api as any).authService = {lookupToken: () => new Promise<string>(r => { releaseToken = r })}
+    stubApi({authService: {lookupToken: () => new Promise<string>(r => { releaseToken = r })}} as any)
     const fetchMock = vi.fn().mockImplementation(async (req: Request) =>
       new Response(JSON.stringify({id: "p1", meters: []}), {status: 200, headers: {"Content-Type": "application/json"}}))
     vi.stubGlobal("fetch", fetchMock)

@@ -11,6 +11,7 @@ import {Api} from "../../service";
 import {fetchBillingConfig} from "../../store/billingConfig/actions";
 import {fetchBillingRunById} from "../../store/billingRun/actions";
 import {participantApi} from "../../store/participant/api";
+import {stubApi} from "../test-utils";
 
 // 261024-ca13: a community (tenant) switch must not leave anything of the previous community in the store,
 // and an answer to a request of the previous community must not land after the switch.
@@ -139,7 +140,7 @@ describe("billing run poller on a community switch (261024-ca13)", () => {
   const fakeBackend = () => {
     vi.useFakeTimers();
     const fetchBillingRunById = vi.fn().mockImplementation(async () => ({id: "r1", runStatus: "RUNNING"}));
-    (Api as any).eegService = {fetchBillingRunById, fetchParticipantAmounts: vi.fn().mockResolvedValue([])}
+    stubApi({eegService: {fetchBillingRunById, fetchParticipantAmounts: vi.fn().mockResolvedValue([])}} as any)
     return fetchBillingRunById
   }
 

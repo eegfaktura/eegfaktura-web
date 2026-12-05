@@ -1,9 +1,9 @@
-import {afterEach, describe, expect, it, onTestFinished, vi} from "vitest";
+import {afterEach, describe, expect, it, vi} from "vitest";
 import {act, cleanup, screen} from "@testing-library/react";
 import React from "react";
 import {MemoryRouter} from "react-router";
 import "../../util/I18n";
-import {renderWithProviders} from "../test-utils";
+import {renderWithProviders, stubApi} from "../test-utils";
 import {EegContext, EegState} from "../../store/hook/Eeg.provider";
 import {Eeg} from "../../models/eeg.model";
 import {EegParticipant} from "../../models/members.model";
@@ -120,9 +120,7 @@ describe("P2P and EVA have the billing functions (platform#255): pages", () => {
   })
 
   it.each([["P2P", false], ["EVA", false], ["LOCAL", true]])("member list of %s after a preview: final run offered = %s", (area, finalRun) => {
-    const eegService = Api.eegService
-    Api.eegService = {fetchBillingDocuments: vi.fn().mockResolvedValue([])} as unknown as typeof Api.eegService
-    onTestFinished(() => { Api.eegService = eegService })
+    stubApi({eegService: {fetchBillingDocuments: vi.fn().mockResolvedValue([])} as unknown as typeof Api.eegService})
     const r = renderWithProviders(
       <EegContext.Provider value={ctx(area)}>
         <ParticipantContext.Provider value={{participants: [member], allParticipants: [member], billingEnabled: true,

@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {EegService} from "../../service/eeg.service";
 import {AuthService} from "../../service/auth.service";
 
@@ -15,7 +15,6 @@ describe("EegService.revokeMeteringPoint", () => {
     service = new EegService({} as AuthService);
     vi.spyOn(service as any, "lookupToken").mockResolvedValue("token");
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   const sentBody = () => JSON.parse(fetchMock.mock.calls[0][1].body)
   const meters = [{meter: "AT1", direction: "CONSUMPTION", consentId: "C1"}]

@@ -10,6 +10,7 @@ import MeterAddressFormElement from "../../../../../components/core/forms/MeterA
 import {EegContext, EegState} from "../../../../../store/hook/Eeg.provider";
 import {Metering} from "../../../../../models/meteringpoint.model";
 import {registrationDateError} from "../../../../../components/form/useRegistrationWindow.hook";
+import {stubApi} from "../../../../test-utils";
 
 // platform#272: „Aktiv ab“ of an online community is the requested day until the grid operator reports the activation
 
@@ -22,7 +23,7 @@ const ctx = {tenant: "TE100100", eeg: undefined, isAdmin: () => true, isOwner: (
 const regWindow = {from: new Date(2026, 10, 27), to: new Date(2027, 0, 13)}
 let fetchWindow: ReturnType<typeof vi.spyOn>
 beforeEach(() => {
-  Api.eegService = new EegService({} as AuthService)
+  stubApi({eegService: new EegService({} as AuthService)})
   fetchWindow = vi.spyOn(Api.eegService, "fetchRegistrationWindow").mockResolvedValue(regWindow)
 })
 afterEach(() => {

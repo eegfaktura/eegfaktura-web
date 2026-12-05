@@ -47,7 +47,7 @@ import ProcessRegisterMeterComponent from "../../../components/processDetails/Pr
 import ProcessRequestValuesComponent from "../../../components/processDetails/ProcessRequestValues.component";
 import ProcessRevokeMeteringpointComponent from "../../../components/processDetails/ProcessRevokeMeteringpoint.component";
 import ProcessPodListComponent from "../../../components/processDetails/ProcessPodList.component";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 import {fetchParticipantModel} from "../../../store/participant";
 import {tomorrow} from "../../../components/form/useRegistrationWindow.hook";
 
@@ -78,14 +78,14 @@ const isDisabled = (e: Element) => e.hasAttribute("disabled") && e.getAttribute(
 beforeEach(() => {
   inWindow.open = true
   alert.mockReset()
-  Api.eegService = {
+  stubApi({eegService: {
     changeMeterPartitionFactor: vi.fn().mockResolvedValue(undefined),
     registerMeteringPoint: vi.fn().mockResolvedValue({}),
     fetchRegistrationWindow: vi.fn().mockResolvedValue({from: tomorrow()}),
     syncMeteringPoint: vi.fn().mockResolvedValue({skipped: []}),
     revokeMeteringPoint: vi.fn().mockResolvedValue({}),
     syncMeteringPointList: vi.fn().mockResolvedValue(undefined),
-  } as unknown as typeof Api.eegService
+  } as unknown as typeof Api.eegService})
 })
 
 describe("Teilnahmefaktor ändern", () => {

@@ -1,7 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, screen} from "@testing-library/react";
 import React from "react";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 import {EegParticipant} from "../../../models/members.model";
 import {Metering} from "../../../models/meteringpoint.model";
 import "../../../util/I18n";
@@ -69,7 +69,7 @@ describe("memberSinceLaterNotes (today 28.11.2026)", () => {
 
 describe("activating a member: a refusal shows the reason", () => {
   it("the toast carries the backend's text", async () => {
-    Api.participantService = new ParticipantService({} as AuthService)
+    stubApi({participantService: new ParticipantService({} as AuthService)})
     vi.spyOn(Api.participantService, "confirmParticipant")
       .mockRejectedValue(new Error("Der Termin von AT1 liegt mehr als 30 Arbeitstage in der Zukunft."))
     const p = {...member("2026-12-01", [meter("AT1", "2026-12-01")]), status: "NEW", businessRole: "EEG_PRIVATE"}

@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {fireEvent, screen, waitFor} from "@testing-library/react";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 import EnergyRequestSummaryComponent from "../../../components/notification/EnergyRequestSummary.component";
 import {
   acceptedMetersToCheck,
@@ -53,7 +53,7 @@ const energy = (meters: { meteringPoint: string, missingCount: number, l3Days?: 
 // Api is filled at runtime; the tests put in only what the component calls
 const mockFetch = () => {
   const fetch = vi.fn()
-  Api.energyService = {fetchBillingCheck: fetch} as unknown as typeof Api.energyService
+  stubApi({energyService: {fetchBillingCheck: fetch} as unknown as typeof Api.energyService})
   return fetch
 }
 

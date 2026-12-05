@@ -28,6 +28,7 @@ import {Metering} from "../../../models/meteringpoint.model";
 import {EegParticipant} from "../../../models/members.model";
 import ProcessRegisterMeterComponent from "../../../components/processDetails/ProcessRegisterMeter.component";
 import {tomorrow} from "../../../components/form/useRegistrationWindow.hook";
+import {stubApi} from "../../test-utils";
 
 const eeg = {id: "te100200", communityId: "AT00999900000TC100200000000000001"} as unknown as Eeg
 const mp = "AT0030000000000000000000000000002"
@@ -61,7 +62,7 @@ const send = async () => {
 beforeEach(() => {
   alert.mockReset()
   toaster.mockReset()
-  Api.eegService = new EegService({} as AuthService)
+  stubApi({eegService: new EegService({} as AuthService)})
   vi.spyOn(Api.eegService, "registerMeteringPoint").mockResolvedValue({} as any)
   vi.spyOn(Api.eegService, "fetchRegistrationWindow").mockResolvedValue({from: tomorrow(), to: inDays(30).toDate()})
 })

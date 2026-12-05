@@ -9,6 +9,7 @@ import {Api} from "../../../service";
 import {MailTemplateError} from "../../../service/mailtemplate.service";
 import {MailTemplate} from "../../../models/mailtemplate.model";
 import {UNSAVED_CHANGES_MESSAGE} from "../../../components/core/UnsavedChangesGuard.component";
+import {stubApi} from "../../test-utils";
 
 // the editor holds an UnsavedChangesGuard (Prompt), which needs a router
 const render = (ui: ReactElement) => rtlRender(ui, {wrapper: MemoryRouter})
@@ -30,7 +31,7 @@ describe("MailTemplateEditor", () => {
       .mockResolvedValueOnce(template(3, "Alt"))
       .mockResolvedValueOnce(template(4, "Von jemand anderem"))
     const saveTemplate = vi.fn().mockRejectedValue(new MailTemplateError("conflict", 409, [], 4))
-    Api.mailTemplateService = {fetchTemplate, saveTemplate, fetchFile: vi.fn()} as unknown as typeof Api.mailTemplateService
+    stubApi({mailTemplateService: {fetchTemplate, saveTemplate, fetchFile: vi.fn()} as unknown as typeof Api.mailTemplateService})
 
     render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active" eegEmail="eeg@example.at"
                                onClose={vi.fn()} onChanged={vi.fn()}/>)
@@ -53,7 +54,7 @@ describe("MailTemplateEditor", () => {
 
   it("disables the test mail to the community without an EEG address and hides attachments without limit", async () => {
     const tpl = {...template(3, "S"), limits: {...template(3, "S").limits, maxAttachments: 0}}
-    Api.mailTemplateService = {fetchTemplate: vi.fn().mockResolvedValue(tpl), fetchFile: vi.fn()} as unknown as typeof Api.mailTemplateService
+    stubApi({mailTemplateService: {fetchTemplate: vi.fn().mockResolvedValue(tpl), fetchFile: vi.fn()} as unknown as typeof Api.mailTemplateService})
 
     render(<MailTemplateEditor tenant="RC100100" source="billing" templateKey="billing-document"
                                onClose={vi.fn()} onChanged={vi.fn()}/>)
@@ -81,10 +82,10 @@ describe("MailTemplateEditor files", () => {
   })
   const setup = (deleteFile = vi.fn().mockResolvedValue(undefined)) => {
     const saveTemplate = vi.fn().mockResolvedValue(withFiles())
-    Api.mailTemplateService = {
+    stubApi({mailTemplateService: {
       fetchTemplate: vi.fn().mockResolvedValue(withFiles()), saveTemplate, deleteFile,
       fetchFile: vi.fn().mockResolvedValue(new Blob(["x"])),
-    } as unknown as typeof Api.mailTemplateService
+    } as unknown as typeof Api.mailTemplateService})
     render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active"
                                onClose={vi.fn()} onChanged={vi.fn()}/>)
     return {saveTemplate, deleteFile}
@@ -123,10 +124,10 @@ describe("MailTemplateEditor files", () => {
     const tpl = withFiles()
     tpl.files.push({id: PDF_DRAFT, kind: "attachment", filename: "neu.pdf", mimeType: "application/pdf", size: 1024, committed: false})
     const saveTemplate = vi.fn().mockResolvedValue(tpl)
-    Api.mailTemplateService = {
+    stubApi({mailTemplateService: {
       fetchTemplate: vi.fn().mockResolvedValue(tpl), saveTemplate, deleteFile: vi.fn(),
       fetchFile: vi.fn().mockResolvedValue(new Blob(["x"])),
-    } as unknown as typeof Api.mailTemplateService
+    } as unknown as typeof Api.mailTemplateService})
     render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active"
                                onClose={vi.fn()} onChanged={vi.fn()}/>)
     await waitFor(() => expect(screen.getByText(/neu\.pdf/).textContent).toContain("nicht angehängt"))
@@ -149,9 +150,9 @@ describe("MailTemplateEditor files", () => {
 describe("MailTemplateEditor placeholder pickers", () => {
   it("inserts the same placeholder twice into the body", async () => {
     const saveTemplate = vi.fn().mockResolvedValue(template(4, "S"))
-    Api.mailTemplateService = {
+    stubApi({mailTemplateService: {
       fetchTemplate: vi.fn().mockResolvedValue({...template(3, "S"), bodyHtml: "<p>Hallo</p>"}), saveTemplate, fetchFile: vi.fn(),
-    } as unknown as typeof Api.mailTemplateService
+    } as unknown as typeof Api.mailTemplateService})
     render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active"
                                onClose={vi.fn()} onChanged={vi.fn()}/>)
     await waitFor(() => expect(screen.getByText("Zählpunkt aktiv")).toBeTruthy())
@@ -171,9 +172,9 @@ describe("MailTemplateEditor placeholder pickers", () => {
 describe("MailTemplateEditor subject placeholder", () => {
   const insertInto = async (subject: string) => {
     const saveTemplate = vi.fn().mockResolvedValue(template(4, subject))
-    Api.mailTemplateService = {
+    stubApi({mailTemplateService: {
       fetchTemplate: vi.fn().mockResolvedValue(template(3, subject)), saveTemplate, fetchFile: vi.fn(),
-    } as unknown as typeof Api.mailTemplateService
+    } as unknown as typeof Api.mailTemplateService})
     render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active"
                                onClose={vi.fn()} onChanged={vi.fn()}/>)
     await waitFor(() => expect(screen.getByText("Zählpunkt aktiv")).toBeTruthy())
@@ -196,11 +197,11 @@ describe("MailTemplateEditor subject placeholder", () => {
 
 describe("MailTemplateEditor save errors", () => {
   it("shows the 400 messages of the service next to the form", async () => {
-    Api.mailTemplateService = {
+    stubApi({mailTemplateService: {
       fetchTemplate: vi.fn().mockResolvedValue(template(3, "S")), fetchFile: vi.fn(),
       saveTemplate: vi.fn().mockRejectedValue(new MailTemplateError("x", 400,
         [{field: "bodyHtml", message: "Baustein „Kontakt“ nur auf oberster Ebene"}])),
-    } as unknown as typeof Api.mailTemplateService
+    } as unknown as typeof Api.mailTemplateService})
     render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active"
                                onClose={vi.fn()} onChanged={vi.fn()}/>)
     await waitFor(() => expect(screen.getByText("Zählpunkt aktiv")).toBeTruthy())
@@ -213,10 +214,10 @@ describe("MailTemplateEditor preview of the standard text", () => {
   const setup = (customized: boolean) => {
     const preview = vi.fn().mockResolvedValue({subject: "S", html: "<p>x</p>"})
     const sendTest = vi.fn().mockResolvedValue("admin@example.at")
-    Api.mailTemplateService = {
+    stubApi({mailTemplateService: {
       fetchTemplate: vi.fn().mockResolvedValue(template(customized ? 3 : 0, "S")),
       fetchFile: vi.fn(), preview, sendTest,
-    } as unknown as typeof Api.mailTemplateService
+    } as unknown as typeof Api.mailTemplateService})
     render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="consent-request"
                                onClose={vi.fn()} onChanged={vi.fn()}/>)
     return {preview, sendTest}
@@ -254,7 +255,7 @@ describe("MailTemplateEditor reload errors", () => {
       .mockResolvedValueOnce(template(3, "Alt"))
       .mockRejectedValueOnce(new MailTemplateError("Keine Berechtigung", 403))
     const saveTemplate = vi.fn().mockRejectedValue(new MailTemplateError("conflict", 409, [], 4))
-    Api.mailTemplateService = {fetchTemplate, saveTemplate, fetchFile: vi.fn()} as unknown as typeof Api.mailTemplateService
+    stubApi({mailTemplateService: {fetchTemplate, saveTemplate, fetchFile: vi.fn()} as unknown as typeof Api.mailTemplateService})
     render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active"
                                onClose={vi.fn()} onChanged={vi.fn()}/>)
     await waitFor(() => expect(screen.getByText("Zählpunkt aktiv")).toBeTruthy())
@@ -270,9 +271,9 @@ describe("MailTemplateEditor reload errors", () => {
       .mockResolvedValueOnce(template(3, "Alt"))
       .mockRejectedValueOnce(new MailTemplateError("down", 503))
       .mockResolvedValue(template(4, "Neu"))
-    Api.mailTemplateService = {
+    stubApi({mailTemplateService: {
       fetchTemplate, fetchFile: vi.fn(), saveTemplate: vi.fn().mockRejectedValue(new MailTemplateError("conflict", 409)),
-    } as unknown as typeof Api.mailTemplateService
+    } as unknown as typeof Api.mailTemplateService})
     render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active"
                                onClose={vi.fn()} onChanged={vi.fn()}/>)
     await waitFor(() => expect(screen.getByText("Zählpunkt aktiv")).toBeTruthy())
@@ -293,9 +294,9 @@ describe("MailTemplateEditor reload errors", () => {
 
 describe("MailTemplateEditor unsaved changes", () => {
   it("asks before the side menu or browser back leaves unsaved edits", async () => {
-    Api.mailTemplateService = {
+    stubApi({mailTemplateService: {
       fetchTemplate: vi.fn().mockResolvedValue(template(3, "Alt")), fetchFile: vi.fn(),
-    } as unknown as typeof Api.mailTemplateService
+    } as unknown as typeof Api.mailTemplateService})
     const confirm = vi.fn((_message: string, callback: (ok: boolean) => void) => callback(false))
     let history: ReturnType<typeof useHistory> | undefined
     const Capture = () => { history = useHistory(); return null }
@@ -320,9 +321,9 @@ describe("MailTemplateEditor while saving", () => {
   it("locks subject, text and toolbar until the answer and unlocks them after it", async () => {
     let answer: (tpl: MailTemplate) => void = () => undefined
     const saveTemplate = vi.fn(() => new Promise<MailTemplate>(r => { answer = r }))
-    Api.mailTemplateService = {
+    stubApi({mailTemplateService: {
       fetchTemplate: vi.fn().mockResolvedValue(template(3, "Alt")), saveTemplate, fetchFile: vi.fn(),
-    } as unknown as typeof Api.mailTemplateService
+    } as unknown as typeof Api.mailTemplateService})
     const {container} = render(<MailTemplateEditor tenant="RC100100" source="backend" templateKey="zp-active"
                                                    onClose={vi.fn()} onChanged={vi.fn()}/>)
     await waitFor(() => expect(screen.getByText("Zählpunkt aktiv")).toBeTruthy())
@@ -345,18 +346,14 @@ describe("createBlobUrlCache", () => {
   it("caches fetched images but not failed fetches", async () => {
     const createObjectURL = vi.fn(() => "blob:1")
     vi.stubGlobal("URL", Object.assign(Object.create(URL), {createObjectURL, revokeObjectURL: vi.fn()}))
-    try {
-      const fetchBlob = vi.fn()
-        .mockRejectedValueOnce(new Error("down"))
-        .mockResolvedValue(new Blob(["x"]))
-      const cache = createBlobUrlCache(fetchBlob)
-      await expect(cache.resolve("a")).rejects.toThrow("down")
-      await expect(cache.resolve("a")).resolves.toBe("blob:1")
-      await expect(cache.resolve("a")).resolves.toBe("blob:1")
-      expect(fetchBlob).toHaveBeenCalledTimes(2)
-    } finally {
-      vi.unstubAllGlobals()
-    }
+    const fetchBlob = vi.fn()
+      .mockRejectedValueOnce(new Error("down"))
+      .mockResolvedValue(new Blob(["x"]))
+    const cache = createBlobUrlCache(fetchBlob)
+    await expect(cache.resolve("a")).rejects.toThrow("down")
+    await expect(cache.resolve("a")).resolves.toBe("blob:1")
+    await expect(cache.resolve("a")).resolves.toBe("blob:1")
+    expect(fetchBlob).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -365,16 +362,12 @@ describe("createBlobUrlCache.put", () => {
     let n = 0
     const revokeObjectURL = vi.fn()
     vi.stubGlobal("URL", Object.assign(Object.create(URL), {createObjectURL: vi.fn(() => `blob:${++n}`), revokeObjectURL}))
-    try {
-      const cache = createBlobUrlCache(vi.fn())
-      cache.put("a", new Blob(["1"]))
-      cache.put("a", new Blob(["2"]))
-      await expect(cache.resolve("a")).resolves.toBe("blob:2")
-      await new Promise(r => setTimeout(r, 0))
-      expect(revokeObjectURL).toHaveBeenCalledWith("blob:1")
-    } finally {
-      vi.unstubAllGlobals()
-    }
+    const cache = createBlobUrlCache(vi.fn())
+    cache.put("a", new Blob(["1"]))
+    cache.put("a", new Blob(["2"]))
+    await expect(cache.resolve("a")).resolves.toBe("blob:2")
+    await new Promise(r => setTimeout(r, 0))
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:1")
   })
 })
 

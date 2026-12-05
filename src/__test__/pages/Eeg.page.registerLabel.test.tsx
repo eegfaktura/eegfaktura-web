@@ -1,7 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act, cleanup, fireEvent} from "@testing-library/react";
 import {Eeg} from "../../models/eeg.model";
-import {renderEegPage, restoreEegService, stubUpdateEeg, TENANT} from "./eegPage.helper";
+import {renderEegPage, stubUpdateEeg, TENANT} from "./eegPage.helper";
 
 vi.mock("react-oidc-context", () => ({useAuth: () => ({})}))
 // one list for every render: the EEG page sorts it in an effect on it
@@ -31,7 +31,7 @@ describe("EEG page: label of the register number (platform#263)", () => {
   // choosing a legal form saves it: no real request
   beforeEach(() => { stubUpdateEeg(eegWith()) })
   afterEach(() => {
-    restoreEegService()
+    vi.restoreAllMocks()
     cleanup()
   })
 

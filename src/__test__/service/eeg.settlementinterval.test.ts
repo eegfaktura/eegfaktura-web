@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {EegService} from "../../service/eeg.service";
 import {AuthService} from "../../service/auth.service";
 import {SettlementState} from "../../models/eeg.model";
@@ -18,7 +18,6 @@ describe("EegService: settlement interval change", () => {
     service = new EegService({} as AuthService);
     vi.spyOn(service as any, "lookupToken").mockResolvedValue("token");
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   it("reads settlementState from billing with the tenant header", async () => {
     fetchMock.mockResolvedValue(json(billingState))

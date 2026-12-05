@@ -3,7 +3,7 @@ import {act, fireEvent, screen} from "@testing-library/react";
 import React from "react";
 import {MemoryRouter} from "react-router";
 import {useFormContext} from "react-hook-form";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 import {Metering} from "../../../models/meteringpoint.model";
 import {EegParticipant} from "../../../models/members.model";
 import {fetchParticipantModel, selectMetering, selectParticipant} from "../../../store/participant";
@@ -50,10 +50,10 @@ const status = () => screen.getByRole("status").textContent
 
 describe("metering point details: save status (platform#228 step 4)", () => {
   beforeEach(() => {
-    Api.eegService = {
+    stubApi({eegService: {
       updateMeteringPoint: vi.fn().mockImplementation((_t, _p, m) => Promise.resolve(m)),
       updateMeteringPointPartFact: vi.fn().mockResolvedValue({...meter, partFact: 50}),
-    } as unknown as typeof Api.eegService
+    } as unknown as typeof Api.eegService})
   })
 
   it("a saved change shows „Alle Änderungen gespeichert“", async () => {

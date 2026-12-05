@@ -11,6 +11,7 @@ vi.mock("@ionic/react", async (importOriginal) => ({
 import ContractDocumentComponent from "../../../components/participantPane/ContractDocument.component";
 import {Api} from "../../../service";
 import {EegParticipant} from "../../../models/members.model";
+import {stubApi} from "../../test-utils";
 
 const participant = {id: "p1", firstname: "Anna", lastname: "Linz"} as EegParticipant
 const files = (...f: File[]) => ({dataTransfer: {files: f, types: ["Files"]}})
@@ -18,7 +19,7 @@ const files = (...f: File[]) => ({dataTransfer: {files: f, types: ["Files"]}})
 describe("contract area: drop files to upload (2026-10-28)", () => {
   beforeEach(() => {
     modal.present.mockReset()
-    Api.fileService = {loadContractDocumentInfos: vi.fn().mockResolvedValue([])} as unknown as typeof Api.fileService
+    stubApi({fileService: {loadContractDocumentInfos: vi.fn().mockResolvedValue([])} as unknown as typeof Api.fileService})
   })
 
   it("opens the upload dialog with the dropped files", async () => {

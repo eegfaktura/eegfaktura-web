@@ -3,7 +3,7 @@ import {act, fireEvent, screen, waitFor} from "@testing-library/react";
 import {fetchEegModel} from "../../store/eeg";
 import React from "react";
 import "../../util/I18n";
-import {renderWithProviders} from "../test-utils";
+import {renderWithProviders, stubApi} from "../test-utils";
 import MailTemplatesPage from "../../pages/MailTemplates.page";
 import {EegContext, EegState} from "../../store/hook/Eeg.provider";
 import {Api} from "../../service";
@@ -34,7 +34,7 @@ describe("MailTemplatesPage", () => {
     const fetchList = vi.fn((tenant: string) => tenant === "RC100100"
       ? new Promise<MailTemplateList>(r => { resolveOld = r })
       : Promise.resolve({items: [item("zp-active", "Mail der neuen EEG")], failed: []}))
-    Api.mailTemplateService = {fetchList} as unknown as typeof Api.mailTemplateService
+    stubApi({mailTemplateService: {fetchList} as unknown as typeof Api.mailTemplateService})
 
     const {rerender} = renderWithProviders(page("RC100100"))
     rerender(page("RC200200"))
@@ -50,7 +50,7 @@ describe("MailTemplatesPage", () => {
     const fetchList = vi.fn((tenant: string) => tenant === "RC100100"
       ? Promise.resolve({items: [item("zp-active", "Mail der alten EEG")], failed: ["billing" as const]})
       : new Promise<MailTemplateList>(() => undefined))
-    Api.mailTemplateService = {fetchList} as unknown as typeof Api.mailTemplateService
+    stubApi({mailTemplateService: {fetchList} as unknown as typeof Api.mailTemplateService})
 
     const {rerender} = renderWithProviders(page("RC100100"))
     await waitFor(() => expect(screen.getByText("Mail der alten EEG")).toBeTruthy())
@@ -63,7 +63,7 @@ describe("MailTemplatesPage", () => {
   it("a save of the previous community's editor that ends after the switch does not reload its list", async () => {
     const fetchList = vi.fn((tenant: string) => Promise.resolve({
       items: [item("zp-active", tenant === "RC100100" ? "Mail der alten EEG" : "Mail der neuen EEG")], failed: []}))
-    Api.mailTemplateService = {fetchList} as unknown as typeof Api.mailTemplateService
+    stubApi({mailTemplateService: {fetchList} as unknown as typeof Api.mailTemplateService})
 
     const {rerender} = renderWithProviders(page("RC100100"))
     fireEvent.click(await screen.findByText("Mail der alten EEG"))
@@ -83,7 +83,7 @@ describe("MailTemplatesPage", () => {
       item("zp-active", "Mail Standard"),
       {...item("zp-inactive", "Mail eigen"), customized: true, updatedAt: "2026-10-22T10:00:00Z", updatedBy: "admin"},
     ], failed: []})
-    Api.mailTemplateService = {fetchList} as unknown as typeof Api.mailTemplateService
+    stubApi({mailTemplateService: {fetchList} as unknown as typeof Api.mailTemplateService})
 
     const {container} = renderWithProviders(page("RC100100"))
     await waitFor(() => expect(screen.getByText("Mail eigen")).toBeTruthy())
@@ -96,7 +96,7 @@ describe("MailTemplatesPage", () => {
 
   it("asks backend and billing once the community is loaded, also for P2P (platform#255)", async () => {
     const fetchList = vi.fn().mockResolvedValue({items: [item("zp-active", "Zählpunkt aktiv")], failed: []})
-    Api.mailTemplateService = {fetchList} as unknown as typeof Api.mailTemplateService
+    stubApi({mailTemplateService: {fetchList} as unknown as typeof Api.mailTemplateService})
 
     const {rerender} = renderWithProviders(page("PP100100", null))
     await new Promise(r => setTimeout(r, 0))
@@ -113,7 +113,7 @@ describe("MailTemplatesPage", () => {
 
   it("after a failed load of the community shows the load error with a retry instead of waiting", async () => {
     const fetchList = vi.fn()
-    Api.mailTemplateService = {fetchList} as unknown as typeof Api.mailTemplateService
+    stubApi({mailTemplateService: {fetchList} as unknown as typeof Api.mailTemplateService})
     const r = renderWithProviders(page("RC100100", null))
     act(() => { r.store.dispatch(fetchEegModel.rejected(new Error("Bad Gateway"), "req", {tenant: "RC100100"})) })
     expect(screen.getByText("Erneut versuchen")).toBeTruthy()

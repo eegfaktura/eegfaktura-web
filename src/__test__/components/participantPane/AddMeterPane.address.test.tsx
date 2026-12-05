@@ -2,7 +2,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, screen} from "@testing-library/react";
 import React from "react";
 import {MemoryRouter} from "react-router";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 import "../../../util/I18n";
 
 // Support report 25.11.2026: adding a metering point to an existing member, „Registrieren“ stayed grey while the
@@ -25,7 +25,7 @@ import {AuthService} from "../../../service/auth.service";
 
 // the window of „Aktiv ab“ (platform#272) is not part of this test
 beforeEach(() => {
-  Api.eegService = new EegService({} as AuthService)
+  stubApi({eegService: new EegService({} as AuthService)})
   vi.spyOn(Api.eegService, "fetchRegistrationWindow").mockResolvedValue({from: new Date(2026, 10, 29), to: new Date(2099, 0, 1)})
 })
 afterEach(() => vi.restoreAllMocks())

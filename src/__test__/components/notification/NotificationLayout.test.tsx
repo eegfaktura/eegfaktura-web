@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {fireEvent, screen, waitFor, within} from "@testing-library/react";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 import NotificationLayoutComponent from "../../../components/notification/NotificationLayout.component";
 import {EegNotification, Message} from "../../../models/eeg.model";
 import {EegParticipant} from "../../../models/members.model";
@@ -41,7 +41,7 @@ afterEach(() => vi.restoreAllMocks())
 
 describe("NotificationLayout", () => {
   it("keeps the data check of a card with its notification when the list is reordered", async () => {
-    Api.energyService = {fetchBillingCheck: vi.fn().mockResolvedValue(missing)} as unknown as typeof Api.energyService
+    stubApi({energyService: {fetchBillingCheck: vi.fn().mockResolvedValue(missing)} as unknown as typeof Api.energyService})
     const september = row(20, sep, "AT1")
     const august = row(10, aug, "AT2")
     const {rerender} = renderWithProviders(<NotificationLayoutComponent notifications={[september, august]}/>, {

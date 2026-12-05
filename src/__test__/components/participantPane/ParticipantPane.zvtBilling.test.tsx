@@ -3,7 +3,7 @@ import {act, cleanup, fireEvent, screen, waitFor} from "@testing-library/react";
 import React from "react";
 import {configureStore} from "@reduxjs/toolkit";
 import "../../../util/I18n";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 import {EegContext, EegState} from "../../../store/hook/Eeg.provider";
 import {Eeg} from "../../../models/eeg.model";
 import {EegParticipant} from "../../../models/members.model";
@@ -13,7 +13,6 @@ import {fetchParticipantModel} from "../../../store/participant";
 import {fetchRatesModel} from "../../../store/rate";
 import {fetchEnergyReportV2} from "../../../store/energy";
 import {fetchBillingRun} from "../../../store/billingRun";
-import {Api} from "../../../service";
 import {ParticipantContext} from "../../../store/hook/ParticipantProvider";
 import {MemberViewContext} from "../../../store/hook/MemberViewProvider";
 import {ZVT_REPORT_FAILED} from "../../../components/participantPane/ParticipantPane.functions";
@@ -72,7 +71,6 @@ const windowedReport = {...shownReport, participantReports: [{participantId: "00
 
 const fetchReport = vi.fn()
 const startBilling = vi.fn()
-const services = {energy: Api.energyService, eeg: Api.eegService}
 
 const renderPane = async (zvtTariffs: boolean) => {
   const store = configureStore({reducer, middleware: (d) => d({serializableCheck: false})})
@@ -109,16 +107,14 @@ describe("billing run with time-based tariffs (platform#289)", () => {
     fetchReport.mockReset()
     // billing refuses at once: the test looks at the request only, no polling
     startBilling.mockReset().mockResolvedValue({status: 400, abstractText: "test"})
-    Api.energyService = {...services.energy, fetchReportV2: fetchReport} as any
-    Api.eegService = {startBilling, fetchBillingRun: vi.fn().mockResolvedValue([]),
-      fetchBillingDocuments: vi.fn().mockResolvedValue([])} as any
+    stubApi({energyService: {fetchReportV2: fetchReport} as any})
+    stubApi({eegService: {startBilling, fetchBillingRun: vi.fn().mockResolvedValue([]),
+      fetchBillingDocuments: vi.fn().mockResolvedValue([])} as any})
   })
   afterEach(() => {
     cleanup()
     current.store = undefined
     vi.restoreAllMocks()
-    Api.energyService = services.energy
-    Api.eegService = services.eeg
   })
 
   it("fetches the windows of the time-based metering points for the billing period and sends their buckets", async () => {

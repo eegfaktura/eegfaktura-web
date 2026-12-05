@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {MailTemplateError, MailTemplateService} from "../../service/mailtemplate.service";
 import {AuthService} from "../../service/auth.service";
 
@@ -17,7 +17,6 @@ describe("MailTemplateService", () => {
     fetchMock.mockReset();
     vi.stubGlobal("fetch", fetchMock);
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   describe("fetchList", () => {
     const route = (backend: any, billing: any) => fetchMock.mockImplementation(async (u: string) =>

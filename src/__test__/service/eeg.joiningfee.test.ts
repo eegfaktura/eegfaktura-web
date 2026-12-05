@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {EegService, JoiningFeeAlreadyBilledError} from "../../service/eeg.service";
 import {AuthService} from "../../service/auth.service";
 import {exportMasterdataWithJoiningFees} from "../../util/JoiningFee.util";
@@ -21,7 +21,6 @@ describe("EegService: joining fee calls", () => {
     vi.spyOn(service as any, "lookupToken").mockResolvedValue("token");
     vi.spyOn(service as any, "handleDownload").mockResolvedValue(true);
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   it("reads joiningFeeState from billing with the tenant header", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify(state), {status: 200}))

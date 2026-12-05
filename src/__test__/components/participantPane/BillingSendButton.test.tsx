@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import React from "react";
 import {act, fireEvent, screen} from "@testing-library/react";
-import {renderWithProviders} from "../../test-utils";
+import {renderWithProviders, stubApi} from "../../test-utils";
 
 const alert = vi.fn()
 const toaster = vi.fn()
@@ -69,10 +69,10 @@ describe("BillingSendButton", () => {
   beforeEach(() => {
     alert.mockReset()
     toaster.mockReset()
-    Api.eegService = {
+    stubApi({eegService: {
       billingRunSendmail: vi.fn().mockResolvedValue(true),
       fetchBillingRunById: vi.fn().mockResolvedValue(run({mailStatus: "SENT"})),
-    } as unknown as typeof Api.eegService
+    } as unknown as typeof Api.eegService})
   })
 
   const click = () => {
