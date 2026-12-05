@@ -7,7 +7,8 @@ export const downloadBlob = (blob: Blob, filename: string) => {
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
-  URL.revokeObjectURL(url)
+  // not at once: older Safari/Firefox may cancel the download otherwise
+  setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
 // Opens a blob (e.g. a PDF) in a new window; the URL stays valid for as long as the window shows it.
