@@ -1,6 +1,5 @@
 import React from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {} from "@testing-library/react";
 import {renderWithProviders, flush} from "../../test-utils";
 import {EegContext, EegState} from "../../../store/hook/Eeg.provider";
 import {PieSeriesType} from "../../../pages/Dashboard.page";

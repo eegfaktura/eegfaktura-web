@@ -1,7 +1,7 @@
 import {Eeg, SettlementIntervalResult} from "../models/eeg.model";
 import {createPeriodIdentifier, ReportType, SelectedPeriod} from "../models/energy.model";
 import {getPeriodSegment} from "./Helper.util";
-import {MONTH_NAMES} from "../components/form/DatePickerHeader.component";
+import {MONTH_NAMES} from "./DateFormat.util";
 
 // the settlement intervals as the EEG page offers them (platform#230)
 export const SETTLEMENT_INTERVALS: { key: Eeg["settlementInterval"], value: string }[] = [

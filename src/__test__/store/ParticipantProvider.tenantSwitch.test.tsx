@@ -9,7 +9,6 @@ import {fetchParticipantModel} from "../../store/participant";
 import {setSelectedPeriod} from "../../store/energy";
 import {EegContext, EegState} from "../../store/hook/Eeg.provider";
 import ParticipantProvider, {ParticipantContext} from "../../store/hook/ParticipantProvider";
-import {Api} from "../../service";
 import {stubApi} from "../test-utils";
 
 // 261024-ca13: after a community switch the member list and the
@@ -30,7 +29,7 @@ const tree = (store: any, tenant: string, isFetching: boolean) => (
 
 describe("ParticipantProvider on a community switch (261024-ca13)", () => {
   it("drops the previous community's members and open details", () => {
-    // the energy report the provider requests for the listed members (Api is not set up in tests)
+    // the energy report the provider requests for the listed members, stubbed for this test
     stubApi({energyService: {fetchReportV2: vi.fn().mockResolvedValue(
       {totalConsumption: 0, totalProduction: 0, meta: [], participantReports: []})} as any})
     const store = configureStore({reducer, middleware: (d) => d({serializableCheck: false})})

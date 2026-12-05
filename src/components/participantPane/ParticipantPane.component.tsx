@@ -706,7 +706,7 @@ const ParticipantPaneComponent: FC = () => {
   const meterEnergy = useAppSelector(meteringEnergyGroup11)
   const energySort = energySortState(hideMeter, hideProducers, hideConsumers)
   const listSort = effectiveMemberSort(memberSort, energySort)
-  const searchedItems = filterSearchQuery(viewEntities, searchQuery)
+  const searchedItems = useMemo(() => filterSearchQuery(viewEntities, searchQuery), [viewEntities, searchQuery])
   const viewPortItems = isEnergySort(listSort.sort)
     ? sortByEnergy(searchedItems, meterEnergy, {perMeter: hideMember && !showAmount, actionFirst, reversed: listSort.reversed})
     : searchedItems
