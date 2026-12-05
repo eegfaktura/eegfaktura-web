@@ -18,17 +18,6 @@ export interface EdaHistoryGroup {
   participant: EegParticipant
 }
 
-export class EdaHistoryEntry {
-  public constructor(
-  public Tenant: string,
-  public conversationId: string,
-  public date: Date,
-  public direction: string,
-  public issuer: string,
-  public message: Record<string, any>,
-  public processType: string,
-  public protocol: string) {}
-}
 
 export class EdaResponseCode {
   static getMessage(code: number): string {

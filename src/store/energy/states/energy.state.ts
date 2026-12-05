@@ -19,9 +19,6 @@ export interface EnergyEntitieState {
   reportLoading?: boolean
 }
 
-export interface EnergyMetaState extends EntityState<EnergyMeta, string> {
-  isFetching: boolean;
-}
 export const metaAdapter = createEntityAdapter<EnergyMeta, string>({
   selectId: (meta) => meta.name
 });

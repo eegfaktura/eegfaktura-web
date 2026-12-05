@@ -43,7 +43,6 @@ export interface EegPonton {
   smtpConfirmPassword: string
 }
 
-export type EegRegister = Eeg & EegOwner & EegPonton
 
 export interface Address {
   street: string;
@@ -98,20 +97,7 @@ export interface BillingConfig {
   creditNoteNumberStart : number;
 }
 
-export interface EegRateItem {
-  name: RateTypeEnum;
-  value: string;
-  unit: string;
-  optional: boolean;
-}
 
-export interface EegRate {
-  id: string;
-  name: string;
-  vat: number;
-  type: "EEG" | "EZP" | "VZP";
-  items: EegRateItem[];
-}
 
 // '' = not chosen yet: no direct debit (platform#143)
 export type SepaDirectDebitType = 'B2B' | 'CORE' | 'NONE' | '';
@@ -126,21 +112,6 @@ export enum RateTypeEnum {
   FIXSUM1 = ""
 }
 
-export const memberType: EegRateItem[] = [
-  {name: RateTypeEnum.AHEAD, value: "", unit: "€", optional: true},
-  {name: RateTypeEnum.DISCOUNT, value: "", unit: "%", optional: true},
-]
-
-export const vzpType: EegRateItem[] = [
-  {name: RateTypeEnum.CENTPERKWH, value: "", unit: "€", optional: false},
-  {name: RateTypeEnum.INCLUDEKWH, value: "", unit: "kWh", optional: true},
-  {name: RateTypeEnum.DISCOUNTINPERCENT, value: "", unit: "%", optional: true},
-]
-
-export const ezpType: EegRateItem[] = [
-  {name: RateTypeEnum.FIXSUM, value: "", unit: "€", optional: false},
-  {name: RateTypeEnum.CENTPERKWH, value: "", unit: "€" , optional: true},
-]
 
 export interface EegTariff {
   version?: number;

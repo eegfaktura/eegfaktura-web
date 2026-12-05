@@ -49,13 +49,6 @@ export interface Metering {
   fuelCode?: string | null
 }
 
-/*
-export interface ActivationProps {
-  enabled: boolean
-  activationCode: string
-  activationMode: 'ONLINE' | 'OFFLINE'
-}
-*/
 
 //@TODO: Refactor diesen Type --> billing.model.ts (o.ä.)
 export interface ClearingPreviewRequest {
@@ -67,12 +60,6 @@ export interface ClearingPreviewRequest {
   clearingDocumentDate: String;
 }
 
-//@TODO: Refactor diesen Type --> billing.model.ts (o.ä.)
-export interface ClearingPreviewResponse {
-  abstractText : string;
-  billingRunId : string;
-  participantAmounts: ParticipantBillType[];
-}
 
 // Antwort des asynchronen Abrechnungsstarts (POST /api/billing):
 // 202 = gestartet, 409 = läuft bereits (billingRunId des laufenden Laufs),

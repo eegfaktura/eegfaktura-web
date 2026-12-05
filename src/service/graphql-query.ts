@@ -1,15 +1,4 @@
 
-const ReportDateQuery = (tenant: string, ecId: string) => `{
-  lastEnergyDate(tenant:"${tenant}", ecId: "${ecId}")
-}`; // graphQl Query
-
-export const reportDateGraphqlQuery = (tenant: string, ecId: string) => {
-  return {
-    operationName: null,
-    query: `query ReportDate ${ReportDateQuery(tenant.toLowerCase(), ecId)}`,
-    variables: {},
-  }
-};
 
 const UploadEneryMutation = (tenant: string, ecId: string, sheet: string) => `{
   singleUpload(tenant: "${tenant}", ecId: "${ecId}", sheet: "${sheet}", file: $energyData)

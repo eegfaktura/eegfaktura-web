@@ -18,9 +18,6 @@ export type PieSeriesType = {
   fill: string;
 }
 
-export type ReportSeriesType = {
-  name: string, distributed: number, consumed: number, produced: number
-}
 const DashboardPage: FC = () => {
 
   const intermediateSeriesV2 = useAppSelector(selectAllIntermediatesV2)

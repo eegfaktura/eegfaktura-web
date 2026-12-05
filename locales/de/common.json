@@ -203,7 +203,6 @@
   },
   "warnings": {
     "email_missing": "E-Mail-Adresse fehlt!",
-    "email_wrong": "E-Mail-Adresse ist nicht valide!",
     "firstname_missing": "Vorname fehlt!",
     "lastname_missing": "Nachname fehlt!",
     "company-name_missing": "Firmenname fehlt!",
@@ -283,9 +282,6 @@
     "CR_REQ_PT": "Anfordern von Energiedaten",
     "CR_MSG": "Versenden der Energiedaten",
     "CM_REV_IMP": "Datenfreigabe-Aufhebung"
-  },
-  "headers": {
-    "bank-data": "Bankdaten"
   },
   "menu": {
     "currentTenant": "Aktuelle Gemeinschaft",

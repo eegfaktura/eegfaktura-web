@@ -659,15 +659,6 @@ export class EegService extends EegBaseService {
     }).then(this.handleErrors).then(res => res.json());
   }
 
-  async getHistories(tenant: string, beginTimestamp: number, endTimestamp: number): Promise<EdaHistories> {
-    const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/process/history?start=${beginTimestamp}&end=${endTimestamp}`, {
-      method: 'GET',
-      headers: {
-        ...this.getSecureHeaders(token, tenant),
-      },
-    }).then((res) => this.handleErrors(res)).then(res => res.json());
-  }
 
   async getHistories1(tenant: string, protocols: Array<string>, beginTimestamp: number, endTimestamp: number): Promise<EdaHistories> {
     const token = await this.lookupToken()
@@ -680,13 +671,4 @@ export class EegService extends EegBaseService {
     }).then((res) => this.handleErrors(res)).then(res => res.json()).then(res => res.data);
   }
 
-  async getGridOperators(tenant: string): Promise<Record<string, string>> {
-    const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/eeg/gridoperators`, {
-      method: 'GET',
-      headers: {
-        ...this.getSecureHeaders(token, tenant),
-      },
-    }).then(this.handleErrors).then(res => res.json());
-  }
 }

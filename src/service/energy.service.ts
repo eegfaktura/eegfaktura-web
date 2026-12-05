@@ -10,7 +10,7 @@ import {
   SummaryReportData
 } from "../models/energy.model";
 import {AuthService} from "./auth.service";
-import {reportDateGraphqlQuery, uploadEnergyGraphqlMutation} from "./graphql-query";
+import {uploadEnergyGraphqlMutation} from "./graphql-query";
 import {ExcelReportRequest} from "../models/reports.model";
 import {ActiveTenant} from "../models/eeg.model";
 import {BillingCheckRequest, BillingCheckResponse} from "../models/billingCheck.model";
@@ -49,20 +49,6 @@ export class EnergyService extends BaseService {
     });
   }
 
-  async fetchLastReportEntryDate(tenant: string, ecId: string, token?: string): Promise<string> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
-    return await fetch(`${ENERGY_API_SERVER}/query`, {
-      method: 'POST',
-      headers: {
-        ...this.getSecureHeadersX(token, tenant),
-        'Accept': 'application/json',
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(reportDateGraphqlQuery(tenant, ecId))
-    }).then(this.handleErrors).then(res => res.json().then(data => data.data ? data.data.lastEnergyDate : ""));
-  }
   async fetchIntraDayReportV2(tenant: ActiveTenant, selectedPeroid: SelectedPeriod): Promise<SummaryReportData[]> {
     const token = await this.lookupToken()
     return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/intra-day-report`, {
