@@ -12,6 +12,7 @@ import {useForm} from "react-hook-form";
 import {useConfirm} from "../core/useConfirm";
 import {podListSummary} from "./ProcessConfirm.functions";
 import {hasMultipleGridOperators} from "../../util/Area.util";
+import {useTenant} from "../../store/hook/Eeg.provider";
 
 
 interface ProcessValues {
@@ -30,6 +31,7 @@ const ProcessPodListComponent: FC<ProcessPodListComponentProps> = ({eeg, edaProc
 
   const [toaster] = useIonToast();
   const confirm = useConfirm()
+  const {tenant} = useTenant()
 
   const infoToast = (message: string) => {
     toaster({
@@ -67,7 +69,7 @@ const ProcessPodListComponent: FC<ProcessPodListComponentProps> = ({eeg, edaProc
       // goes to the grid operator: ask first
       if (!await confirm(edaProcess.name, podListSummary(data.operatorId), "Anfordern")) return
       // returned: the submit stays disabled until the request is answered
-      return Api.eegService.syncMeteringPointList(eeg.rcNumber, data.operatorId)
+      return Api.eegService.syncMeteringPointList(tenant, data.operatorId)
         .then(() => infoToast(errorT("process.podList_ok")))
         .catch((e) => {
           console.log(e)

@@ -35,7 +35,8 @@ vi.mock("react-datepicker", () => ({
 }))
 const inWindow = vi.hoisted(() => ({open: true}))
 vi.mock("../../../util/PartFactWindow.util", () => ({isInPartFactWindow: () => inWindow.open, PARTFACT_WINDOW_TEXT: "x"}))
-vi.mock("../../../store/hook/Eeg.provider", () => ({useTenant: () => ({tenant: "TE100200"})}))
+const currentTenant = vi.hoisted(() => ({value: "TE100200"}))
+vi.mock("../../../store/hook/Eeg.provider", () => ({useTenant: () => ({tenant: currentTenant.value})}))
 
 import "../../../util/I18n";
 import {Api} from "../../../service";
@@ -76,6 +77,7 @@ const isDisabled = (e: Element) => e.hasAttribute("disabled") && e.getAttribute(
 
 beforeEach(() => {
   inWindow.open = true
+  currentTenant.value = "TE100200"
   alert.mockReset()
   stubApi({eegService: {
     changeMeterPartitionFactor: vi.fn().mockResolvedValue(undefined),
@@ -282,7 +284,16 @@ describe("Zählpunktliste anfordern", () => {
 
     await submit("Zählpunktliste anfordern")
     await dismiss("confirm")
-    expect(Api.eegService.syncMeteringPointList).toHaveBeenCalledWith("RC100200", "AT003000")
+    expect(Api.eegService.syncMeteringPointList).toHaveBeenCalledWith("TE100200", "AT003000")
+  })
+
+  // 261205-mm6: the tenant is the header, not the RC number (GEA: tenant GC123456-001, RC number differs)
+  it("sends the tenant of a GEA community, not its RC number", async () => {
+    currentTenant.value = "GC123456-001"
+    renderWithProviders(<ProcessPodListComponent eeg={{...eeg, rcNumber: "RC123456"} as Eeg} edaProcess={process("Zählpunktliste anfordern")}/>)
+    await submit("Zählpunktliste anfordern")
+    await dismiss("confirm")
+    expect(Api.eegService.syncMeteringPointList).toHaveBeenCalledWith("GC123456-001", "AT003000")
   })
 
   // platform#229 addendum: P2P and EVA run like a BEG, with metering points at several grid operators
@@ -326,7 +337,7 @@ describe("Zählpunktliste anfordern", () => {
     expect(operator.value).toBe("AT003000")
     await submit("Zählpunktliste anfordern")
     await dismiss("confirm")
-    expect(Api.eegService.syncMeteringPointList).toHaveBeenCalledWith("RC100200", "AT003000")
+    expect(Api.eegService.syncMeteringPointList).toHaveBeenCalledWith("TE100200", "AT003000")
   })
 
   it("a blank community operator counts as none", () => {
