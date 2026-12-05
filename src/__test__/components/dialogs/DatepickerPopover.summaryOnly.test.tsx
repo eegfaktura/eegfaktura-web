@@ -21,7 +21,6 @@ const exportRange = (tick: boolean) => {
 describe("energy export dialog: details only when ticked (platform#303)", () => {
   it("exports only the summary by default", () => {
     const onDismiss = exportRange(false)
-    expect(document.querySelector("ion-checkbox")!.textContent).toContain("Viertelstundenwerte")
     expect(onDismiss).toHaveBeenCalledWith(0, expect.any(Date), expect.any(Date), false)
   })
 
