@@ -1,4 +1,4 @@
-import React, {FC, useEffect, useState} from "react";
+import React, {FC, useEffect, useMemo, useState} from "react";
 import {IonButton, IonItem} from "@ionic/react";
 import moment from "moment";
 import InputForm from "../form/InputForm.component";
@@ -59,7 +59,6 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
     control, watch,
     setValue, formState, trigger
   } = useForm<ProcessValues>({defaultValues: processValues, mode: "onChange"})
-  const [useableMeters, setUsableMeters] = useState<Metering[]>(meters)
   const [meteringPoint, participantId] = watch(['meteringPoint', 'participantId'])
 
   // After an owner change one metering point number is at two members (the old one inactive): the request goes to the
@@ -100,18 +99,15 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
     }
   }, [meteringPoint])
 
+  const useableMeters = useMemo(
+    () => (participantId ? participants.find(p => p.id === participantId)?.meters : undefined) ?? meters,
+    [participantId, participants, meters])
+
   useEffect(() => {
-    if (participantId) {
-      const p = participants.find(p => p.id === participantId)
-      if (p) {
-        setUsableMeters(p.meters)
-        // another member: a metering point it does not hold no longer counts
-        if (meteringPoint && !p.meters.some(m => m.meteringPoint === meteringPoint)) {
-          setValue('meteringPoint', undefined, {shouldValidate: true})
-        }
-      }
-    } else {
-      setUsableMeters(meters)
+    const p = participantId ? participants.find(p => p.id === participantId) : undefined
+    // another member: a metering point it does not hold no longer counts
+    if (p && meteringPoint && !p.meters.some(m => m.meteringPoint === meteringPoint)) {
+      setValue('meteringPoint', undefined, {shouldValidate: true})
     }
   }, [participantId])
 

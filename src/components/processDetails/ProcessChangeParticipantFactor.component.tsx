@@ -1,4 +1,4 @@
-import React, {FC, useEffect, useState} from "react";
+import React, {FC, useEffect, useMemo, useState} from "react";
 import ProcessHeaderComponent from "./ProcessHeader.component";
 import ProcessContentComponent from "./ProcessContent.component";
 import CorePageTemplate from "../core/CorePage.template";
@@ -44,7 +44,6 @@ interface ProcessChangeParticipantFactorComponentProps {
 }
 
 const ProcessChangeParticipantFactorComponent: FC<ProcessChangeParticipantFactorComponentProps> = ({eeg, meters, participants, edaProcess}) => {
-  const [useableMeters, setUsableMeters] = useState<Metering[]>([])
   const [participant, setParticipant] = useState<EegParticipant>()
   const {t} = useLocale("common")
   const {sent, failed} = useProcessFeedback()
@@ -70,19 +69,11 @@ const ProcessChangeParticipantFactorComponent: FC<ProcessChangeParticipantFactor
 
   const [participantId] = watch(['participantId'])
 
-  useEffect(() => {
+  const useableMeters = useMemo(() => {
     const statusPattern:MeteringProcessStateType[] = ['ACTIVE']
-    if (participantId) {
-      const p = participants.find(p=> p.id === participantId)
-      if (p) {
-        setUsableMeters(FilterByMeterState(p.meters, statusPattern))
-      } else {
-        setUsableMeters(FilterByMeterState(meters, statusPattern))
-      }
-    } else {
-      setUsableMeters(FilterByMeterState(meters, statusPattern))
-    }
-  }, [participantId]);
+    const chosen = participantId ? participants.find(p => p.id === participantId) : undefined
+    return FilterByMeterState(chosen ? chosen.meters : meters, statusPattern)
+  }, [participantId, participants, meters]);
 
   const onRequest = async (data: ProcessValues) => {
     if (inWindow && !isInPartFactWindow()) {

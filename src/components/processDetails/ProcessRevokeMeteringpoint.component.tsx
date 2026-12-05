@@ -1,4 +1,4 @@
-import React, {FC, useEffect, useRef, useState} from "react";
+import React, {FC, useMemo, useRef, useState} from "react";
 import {IonButton, IonContent, IonItem} from "@ionic/react";
 import {useToasts} from "../../store/hook/useToasts";
 import InputForm from "../form/InputForm.component";
@@ -50,7 +50,6 @@ const ProcessRevokeMeteringpointComponent: FC<ProcessRevokeMeteringpointComponen
   const {handleSubmit, reset,
     control, watch,
     setValue, formState} = useForm<ProcessValues>({defaultValues: processValues})
-  const [useableMeters, setUsableMeters] = useState<Metering[]>([])
   const [consentEndDate, setConsentEndDate] = useState<Date|null>(null);
   const picker = useRef<DatePicker<never, false>>(null)
   const [meteringPoints, participantId, reasonInput] = watch(['meteringPoints', 'participantId', 'reason'])
@@ -63,16 +62,9 @@ const ProcessRevokeMeteringpointComponent: FC<ProcessRevokeMeteringpointComponen
 
   const errorToast = (message: string) => toasts.error(message, 25500, {buttons: [{text: "OK"}]})
 
-  useEffect(() => {
-    if (participantId) {
-      const p = participants.find(p=> p.id === participantId)
-      if (p) {
-        setUsableMeters(p.meters)
-      }
-    } else {
-      setUsableMeters([])
-    }
-  }, [participantId])
+  const useableMeters = useMemo(
+    () => (participantId ? participants.find(p => p.id === participantId)?.meters : undefined) ?? [],
+    [participantId, participants])
 
   const onRequest = async (data: ProcessValues) => {
     if (data.participantId && data.meteringPoints && consentEndDate) {
