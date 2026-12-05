@@ -1,6 +1,6 @@
 import React, {FC, useRef, useState} from "react";
 import {
-  IonButton, IonCol,
+  IonButton, IonCheckbox, IonCol,
   IonContent,
   IonGrid, IonItem,
   IonLabel,
@@ -18,21 +18,23 @@ import {eegBusiness} from "../../eegIcons";
 
 const DatepickerPopover: FC<{
   tenant: string,
-  onDismiss: (type: number, startDate: Date, endDate: Date) => void
+  onDismiss: (type: number, startDate: Date, endDate: Date, withDetails: boolean) => void
 }> = ({tenant, onDismiss}) => {
 
   const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([null, null]);
   const [startDate, endDate] = dateRange;
   const picker = useRef<DatePicker<never, true>>(null)
   const [selectedExportType, setSelectedExportType] = useState(0)
+  // the sheet with the quarter-hour values only when asked for (platform#303)
+  const [withDetails, setWithDetails] = useState(false)
 
   const onOk = () => {
     if (selectedExportType === 0) {
       if (startDate && endDate) {
-        onDismiss(selectedExportType, startDate, endDate)
+        onDismiss(selectedExportType, startDate, endDate, withDetails)
       }
     } else {
-      onDismiss(selectedExportType, new Date(), new Date())
+      onDismiss(selectedExportType, new Date(), new Date(), false)
     }
   }
 
@@ -64,6 +66,14 @@ const DatepickerPopover: FC<{
                   {...DATE_PICKER_PROPS}
                   portalId="root-portal"
                 />
+              </IonCol>
+            </IonRow>
+            <IonRow>
+              <IonCol>
+                <IonCheckbox checked={withDetails} labelPlacement="end" justify="start"
+                             onIonChange={e => setWithDetails(e.detail.checked)}>
+                  Energiedaten (Viertelstundenwerte) mitexportieren
+                </IonCheckbox>
               </IonCol>
             </IonRow>
           </IonGrid>

@@ -9,6 +9,10 @@ this changelog highlights the changes relevant for overview and operations.
 ## [Unreleased]
 
 ### Changed
+- **Energy export: the sheet „Energiedaten“ (quarter-hour values) only when ticked** (platform#303, project group
+  04.12.2026). The export dialog has a checkbox „Energiedaten (Viertelstundenwerte) mitexportieren“, off by default:
+  the file then holds only the summary, much smaller. Needs energystore with `summaryOnly`
+  (eegfaktura-energystore, platform#303); an older energystore ignores the field and sends the full file as before.
 - **Dashboard: a switch of the period type opens the segment of the last data, not of today** (decision
   02.12.2026). The reference is the last day with energy data of the community (at most yesterday) instead of
   today: with „Okt–Dez 2026“ chosen on 2 December and data until 30 November, „Monat“ opens November instead of the
