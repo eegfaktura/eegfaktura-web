@@ -8,21 +8,21 @@ import {withReason} from "../../../service/error.text";
 export const reducer = createReducer(initialState, builder =>
   builder
     .addCase(fetchEegModel.pending, state => {
-      return { ...state, isFetching: true, loadError: undefined };
+      return { ...state, loadError: undefined };
     })
     .addCase(fetchEegModel.fulfilled, (state, action) => {
       const { eeg } = action.payload;
-      return adapter.setOne({ ...state, isFetching: false, loadError: undefined }, eeg)
+      return adapter.setOne({ ...state, loadError: undefined }, eeg)
     })
     .addCase(fetchEegModel.rejected, (state, action) => {
       const message = i18next.t(`${action.error.message}_eeg_load`,
           { ns: 'error', defaultValue: withReason("Die EEG-Daten konnten nicht geladen werden.", action.error.message) })
-      return adapter.removeAll({ ...state, eeg: undefined, isFetching: false, hasError: true, error: {message} as ErrorState,
+      return adapter.removeAll({ ...state, hasError: true, error: {message} as ErrorState,
         loadError: message })
     })
     .addCase(updateEegModel.rejected, (state, action) => {
       // a failed save is not a failed load: its own text, with the reason
-      return { ...state, isFetching: false, hasError: true,
+      return { ...state, hasError: true,
         error: {message: withReason("Die Änderung der EEG-Daten konnte nicht gespeichert werden.", action.error.message)} as ErrorState };
     })
     .addCase(selectTenant, (state, action) => {
@@ -35,7 +35,7 @@ export const reducer = createReducer(initialState, builder =>
       return { ...state, hasError: false, error: undefined}
     })
     .addCase(saveNewRate.rejected, (state, action) => {
-      return { ...state, isFetching: false, hasError: true, error: {message: action.error.message} as ErrorState };
+      return { ...state, hasError: true, error: {message: action.error.message} as ErrorState };
     })
     // a saved change and the EEG the backend returned after a change made elsewhere (interval change, platform#230)
     .addMatcher(isAnyOf(updateEegModel.fulfilled, eegChanged), (state, action) => {

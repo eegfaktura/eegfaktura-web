@@ -4,7 +4,6 @@ import {EegTariff} from "../../../models/eeg.model";
 export const featureKey = 'rate';
 
 export interface RateState extends EntityState<EegTariff, string> {
-  isFetching: boolean;
   selectedRate: EegTariff | undefined;
 }
 // tariffs in a fixed order (pilot group 2026-10-28): by kind as in the tariff form (Mitglied, Erzeuger, Verbraucher),
@@ -24,6 +23,5 @@ export const adapter = createEntityAdapter<EegTariff>({sortComparer: compareTari
 
 
 export const initialState: RateState = adapter.getInitialState({
-  isFetching: false,
   selectedRate: undefined,
 });

@@ -14,25 +14,6 @@ export const fetchParticipantModel = createAsyncThunk(
   }
 )
 
-export const newParticipant = createAction<EegParticipant>(`${featureKey}/new`);
-
-export const saveNewParticipant = createAsyncThunk(
-  `${featureKey}/save`,
-  async (arg: {participant: EegParticipant}) => {
-    return arg
-  }
-)
-
-export const chancelNewParticipant = createAsyncThunk(
-  `${featureKey}/chancel`,
-  async () => {
-    return undefined
-  }
-)
-
-
-export const addMeteringPoint = createAction<Metering>(`${featureKey}/meter/add`)
-
 export const selectParticipant = createAction<string>(`${featureKey}/select/participant`);
 
 export const selectMetering = createAction<string>(`${featureKey}/select/meter`)

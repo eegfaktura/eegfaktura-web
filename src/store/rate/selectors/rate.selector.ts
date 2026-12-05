@@ -3,19 +3,10 @@ import {createSelector} from "@reduxjs/toolkit";
 import {adapter, featureKey, RateState} from "../states";
 import {EegTariff} from "../../../models/eeg.model";
 
-const { selectAll, selectById, selectEntities } = adapter.getSelectors();
+const { selectAll, selectById } = adapter.getSelectors();
 
 const featureStateSelector = (state: { [featureKey]: RateState }) => state[featureKey];
 
-export const entitiesSelector = createSelector(
-  featureStateSelector,
-  selectEntities
-);
-
-export const isFetchingSelector = createSelector(
-  featureStateSelector,
-  state => state.isFetching
-);
 
 
 // sorted by the adapter's sortComparer (compareTariffs in states)

@@ -9,7 +9,6 @@ export interface ErrorState {
 }
 
 export interface EegState extends EntityState<Eeg, string> {
-  isFetching: boolean;
   selectedTenant: string | null;
   error?: ErrorState
   hasError: boolean
@@ -22,7 +21,6 @@ export const adapter = createEntityAdapter<Eeg, string>({
 });
 
 export const initialState: EegState = adapter.getInitialState({
-  isFetching: false,
   selectedTenant: localStorage.getItem("tenant"),
   hasError: false,
 });
