@@ -78,7 +78,7 @@ const DatepickerPopover: FC<{
               <IonCol>
                 <IonCheckbox className="export-details-checkbox" checked={withDetails} labelPlacement="end" justify="start"
                              onIonChange={e => setWithDetails(e.detail.checked)}>
-                  Energiedaten (Viertelstundenwerte) mitexportieren
+                  Mit Viertelstundenwerten
                 </IonCheckbox>
               </IonCol>
             </IonRow>

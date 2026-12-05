@@ -14,7 +14,7 @@ this changelog highlights the changes relevant for overview and operations.
 
 ### Changed
 - **Energy export: the sheet „Energiedaten“ (quarter-hour values) only when ticked** (platform#303, project group
-  04.12.2026). The export dialog has a checkbox „Energiedaten (Viertelstundenwerte) mitexportieren“, off by default:
+  04.12.2026). The export dialog has a checkbox „Mit Viertelstundenwerten“, off by default:
   the file then holds only the summary, much smaller. Needs energystore with `summaryOnly`
   (eegfaktura-energystore, platform#303): roll out energystore first. An older energystore ignores the field and
   sends the full file as before.
