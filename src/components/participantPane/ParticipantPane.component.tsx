@@ -473,9 +473,9 @@ const ParticipantPaneComponent: FC = () => {
 
   const [reportPopover, dismissReport] = useIonPopover(DatepickerPopover, {
     tenant: tenant,
-    onDismiss: (type: number, startDate: Date, endDate: Date) => {
+    onDismiss: (type: number, startDate: Date, endDate: Date, withDetails: boolean) => {
       loading({message: "Daten exportieren ..."});
-      onExport(type, [startDate, endDate])
+      onExport(type, [startDate, endDate], withDetails)
         .then(_ => {
           dismissReport([startDate, endDate], "");
           return dismissLoading();
@@ -493,7 +493,7 @@ const ParticipantPaneComponent: FC = () => {
     onDismiss: (data: any, role: string) => dismissUpload(data, role),
   });
 
-  const onExport = async (type: number, data: any) => {
+  const onExport = async (type: number, data: any, withDetails: boolean) => {
     if (data && eeg) {
       if (type === 0) {
         const ap = allParticipantsSelector(store.getState())
@@ -525,6 +525,7 @@ const ParticipantPaneComponent: FC = () => {
               ),
             [] as ParticipantCp[]
           ),
+          summaryOnly: !withDetails,
         } as ExcelReportRequest
         return Api.energyService.createReport({tenant, ecId, rcNr}, exportdata);
       } else {

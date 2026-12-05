@@ -9,6 +9,11 @@ this changelog highlights the changes relevant for overview and operations.
 ## [Unreleased]
 
 ### Changed
+- **Energy export: the sheet „Energiedaten“ (quarter-hour values) only when ticked** (platform#303, project group
+  04.12.2026). The export dialog has a checkbox „Energiedaten (Viertelstundenwerte) mitexportieren“, off by default:
+  the file then holds only the summary, much smaller. Needs energystore with `summaryOnly`
+  (eegfaktura-energystore, platform#303): roll out energystore first. An older energystore ignores the field and
+  sends the full file as before.
 - **Member list: the sorts „Nachname“ and „Vorname“ become one sort „Name“** (platform#302, project group
   03.12.2026). A private member is sorted by last name, equal last names by first name; a company by its company name.
   A private member without a last name is sorted by the first name the list shows; a member without the private role
