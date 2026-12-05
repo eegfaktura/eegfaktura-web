@@ -6,6 +6,7 @@ import {hasOpenProblem, meterWindow} from "../../util/FilterHelper.unit";
 import {EnergyReportResponse, MeterReport, ParticipantReport} from "../../models/energy.model";
 import {EegTariff} from "../../models/eeg.model";
 import {zvtTimeWindows} from "../../util/Helper.util";
+import {foldForSearch} from "../../util/Search.util";
 
 /**
  * A member a billing run includes (platform#194: always the whole community, no selection): active, with a tariff
@@ -191,15 +192,16 @@ export const filterMeters = (p: EegParticipant[], hideProducers: boolean, hideCo
 
 // Search of the member list (platform#244): the input is split at spaces into terms; a member matches when every term
 // is found in one of its fields (last name, first name, member number, e-mail) or in one of its metering points
-// (number, name), case-insensitively. Terms that the member's own fields do not cover narrow its metering points to
-// the hits; a term that hits the member itself keeps all its metering points (platform#253: „markt“ shows every
-// metering point of „Marktgemeinde …“, not only „Pumpwerk Marktplatz“).
+// (number, name), ignoring case and accents like the other searches („muller“ finds „Müller“). Terms that the member's
+// own fields do not cover narrow its metering points to the hits; a term that hits the member itself keeps all its
+// metering points (platform#253: „markt“ shows every metering point of „Marktgemeinde …“, not only „Pumpwerk
+// Marktplatz“).
 export const filterSearchQuery = (entities: EegParticipant[], query: string | undefined) => {
-  const terms = (query ?? "").toLowerCase().split(/\s+/).filter(t => t.length > 0)
+  const terms = foldForSearch(query ?? "").split(/\s+/).filter(t => t.length > 0)
   if (terms.length === 0) {
     return entities
   }
-  const has = (value: string | null | undefined, term: string) => !!value && value.toLowerCase().includes(term)
+  const has = (value: string | null | undefined, term: string) => !!value && foldForSearch(value).includes(term)
   const memberHas = (d: EegParticipant, term: string) =>
     has(d.lastname, term) || has(d.firstname, term) || has(d.participantNumber, term) || has(d.contact?.email, term)
   const meterHas = (m: Metering, term: string) => has(m.meteringPoint, term) || has(m.equipmentName, term)

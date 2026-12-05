@@ -34,6 +34,13 @@ describe("member search with several terms (platform#244)", () => {
     expect(filterSearchQuery(all, "huber maria")[0].meters).toHaveLength(2)
   })
 
+  it("ignores accents like the other searches, in the input and in the fields", () => {
+    const mueller = member("4", "Zoë", "Müller", "0901", "zm@example.org", meter("AT0030000000000000000000000000005", "Gerätehaus"))
+    expect(ids(filterSearchQuery([...all, mueller], "muller zoe"))).toEqual(["4"])
+    expect(ids(filterSearchQuery([...all, mueller], "MÜLLER"))).toEqual(["4"])
+    expect(filterSearchQuery([mueller], "muller geratehaus")[0].meters).toHaveLength(1)
+  })
+
   it("finds nothing when one term matches no field", () => {
     expect(filterSearchQuery(all, "huber xyz")).toEqual([])
   })
