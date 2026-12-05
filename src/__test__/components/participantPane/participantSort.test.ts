@@ -49,7 +49,7 @@ describe("sortMembers", () => {
 
   it("does not change the given array", () => {
     const list = [member("b", {lastname: "B"}), member("a", {lastname: "A"})]
-    sortMembers(list, "lastname")
+    sortMembers(list, "name")
     expect(ids(list)).toEqual(["b", "a"])
   })
 
@@ -62,7 +62,7 @@ describe("sortMembers", () => {
       member("muster", {lastname: "Muster"}),
       member("aaa", {lastname: "aaa"}),
     ]
-    expect(ids(sortMembers(list, "lastname"))).toEqual(["aaa", "mueller", "muster", "oberer", "oesterle", "zeller"])
+    expect(ids(sortMembers(list, "name"))).toEqual(["aaa", "mueller", "muster", "oberer", "oesterle", "zeller"])
   })
 
   it("sorts equal last names by first name, empty last names at the end", () => {
@@ -72,17 +72,28 @@ describe("sortMembers", () => {
       member("undefinedLast", {firstname: "Bert", lastname: undefined}),
       member("annaHuber", {firstname: "Anna", lastname: "Huber"}),
     ]
-    expect(ids(sortMembers(list, "lastname"))).toEqual(["annaHuber", "maxHuber", "noLast", "undefinedLast"])
+    expect(ids(sortMembers(list, "name"))).toEqual(["annaHuber", "maxHuber", "noLast", "undefinedLast"])
   })
 
-  it("sorts by first name, then last name, empty first names at the end", () => {
+  // platform#302: a company by its name (kept in firstname), between the private members, not at the end
+  it("sorts companies by their name among the private members by last name", () => {
     const list = [
-      member("empty", {firstname: "", lastname: "Adam"}),
-      member("evaZ", {firstname: "Eva", lastname: "Zach"}),
-      member("aeon", {firstname: "Äon"}),
-      member("evaA", {firstname: "Eva", lastname: "Aigner"}),
+      member("zachGmbH", {firstname: "Zach GmbH", businessRole: "EEG_BUSINESS"}),
+      member("huber", {firstname: "Anna", lastname: "Huber", businessRole: "EEG_PRIVATE"}),
+      member("bauerKG", {firstname: "Bauer KG", lastname: "Old Contact", businessRole: "EEG_BUSINESS"}),
+      member("aigner", {firstname: "Eva", lastname: "Aigner", businessRole: "EEG_PRIVATE"}),
+      member("noName", {firstname: "", businessRole: "EEG_BUSINESS"}),
+      member("mayrAG", {firstname: "Mayr AG", businessRole: "EEG_BUSINESS"}),
     ]
-    expect(ids(sortMembers(list, "firstname"))).toEqual(["aeon", "evaA", "evaZ", "empty"])
+    expect(ids(sortMembers(list, "name"))).toEqual(["aigner", "bauerKG", "huber", "mayrAG", "zachGmbH", "noName"])
+  })
+
+  it("puts a private member before a company of the same name", () => {
+    const list = [
+      member("company", {firstname: "Huber", businessRole: "EEG_BUSINESS"}),
+      member("private", {firstname: "Anna", lastname: "Huber", businessRole: "EEG_PRIVATE"}),
+    ]
+    expect(ids(sortMembers(list, "name"))).toEqual(["private", "company"])
   })
 
   it("sorts member numbers as numbers, empty numbers at the end", () => {
@@ -127,7 +138,7 @@ describe("sortMembers", () => {
       member("pendingM", {lastname: "Mayr", status: "PENDING"}),
       member("openC", {lastname: "Clement", meters: [meter("NEW")]}),
     ]
-    expect(ids(sortMembers(list, "lastname"))).toEqual(["pendingM", "openC", "openZ", "okA", "okB"])
+    expect(ids(sortMembers(list, "name"))).toEqual(["pendingM", "openC", "openZ", "okA", "okB"])
   })
 
   it("sorts over all members without the action grouping", () => {
@@ -137,7 +148,7 @@ describe("sortMembers", () => {
       member("okA", {lastname: "Auer"}),
       member("pendingM", {lastname: "Mayr", status: "PENDING"}),
     ]
-    expect(ids(sortMembers(list, "lastname", false))).toEqual(["okA", "okB", "pendingM", "openZ"])
+    expect(ids(sortMembers(list, "name", false))).toEqual(["okA", "okB", "pendingM", "openZ"])
   })
 
   it("keeps the input order for equal keys (stable)", () => {
@@ -146,7 +157,7 @@ describe("sortMembers", () => {
       member("second", {lastname: "gruber", firstname: "hans"}),
       member("third", {lastname: "Gruber", firstname: "Hans"}),
     ]
-    expect(ids(sortMembers(list, "lastname"))).toEqual(["first", "second", "third"])
+    expect(ids(sortMembers(list, "name"))).toEqual(["first", "second", "third"])
   })
 })
 
@@ -163,9 +174,14 @@ describe("member sort storage", () => {
     expect(readMemberSort()).toEqual({sort: "participantNumber", reversed: false})
   })
 
-  it("keeps a stored choice of 1.9.0", () => {
-    localStorage.setItem(MEMBER_SORT_KEY, "lastname")
-    expect(readMemberSort()).toEqual({sort: "lastname", reversed: false})
+  it("reads a stored last or first name sort as the name sort with its direction (platform#302)", () => {
+    for (const stored of ["lastname", "firstname"]) {
+      localStorage.setItem(MEMBER_SORT_KEY, stored)
+      localStorage.setItem(MEMBER_SORT_REVERSED_KEY, "false")
+      expect(readMemberSort()).toEqual({sort: "name", reversed: false})
+      localStorage.setItem(MEMBER_SORT_REVERSED_KEY, "true")
+      expect(readMemberSort()).toEqual({sort: "name", reversed: true})
+    }
   })
 
   it("reads a sort stored up to 1.34.0 with the direction in its name", () => {
@@ -177,10 +193,10 @@ describe("member sort storage", () => {
   })
 
   it("keeps the direction; anything but 'true' is the usual one", () => {
-    writeMemberSort({sort: "firstname", reversed: true})
-    expect(readMemberSort()).toEqual({sort: "firstname", reversed: true})
+    writeMemberSort({sort: "name", reversed: true})
+    expect(readMemberSort()).toEqual({sort: "name", reversed: true})
     localStorage.setItem(MEMBER_SORT_REVERSED_KEY, "garbage")
-    expect(readMemberSort()).toEqual({sort: "firstname", reversed: false})
+    expect(readMemberSort()).toEqual({sort: "name", reversed: false})
   })
 
   it("falls back to the member number for the dropped sorts debit type and city", () => {
@@ -230,16 +246,17 @@ describe("sortMembers: the other direction", () => {
       member("oesterle", {lastname: "Österle"}),
       member("huberNoFirst", {lastname: "Huber"}),
     ]
-    expect(sorted(list, "lastname")).toEqual(["oesterle", "maxHuber", "annaHuber", "huberNoFirst", "noLast"])
+    expect(sorted(list, "name")).toEqual(["oesterle", "maxHuber", "annaHuber", "huberNoFirst", "noLast"])
   })
 
-  it("first names Z → A, empty first names still at the end", () => {
+  it("companies and private members Z → A by name, a company without a name still at the end", () => {
     const list = [
-      member("empty", {firstname: "", lastname: "Adam"}),
-      member("eva", {firstname: "Eva"}),
-      member("aeon", {firstname: "Äon"}),
+      member("noName", {firstname: "", businessRole: "EEG_BUSINESS"}),
+      member("huber", {firstname: "Anna", lastname: "Huber", businessRole: "EEG_PRIVATE"}),
+      member("mayrAG", {firstname: "Mayr AG", businessRole: "EEG_BUSINESS"}),
+      member("auer", {firstname: "Eva", lastname: "Auer", businessRole: "EEG_PRIVATE"}),
     ]
-    expect(sorted(list, "firstname")).toEqual(["eva", "aeon", "empty"])
+    expect(sorted(list, "name")).toEqual(["mayrAG", "huber", "auer", "noName"])
   })
 
   it("'Aktiv ab' oldest first, none still at the end", () => {
@@ -260,7 +277,7 @@ describe("sortMembers: the other direction", () => {
       member("okZ", {lastname: "Zach"}),
       member("openY", {lastname: "Yilmaz", meters: [meter("NEW")]}),
     ]
-    expect(ids(sortMembers(list, "lastname", true, true))).toEqual(["openY", "openB", "okZ", "okA"])
+    expect(ids(sortMembers(list, "name", true, true))).toEqual(["openY", "openB", "okZ", "okA"])
   })
 })
 

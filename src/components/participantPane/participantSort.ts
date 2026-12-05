@@ -1,12 +1,12 @@
 import {EegParticipant} from "../../models/members.model";
 import {Metering} from "../../models/meteringpoint.model";
 
-// Sort criteria of the member list (platform#214, energy platform#259; debit type and city dropped 02.12.2026).
-// The first one is the default.
-export type MemberSort = 'participantNumber' | 'lastname' | 'firstname' | 'since' | 'activeSince' | 'energy'
+// Sort criteria of the member list (platform#214, energy platform#259; debit type and city dropped 02.12.2026; last and
+// first name merged into name, platform#302). The first one is the default.
+export type MemberSort = 'participantNumber' | 'name' | 'since' | 'activeSince' | 'energy'
 
 export const MEMBER_SORT_OPTIONS: MemberSort[] =
-  ['participantNumber', 'lastname', 'firstname', 'since', 'activeSince', 'energy']
+  ['participantNumber', 'name', 'since', 'activeSince', 'energy']
 
 /**
  * A criterion and its direction: not reversed is the usual one of the criterion (numbers and names ascending, dates
@@ -78,21 +78,19 @@ const firstActiveSince = (p: EegParticipant) => (p.meters ?? [])
   .map(m => time(m.participantState?.activeSince))
   .reduce<number | undefined>((min, t) => t === undefined || (min !== undefined && min <= t) ? min : t, undefined)
 
-const lastname = (reversed: boolean) => byText(p => p.lastname, reversed)
-const firstname = (reversed: boolean) => byText(p => p.firstname, reversed)
+// The name a member is sorted by (platform#302): a company by its name (kept in firstname), a private member by the
+// last name, equal last names by the first name.
+const isCompany = (p: EegParticipant) => p.businessRole === 'EEG_BUSINESS'
+const sortName = (p: EegParticipant) => isCompany(p) ? p.firstname : p.lastname
+const givenName = (p: EegParticipant) => isCompany(p) ? undefined : p.firstname
 
 // The compare of a criterion in its direction.
 const compareBy: Record<MemberSort, (reversed: boolean) => Compare> = {
   participantNumber: reversed => byText(p => p.participantNumber, reversed),
-  lastname: reversed => {
-    const last = lastname(reversed)
-    const first = firstname(reversed)
-    return (a, b) => last(a, b) || first(a, b)
-  },
-  firstname: reversed => {
-    const first = firstname(reversed)
-    const last = lastname(reversed)
-    return (a, b) => first(a, b) || last(a, b)
+  name: reversed => {
+    const name = byText(sortName, reversed)
+    const given = byText(givenName, reversed)
+    return (a, b) => name(a, b) || given(a, b)
   },
   since: reversed => byTime(p => time(p.participantSince), !reversed),
   activeSince: reversed => byTime(firstActiveSince, !reversed),
@@ -154,7 +152,8 @@ export const sortByEnergy = (participants: EegParticipant[], energy: MeterEnergy
 }
 
 // Each viewer's choice is kept in the browser. Storage can be missing or blocked: then it is the default. A value that
-// is no longer an option ("standard" of 1.9.0, "debitType" and "city" up to 1.35.0) also falls back to the default.
+// is no longer an option ("standard" of 1.9.0, "debitType" and "city" up to 1.35.0) also falls back to the default;
+// "lastname" and "firstname" become "name" with their direction.
 export const MEMBER_SORT_KEY = "eegfaktura.memberSort"
 export const MEMBER_SORT_REVERSED_KEY = "eegfaktura.memberSortReversed"
 export const MEMBER_ACTION_FIRST_KEY = "eegfaktura.memberSortActionFirst"
@@ -187,7 +186,7 @@ export const readMemberSort = (): MemberSortChoice => {
   const value = read(MEMBER_SORT_KEY)
   const former = value === null ? undefined : FORMER_SORTS.get(value)
   if (former) return former
-  const sort = MEMBER_SORT_OPTIONS.find(o => o === value)
+  const sort = value === "lastname" || value === "firstname" ? 'name' : MEMBER_SORT_OPTIONS.find(o => o === value)
   return sort ? {sort, reversed: read(MEMBER_SORT_REVERSED_KEY) === "true"} : DEFAULT_MEMBER_SORT
 }
 
