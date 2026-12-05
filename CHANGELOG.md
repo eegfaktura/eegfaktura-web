@@ -9,6 +9,11 @@ this changelog highlights the changes relevant for overview and operations.
 ## [Unreleased]
 
 ### Changed
+- **Member list: the sorts „Nachname“ and „Vorname“ become one sort „Name“** (platform#302, project group
+  03.12.2026). A private member is sorted by last name, equal last names by first name; a company by its company name.
+  A private member without a last name is sorted by the first name the list shows; a member without the private role
+  counts as a company, as in the list. Before, companies (no last name) always stood at the end with „Nachname“. A stored „Nachname“ or „Vorname“ is read
+  as „Name“ with its direction. 5 criteria left.
 - **Dashboard: a switch of the period type opens the segment of the last data, not of today** (decision
   02.12.2026). The reference is the last day with energy data of the community (at most yesterday) instead of
   today: with „Okt–Dez 2026“ chosen on 2 December and data until 30 November, „Monat“ opens November instead of the
