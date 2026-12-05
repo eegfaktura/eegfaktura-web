@@ -1,8 +1,5 @@
-import {User, UserManager, UserManagerSettings, UserProfile, WebStorageStateStore, Log} from "oidc-client-ts";
+import {User, UserManager, UserManagerSettings, Log} from "oidc-client-ts";
 import {Mutex} from "async-mutex";
-
-
-
 
 
 export class AuthService extends UserManager {

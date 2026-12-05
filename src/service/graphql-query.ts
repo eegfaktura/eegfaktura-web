@@ -1,5 +1,3 @@
-
-
 const UploadEneryMutation = (tenant: string, ecId: string, sheet: string) => `{
   singleUpload(tenant: "${tenant}", ecId: "${ecId}", sheet: "${sheet}", file: $energyData)
 }`; // graphQl Query

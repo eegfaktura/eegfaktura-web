@@ -108,7 +108,6 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
     }
   }, [reportKey, isFechting]);
 
-
   const value = {
     participants: activeParticipants,
     allParticipants: allParticipants,
