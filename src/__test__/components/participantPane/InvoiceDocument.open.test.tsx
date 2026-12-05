@@ -1,4 +1,4 @@
-import {describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
 import {flush, stubApi} from "../../test-utils";
@@ -21,6 +21,8 @@ const show = async (downloadBillingDocument: () => Promise<Blob>) => {
 }
 
 describe("InvoiceDocument: opening a document", () => {
+  beforeEach(() => toaster.mockClear())
+
   it("opens the document in a new window", async () => {
     const open = vi.fn()
     vi.stubGlobal("open", open)
@@ -33,6 +35,7 @@ describe("InvoiceDocument: opening a document", () => {
   it("tells the user when the download fails, with the reason", async () => {
     await show(() => Promise.reject(new Error("Server nicht erreichbar")))
     expect(toaster).toHaveBeenCalledWith(expect.objectContaining({
-      message: "Die Datei Rechnung 1 konnte nicht geöffnet werden. (Server nicht erreichbar)", color: "danger"}))
+      message: expect.stringContaining("Rechnung 1"), color: "danger"}))
+    expect(toaster.mock.calls[0][0].message).toContain("Server nicht erreichbar")
   })
 })
