@@ -1,4 +1,4 @@
-import React, {FC} from "react";
+import React, {FC, useMemo} from "react";
 import {IonCard, IonCol, IonGrid, IonIcon, IonLabel, IonRow} from "@ionic/react";
 import {eegExclamation, eegPlug, eegSolar} from "../../eegIcons";
 import {EegParticipant} from "../../models/members.model";
@@ -35,9 +35,9 @@ const MeterCardComponent: FC<MeterCardComponentProps> = ({participant, meter, hi
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth() + 1;
 
-  const report = useAppSelector(meteringReportSelectorV2(participant.id, meter.meteringPoint))
-  const tariff = useAppSelector(selectRateById(meter.tariff_id))
-  const bill = useAppSelector(selectBillByMeter(participant.id, meter.meteringPoint))
+  const report = useAppSelector(useMemo(() => meteringReportSelectorV2(participant.id, meter.meteringPoint), [participant.id, meter.meteringPoint]))
+  const tariff = useAppSelector(useMemo(() => selectRateById(meter.tariff_id), [meter.tariff_id]))
+  const bill = useAppSelector(useMemo(() => selectBillByMeter(participant.id, meter.meteringPoint), [participant.id, meter.meteringPoint]))
 
   const ratio = (own: number, total: number) => {
     return 100 - Math.round((own / total) * 100);
