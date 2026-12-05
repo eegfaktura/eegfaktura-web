@@ -34,7 +34,6 @@ import ProfilesPage from "./pages/Profiles.page";
 import ProcessesPage from "./pages/Processes.page";
 import NotificationPage from "./pages/Notification.page";
 import NotFoundPage from "./pages/NotFound.page";
-import {hasAuthParams, useAuth} from "react-oidc-context";
 
 /* Theme variables */
 import './theme/variables.css';
@@ -110,15 +109,6 @@ const SecureSection: React.FC = () => {
 }
 
 const App: React.FC = () => {
-  const auth = useAuth()
-  React.useEffect(() => {
-    const authP = hasAuthParams()
-
-    if (!hasAuthParams() && !auth.isAuthenticated && !auth.activeNavigator && !auth.isLoading) {
-      auth.signinRedirect();
-    }
-  }, [auth.isAuthenticated, auth.activeNavigator, auth.isLoading, auth.signinRedirect]);
-
   return (
     <ErrorBoundary fallback={<AppErrorFallback/>}>
       <IonApp>
