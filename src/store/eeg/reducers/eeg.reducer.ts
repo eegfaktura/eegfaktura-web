@@ -1,5 +1,5 @@
 import {clearErrorState, eegChanged, fetchEegModel, selectTenant, setErrorState, updateEegModel} from "../actions/eeg.action";
-import {createReducer} from "@reduxjs/toolkit";
+import {createReducer, isAnyOf} from "@reduxjs/toolkit";
 import {adapter, ErrorState, initialState} from "../states/eeg.state";
 import i18next from '../../../util/I18n'
 import {saveNewRate} from "../../rate";
@@ -21,14 +21,6 @@ export const reducer = createReducer(initialState, builder =>
       return adapter.removeAll({ ...state, eeg: undefined, isFetching: false, hasError: true, error: {message} as ErrorState,
         loadError: message })
     })
-    .addCase(updateEegModel.fulfilled, (state, action) => {
-      const { tenant, eeg } = action.payload;
-      return adapter.updateOne(state, {id: tenant, changes: eeg})
-    })
-    .addCase(eegChanged, (state, action) => {
-      const { tenant, eeg } = action.payload;
-      return adapter.updateOne(state, {id: tenant, changes: eeg})
-    })
     .addCase(updateEegModel.rejected, (state, action) => {
       // a failed save is not a failed load: its own text, with the reason
       return { ...state, isFetching: false, hasError: true,
@@ -45,5 +37,10 @@ export const reducer = createReducer(initialState, builder =>
     })
     .addCase(saveNewRate.rejected, (state, action) => {
       return { ...state, isFetching: false, hasError: true, error: {message: action.error.message} as ErrorState };
+    })
+    // a saved change and the EEG the backend returned after a change made elsewhere (interval change, platform#230)
+    .addMatcher(isAnyOf(updateEegModel.fulfilled, eegChanged), (state, action) => {
+      const { tenant, eeg } = action.payload;
+      return adapter.updateOne(state, {id: tenant, changes: eeg})
     })
 );

@@ -37,4 +37,11 @@ describe("eeg reducer: interval change (platform#230)", () => {
     expect(changed.entities["TE100200"].settlementInterval).toBe("QUARTER")
     expect(changed.entities["TE100200"].name).toBe("EEG")
   })
+
+  it("a saved change updates the EEG the same way", () => {
+    const loaded = reducer(initialState, fetchEegModel.fulfilled({eeg: {id: "TE100200", name: "EEG", settlementInterval: "MONTHLY"} as Eeg}, "req", {tenant: "TE100200"}))
+    const saved = reducer(loaded, updateEegModel.fulfilled({tenant: "TE100200", eeg: {name: "EEG neu"} as Eeg}, "req", {tenant: "TE100200", eeg: {name: "EEG neu"}}))
+    expect(saved.entities["TE100200"].name).toBe("EEG neu")
+    expect(saved.entities["TE100200"].settlementInterval).toBe("MONTHLY")
+  })
 })
