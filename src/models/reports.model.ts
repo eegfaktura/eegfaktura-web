@@ -10,7 +10,6 @@ export type ExcelReportRequest = {
   start: number;
   end: number;
   communityId: string;
-  // cps: InvestigatorCP[];
   cps: ParticipantCp[];
   // without the sheet „Energiedaten“ (platform#303)
   summaryOnly?: boolean;

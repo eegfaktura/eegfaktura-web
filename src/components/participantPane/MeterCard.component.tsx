@@ -107,7 +107,6 @@ const MeterCardComponent: FC<MeterCardComponentProps> = ({participant, meter, hi
     }
   }
 
-  // /*history.push(`/participant/${participant.id}/meter/${meter.meteringPoint}`*/
   return (
     <IonCard style={cardStyle} onClick={(e) => onSelect && onSelect(e, participant.id, meter)}>
       <IonGrid fixed={true} style={{paddingTop: "12px"}}>

@@ -32,7 +32,7 @@ const MemberNameComponent: FC<MemberNameComponentProps> =
 
   const euroAmount = () => {
     if (bill) {
-      return "" /*+ bill.toFixed(2) + " €"*/
+      return ""
     }
     return ""
   }

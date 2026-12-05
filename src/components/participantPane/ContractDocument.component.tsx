@@ -154,7 +154,6 @@ const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, 
   const parseFileName = (create: string, name: string) => {
     const date = new Date(create).toLocaleString('de-at',{month:'short', year:'numeric'})
     return (
-      // <><span style={{width: "20%"}}>{date.getFullYear() + "-" + date.getMonth()}</span><span>{name}</span></>
       <IonGrid>
         <IonRow>
           <IonCol size={"3"}>{date}</IonCol>

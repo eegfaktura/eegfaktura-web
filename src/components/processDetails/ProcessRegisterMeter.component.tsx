@@ -139,13 +139,11 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
         <CorePageTemplate>
           <>
             <InputForm name="communityId" label={t("common-info.community-id")} control={control} protectedControl={true}/>
-            {/*  return {key: p.id, value: p.firstname + " " + p.lastname}*/}
-            {/*  return {key: p.meteringPoint, value: p.meteringPoint + " (" + p.equipmentName + ")"}*/}
 
             <BasicSelectComponent control={control} name={"participantId"}
                                   options={memberOptions(participants)} label={t("participant")} rules={{required: true}}/>
             <BasicSelectComponent control={control} name={"meteringPoint"}
-                                  options={useableMeters.filter(p => p.processState !== 'ACTIVE' /*&& p.status !== 'APPROVED' && p.status !== 'PENDING'*/)
+                                  options={useableMeters.filter(p => p.processState !== 'ACTIVE')
                                     // without a chosen member a moved metering point is listed once
                                     .filter((m, i, all) => all.findIndex(o => o.meteringPoint === m.meteringPoint) === i)
                                     .map((p) => {

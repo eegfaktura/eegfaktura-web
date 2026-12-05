@@ -84,7 +84,7 @@ export class ParticipantService extends BaseService {
     });
   }
 
-  async confirmParticipant(tenant: string, pid: string, meters: Metering[]/*, data: FormData*/): Promise<EegParticipant> {
+  async confirmParticipant(tenant: string, pid: string, meters: Metering[]): Promise<EegParticipant> {
     const token = await this.lookupToken()
     return await this.requestJson(`${API_API_SERVER}/participant/${pid}/confirm`, {
       method: 'POST',

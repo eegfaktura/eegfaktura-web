@@ -776,7 +776,6 @@ const ParticipantPaneComponent: FC = () => {
                   alignment: "start",
                   // the calendar opens in a portal outside the popover, the focus trap would take the focus from its year and month
                   cssClass: "upload-popover ion-disable-focus-trap",
-                  // onDidDismiss: (e: CustomEvent) => onExport(e.detail.data),
                 })}/>
               <HeaderFavButtonComponent icon={add} routerLink="/page/addParticipant" routerDirection="root"/>
             </IonButtons>

@@ -512,7 +512,6 @@ export class EegService extends EegBaseService {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json'
       },
-      // body: JSON.stringify(body)
     }).then(this.handleErrors).then(res => new Promise<void>((resolve) => resolve()));
   }
 

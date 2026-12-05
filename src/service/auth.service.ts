@@ -59,7 +59,6 @@ export class AuthService extends UserManager {
       this.roles = tokenParsed.realm_access ? tokenParsed.realm_access.roles : [];
       this.claims = {"name": tokenParsed.name, "nick": tokenParsed.preferred_username, "email": tokenParsed.email}
 
-      // this.onTokenReceived && this.onTokenReceived({tenants: this.tenants, claims: this.claims, accessGroups: this.accessGroups})
     }
     return token
   }

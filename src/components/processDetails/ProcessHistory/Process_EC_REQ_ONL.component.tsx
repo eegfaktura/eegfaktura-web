@@ -172,7 +172,7 @@ export const Process_EC_REQ_ONL_MY_REQ_ONL:FC<{eeg: Eeg, protocols: string[], pa
                 g[m].histories = [...(g[m].histories || []), h]
                 g[m].histories.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0)
               })
-              : g /*(g['-'].histories = [...(g['-'].histories || []), h] || g['-'].histories.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0))*/
+              : g
           })
           return g
         }, {} as Record<string, EdaHistoryGroup>)

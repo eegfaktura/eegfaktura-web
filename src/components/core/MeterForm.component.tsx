@@ -86,7 +86,7 @@ const MeterFormComponent: FC<MeterFromComponentProps> = ({meteringPoint}) => {
   }
 
   const onChangePartFact = async (name: string, value: any, event?: any) => {
-    /*event.preventDefault && */event.preventDefault();
+    event.preventDefault();
     event.stopPropagation()
     event.persist && event.persist();
 

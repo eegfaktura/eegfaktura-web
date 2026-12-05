@@ -23,7 +23,6 @@ interface InputProps<TValue, IsNumber extends boolean> {
   mask?: React.RefCallback<HTMLElement>
   controlRef: RefCallBack
   helperText?: string
-  // onChange: (...event: any[]) => void
 }
 
 function Input<TValue, IsNumber extends boolean = false>(props: Omit<ControllerRenderProps, "onBlur" | "ref"> & InputProps<TValue, IsNumber>) {
