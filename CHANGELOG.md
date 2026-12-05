@@ -9,6 +9,8 @@ this changelog highlights the changes relevant for overview and operations.
 ## [Unreleased]
 
 ### Fixed
+- **Request metering point list: the tenant is sent as tenant** (261205-mm6), not the RC number; they differ for
+  GEA communities (e.g. `GC123456-001`). The backend takes the community from the tenant only.
 - **Period selector: no state is set while rendering, and the fallback month without a period end is 1-based**
   (261205-mm5). The options and the selected entry are derived, not stored; the visible list is unchanged.
 - **Metering point: the field „Aktiv ab“ of an offline community or of a metering point reported active shows its own
