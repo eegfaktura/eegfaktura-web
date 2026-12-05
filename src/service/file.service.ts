@@ -11,7 +11,7 @@ export class FileService extends BaseService {
   // Filestore Services
   async loadContractDocumentInfos(tenant: string, participantId: string): Promise<ContractInfo[]> {
     const token = await this.lookupToken()
-    return await fetch(`${FILESTORE_API_SERVER}/graphql`, {
+    return await this.requestJson(`${FILESTORE_API_SERVER}/graphql`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeaders(token, tenant),
@@ -19,7 +19,7 @@ export class FileService extends BaseService {
         'Content-Type': "application/json"
       },
       body: JSON.stringify(loadContractFilesQuery(tenant, participantId))
-    }).then(this.handleErrors).then(res => res.json()).then(res => res.data.files);
+    }).then(res => res.data.files);
   }
 
   // Uploads every file on its own (the mutation takes one file). Continues after a failed file and
@@ -42,14 +42,14 @@ export class FileService extends BaseService {
 
   private async uploadContractDocument(tenant: string, participantId: string, file: File): Promise<ContractInfo> {
     const token = await this.lookupToken()
-    const res = await fetch(`${FILESTORE_API_SERVER}/graphql`, {
+    const res = await this.requestJson(`${FILESTORE_API_SERVER}/graphql`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
       },
       body: uploadContractFileMutation(tenant, file, participantId)
-    }).then(this.handleErrors).then(res => res.json());
+    });
 
     if (res.errors && res.errors.length > 0) {
       throw new Error(res.errors[0].message)
@@ -64,7 +64,7 @@ export class FileService extends BaseService {
   // rejects unless the filestore deleted the file: HTTP error, GraphQL errors or a DeleteFileError (261005-ca3)
   async deleteContractDocuments(tenant: string, fileId: string) {
     const token = await this.lookupToken()
-    const res = await fetch(`${FILESTORE_API_SERVER}/graphql`, {
+    const res = await this.requestJson(`${FILESTORE_API_SERVER}/graphql`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeaders(token, tenant),
@@ -72,7 +72,7 @@ export class FileService extends BaseService {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(deleteContractFilesMutation(fileId))
-    }).then(this.handleErrors).then(res => res.json());
+    });
 
     if (res.errors && res.errors.length > 0) {
       throw new Error(res.errors[0].message)

@@ -8,12 +8,12 @@ export class TariffService extends EegBaseService {
 
   async archiveTariff(tenant: string, id: string): Promise<any> {
     const token = await this.lookupToken()
-    return fetch(`${API_API_SERVER}/eeg/tariff/${id}`, {
+    return this.requestJson(`${API_API_SERVER}/eeg/tariff/${id}`, {
       method: 'DELETE',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept-Type': 'application/json'
       },
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 }

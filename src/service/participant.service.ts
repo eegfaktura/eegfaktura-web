@@ -19,13 +19,13 @@ export class ParticipantService extends BaseService {
 
   async archiveParticipant(tenant: string, id: string): Promise<any> {
     const token = await this.lookupToken()
-    return fetch(`${API_API_SERVER}/participant/${id}`, {
+    return this.requestJson(`${API_API_SERVER}/participant/${id}`, {
       method: 'DELETE',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept-Type': 'application/json'
       },
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async updateParticipantPartial(tenant: string, id: string, value: { path: string, value: any }): Promise<EegParticipant> {
@@ -33,7 +33,7 @@ export class ParticipantService extends BaseService {
     if (value.path === "contact.email" && typeof value.value === "string") {
       value = {...value, value: normalizeEmailList(value.value)}
     }
-    return fetch(`${API_API_SERVER}/participant/v2/${id}`, {
+    return this.requestJson(`${API_API_SERVER}/participant/v2/${id}`, {
       method: 'PUT',
       headers: {
         ...this.getSecureHeaders(token, tenant),
@@ -41,7 +41,7 @@ export class ParticipantService extends BaseService {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(value),
-    }).then(this.handleErrors).then(res => res.json());
+    });
 
   }
 
@@ -51,42 +51,42 @@ export class ParticipantService extends BaseService {
     if (period) {
       url += `?type=${period.type}&year=${period.year}&segment=${period.segment}`
     }
-    return await fetch(`${API_API_SERVER}/${url}`, {
+    return await this.requestJson(`${API_API_SERVER}/${url}`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json'
       }
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async createParticipant(tenant: string, participant: EegParticipant): Promise<EegParticipant> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/participant`, {
+    return await this.requestJson(`${API_API_SERVER}/participant`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(withNormalizedEmail(participant))
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async updateParticipant(tenant: string, participant: EegParticipant): Promise<EegParticipant> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/participant/${participant.id}`, {
+    return await this.requestJson(`${API_API_SERVER}/participant/${participant.id}`, {
       method: 'PUT',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(withNormalizedEmail(participant))
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async confirmParticipant(tenant: string, pid: string, meters: Metering[]/*, data: FormData*/): Promise<EegParticipant> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/participant/${pid}/confirm`, {
+    return await this.requestJson(`${API_API_SERVER}/participant/${pid}/confirm`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeaders(token, tenant),
@@ -94,7 +94,7 @@ export class ParticipantService extends BaseService {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(meters)
-    }).then(this.handleErrors).then(res => res.json());
+    });
 
   }
 

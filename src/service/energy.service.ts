@@ -51,7 +51,7 @@ export class EnergyService extends BaseService {
 
   async fetchIntraDayReportV2(tenant: ActiveTenant, selectedPeroid: SelectedPeriod): Promise<SummaryReportData[]> {
     const token = await this.lookupToken()
-    return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/intra-day-report`, {
+    return await this.requestJson(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/intra-day-report`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeadersX(token, tenant.rcNr),
@@ -59,12 +59,12 @@ export class EnergyService extends BaseService {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(this.calcStartEndTime(selectedPeroid))
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async fetchLoadCurveReportV2(tenant: ActiveTenant, selectedPeroid: SelectedPeriod): Promise<ReportNamedData[]> {
     const token = await this.lookupToken()
-    return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/load-curve-report`, {
+    return await this.requestJson(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/load-curve-report`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeadersX(token, tenant.rcNr),
@@ -72,13 +72,13 @@ export class EnergyService extends BaseService {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(this.calcStartEndTime(selectedPeroid))
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   // Load curve of an explicit window; for one day (start 00:00, end 23:45) energystore returns the quarter hours.
   async fetchLoadCurveRangeV2(tenant: ActiveTenant, start: number, end: number): Promise<ReportNamedData[]> {
     const token = await this.lookupToken()
-    return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/load-curve-report`, {
+    return await this.requestJson(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/load-curve-report`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeadersX(token, tenant.rcNr),
@@ -86,12 +86,12 @@ export class EnergyService extends BaseService {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({start, end})
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async fetchCombinedReportV2(tenant: ActiveTenant, reports: string[], selectedPeroid: SelectedPeriod): Promise<CombinedReportData[]> {
     const token = await this.lookupToken()
-    return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/combined-report`, {
+    return await this.requestJson(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/combined-report`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeadersX(token, tenant.rcNr),
@@ -99,12 +99,12 @@ export class EnergyService extends BaseService {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({...this.calcStartEndTime(selectedPeroid), reports: reports})
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async fetchSummary(tenant: ActiveTenant, year: number, segment: number, type: string): Promise<RecordV2> {
     const token = await this.lookupToken()
-    return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/summary`, {
+    return await this.requestJson(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/summary`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeadersX(token, tenant.rcNr),
@@ -112,7 +112,7 @@ export class EnergyService extends BaseService {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({type: type, year: year, segment: segment})
-    }).then(this.handleErrors).then(res => res.json()).then(res => res[0]);
+    }).then(res => res[0]);
   }
 
   // Raw 15-min interval data for the day view. Note: our energystore expects the
@@ -120,7 +120,7 @@ export class EnergyService extends BaseService {
   async fetchRawV2(tenant: ActiveTenant, start: number, end: number, meterIds: string[],
                    signal?: AbortSignal): Promise<RawDataResponse> {
     const token = await this.lookupToken()
-    return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/raw`, {
+    return await this.requestJson(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/raw`, {
       method: 'POST',
       signal,
       headers: {
@@ -129,7 +129,7 @@ export class EnergyService extends BaseService {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({meters: meterIds, start, end})
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async createReport(tenant: ActiveTenant, payload: ExcelReportRequest) {
@@ -155,7 +155,7 @@ export class EnergyService extends BaseService {
     }
     const timer = setTimeout(() => controller.abort(), timeoutMs)
     try {
-      return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/billing-check`, {
+      return await this.requestJson(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/billing-check`, {
         method: 'POST',
         headers: {
           ...this.getSecureHeadersX(token, tenant.rcNr),
@@ -164,7 +164,7 @@ export class EnergyService extends BaseService {
         },
         body: JSON.stringify(payload),
         signal: controller.signal,
-      }).then(this.handleErrors).then(res => res.json());
+      });
     } finally {
       clearTimeout(timer)
     }

@@ -75,13 +75,13 @@ export class EegService extends EegBaseService {
 
   async fetchEeg(tenant: string): Promise<Eeg> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/eeg`, {
+    return await this.requestJson(`${API_API_SERVER}/eeg`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json'
       }
-    }).then(this.handleErrors).then(res => res.json())
+    })
   }
 
 
@@ -89,14 +89,14 @@ export class EegService extends EegBaseService {
   async updateEeg(tenant: string, eeg: Record<string, any>): Promise<Eeg> {
     const token = await this.lookupToken()
     const {settlementInterval, ...changes} = eeg
-    return await fetch(`${API_API_SERVER}/eeg`, {
+    return await this.requestJson(`${API_API_SERVER}/eeg`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(changes)
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   // platform#230: dryRun checks the change and says from when it applies or why not; without dryRun the backend saves
@@ -163,7 +163,7 @@ export class EegService extends EegBaseService {
 
   async updateMeteringPoint(tenant: string, participantId: string, meter: Metering): Promise<Metering> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/meteringpoint/${participantId}/update/${meter.meteringPoint}`, {
+    return await this.requestJson(`${API_API_SERVER}/meteringpoint/${participantId}/update/${meter.meteringPoint}`, {
       method: 'PUT',
       headers: {
         ...this.getSecureHeaders(token, tenant),
@@ -171,13 +171,13 @@ export class EegService extends EegBaseService {
         'Accept': 'application/json',
       },
       body: JSON.stringify(meter)
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async updateMeteringPointPartFact(tenant: string, participantId: string, meter: string, partFact: number): Promise<Metering> {
     const token = await this.lookupToken()
     const body = {partFact: partFact}
-    return await fetch(`${API_API_SERVER}/meteringpoint/${participantId}/update/${meter}/partfact`, {
+    return await this.requestJson(`${API_API_SERVER}/meteringpoint/${participantId}/update/${meter}/partfact`, {
       method: 'PUT',
       headers: {
         ...this.getSecureHeaders(token, tenant),
@@ -185,12 +185,12 @@ export class EegService extends EegBaseService {
         'Accept': 'application/json',
       },
       body: JSON.stringify(body)
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async moveMeteringPoint(tenant: string, sParticipantId: string, dParticipantId: string, meter: Metering): Promise<Metering> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/meteringpoint/${sParticipantId}/${dParticipantId}/move/${meter.meteringPoint}`, {
+    return await this.requestJson(`${API_API_SERVER}/meteringpoint/${sParticipantId}/${dParticipantId}/move/${meter.meteringPoint}`, {
       method: 'PUT',
       headers: {
         ...this.getSecureHeaders(token, tenant),
@@ -198,42 +198,42 @@ export class EegService extends EegBaseService {
         'Accept': 'application/json',
       },
       body: JSON.stringify(meter)
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async removeMeteringPoint(tenant: string, participantId: string, meter: Metering): Promise<Metering> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/meteringpoint/${participantId}/remove/${meter.meteringPoint}`, {
+    return await this.requestJson(`${API_API_SERVER}/meteringpoint/${participantId}/remove/${meter.meteringPoint}`, {
       method: 'DELETE',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Content-Type': 'application/json'
       },
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async fetchBillingRun(tenant: string, clearingPeriodType: string, clearingPeriodIdentifier: string): Promise<BillingRun[]> {
     const token = await this.lookupToken()
-    return await fetch( `${BILLING_API_SERVER}/api/billingRuns/${tenant}/${clearingPeriodType}/${clearingPeriodIdentifier}`, {
+    return await this.requestJson( `${BILLING_API_SERVER}/api/billingRuns/${tenant}/${clearingPeriodType}/${clearingPeriodIdentifier}`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
         "Content-Type": "application/json",
       }
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async fetchBillingRunById(tenant: string, billingRundId : string): Promise<BillingRun> {
     const token = await this.lookupToken()
-    return await fetch( `${BILLING_API_SERVER}/api/billingRuns/${billingRundId}`, {
+    return await this.requestJson( `${BILLING_API_SERVER}/api/billingRuns/${billingRundId}`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
         "Content-Type": "application/json",
       }
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   // Startet den asynchronen Abrechnungslauf. Bewusst OHNE handleErrors:
@@ -256,26 +256,26 @@ export class EegService extends EegBaseService {
 
   async fetchParticipantAmounts(tenant : string, billingRunId : string) : Promise<ParticipantBillType[]> {
     const token = await this.lookupToken()
-    return await fetch(`${BILLING_API_SERVER}/api/billingRuns/${billingRunId}/participantAmounts`, {
+    return await this.requestJson(`${BILLING_API_SERVER}/api/billingRuns/${billingRunId}/participantAmounts`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
         "Content-Type": "application/json",
       },
-    }).then(this.handleErrors).then(res => res.json())
+    })
   }
 
   async fetchBillingDocuments(tenant : string, billingRunId : string) : Promise<BillingDocumentAmounts[]> {
     const token = await this.lookupToken()
-    return await fetch(`${BILLING_API_SERVER}/api/billingRuns/${billingRunId}/billingDocuments`, {
+    return await this.requestJson(`${BILLING_API_SERVER}/api/billingRuns/${billingRunId}/billingDocuments`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
         "Content-Type": "application/json",
       },
-    }).then(this.handleErrors).then(res => res.json())
+    })
   }
 
   // platform#217: per member with a final document, energy billed yes/no and the document with the joining fee
@@ -287,25 +287,25 @@ export class EegService extends EegBaseService {
 
   private async loadJoiningFeeState(tenant: string): Promise<JoiningFeeState[]> {
     const token = await this.lookupToken()
-    return await fetch(`${BILLING_API_SERVER}/api/billingDocuments/tenant/${tenant.toUpperCase()}/joiningFeeState`, {
+    return await this.requestJson(`${BILLING_API_SERVER}/api/billingDocuments/tenant/${tenant.toUpperCase()}/joiningFeeState`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
       },
-    }).then(this.handleErrors).then(res => res.json())
+    })
   }
 
   // platform#230: the billing state the backend checks an interval change against
   async fetchSettlementState(tenant: string): Promise<SettlementState> {
     const token = await this.lookupToken()
-    return await fetch(`${BILLING_API_SERVER}/api/billingRuns/tenant/${tenant.toUpperCase()}/settlementState`, {
+    return await this.requestJson(`${BILLING_API_SERVER}/api/billingRuns/tenant/${tenant.toUpperCase()}/settlementState`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
       },
-    }).then(this.handleErrors).then(res => res.json()).then((state: SettlementState) => {
+    }).then((state: SettlementState) => {
       // never pass an incomplete state on: the backend would check against less than billing knows
       if (!Array.isArray(state?.finalPeriods) || !Array.isArray(state?.runningPeriods)) {
         throw new Error("unvollständige Antwort von billing")
@@ -340,13 +340,13 @@ export class EegService extends EegBaseService {
 
   async fetchBillingDocumentFiles(tenant: string): Promise<InvoiceDocumentResponse[]> {
     const token = await this.lookupToken()
-    return await fetch(`${BILLING_API_SERVER}/api/billingDocumentFiles/tenant/${tenant.toUpperCase()}`, {
+    return await this.requestJson(`${BILLING_API_SERVER}/api/billingDocumentFiles/tenant/${tenant.toUpperCase()}`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
       },
-    }).then(this.handleErrors).then(res => res.json()).then(res => res.sort((a: InvoiceDocumentResponse, b:InvoiceDocumentResponse) => b.name.localeCompare(a.name)));
+    }).then(res => res.sort((a: InvoiceDocumentResponse, b:InvoiceDocumentResponse) => b.name.localeCompare(a.name)));
   }
 
   async downloadBillingDocument(tenant: string, filedataId: string): Promise<Blob> {
@@ -401,31 +401,31 @@ export class EegService extends EegBaseService {
 
   async fetchBillingConfigByTenantId(tenant: string): Promise<BillingConfig>  {
     const token = await this.lookupToken()
-    return await fetch( `${BILLING_API_SERVER}/api/billingConfigs/tenant/${tenant}`, {
+    return await this.requestJson( `${BILLING_API_SERVER}/api/billingConfigs/tenant/${tenant}`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
         "Content-Type": "application/json",
       }
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async fetchBillingConfigById(billingConfigId: string, tenant : string): Promise<BillingConfig> {
     const token = await this.lookupToken()
-    return await fetch( `${BILLING_API_SERVER}/api/billingConfigs/${billingConfigId}`, {
+    return await this.requestJson( `${BILLING_API_SERVER}/api/billingConfigs/${billingConfigId}`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
         "Content-Type": "application/json",
       }
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async createBillingConfig(tenant: string): Promise<BillingConfig> {
     const token = await this.lookupToken()
-    const result = fetch( `${BILLING_API_SERVER}/api/billingConfigs`, {
+    const result = this.requestJson( `${BILLING_API_SERVER}/api/billingConfigs`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeaders(token, tenant),
@@ -435,7 +435,7 @@ export class EegService extends EegBaseService {
       body: JSON.stringify({tenantId : tenant, invoiceNumberStart : 0,
         creditNoteNumberStart: 0, documentNumberSequenceLength: 5,
         createCreditNotesForAllProducers: true} as BillingConfig)
-    }).then(this.handleErrors).then(res => res.json())
+    })
 
     return await result.then(
       data => {
@@ -538,14 +538,14 @@ export class EegService extends EegBaseService {
     const token = await this.lookupToken()
 
     const body = {meteringPoints: meters, from: from, reason: reason}
-    return await fetch(`${API_API_SERVER}/meteringpoint/${participantId}/revokemeters`, {
+    return await this.requestJson(`${API_API_SERVER}/meteringpoint/${participantId}/revokemeters`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(body)
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   async changeMeterPartitionFactor(tenant: string, meters: {meter: string, direction: MeterDirectionType, gridOperatorId: string, activation: Date, partFact: number}[]): Promise<any> {
@@ -567,13 +567,13 @@ export class EegService extends EegBaseService {
   // backend so that web and backend count the holidays alike. The days arrive as "YYYY-MM-DD", here local midnight
   async fetchRegistrationWindow(tenant: string): Promise<{from: Date, to: Date}> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/meteringpoint/registration-window`, {
+    return await this.requestJson(`${API_API_SERVER}/meteringpoint/registration-window`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json',
       },
-    }).then(this.handleErrors).then(res => res.json())
+    })
       .then((w: {from: string, to: string}) => ({from: moment(w.from, "YYYY-MM-DD").toDate(), to: moment(w.to, "YYYY-MM-DD").toDate()}));
   }
 
@@ -583,14 +583,14 @@ export class EegService extends EegBaseService {
   async registerMeteringPoint(tenant: string, participantId: string, meter: string, direction: string, from?: Date): Promise<EegEnergyReport> {
     const token = await this.lookupToken()
     const body = {meteringPoint: meter, direction: direction, activationMode: 'ONLINE', ...(from ? {from: from.getTime()} : {})}
-    return await fetch(`${API_API_SERVER}/meteringpoint/${participantId}/register`, {
+    return await this.requestJson(`${API_API_SERVER}/meteringpoint/${participantId}/register`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(body)
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
   // platform#217: POST with billing's joiningFeeState as body for the column „Beitrittsgebühr verrechnet“; without
@@ -627,12 +627,12 @@ export class EegService extends EegBaseService {
 
   async getNotifications(tenant: string, start: number): Promise<EegNotification[]> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/eeg/notifications/${start}`, {
+    return await this.requestJson(`${API_API_SERVER}/eeg/notifications/${start}`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
       },
-    }).then(this.handleErrors).then(res => res.json());
+    });
   }
 
 
