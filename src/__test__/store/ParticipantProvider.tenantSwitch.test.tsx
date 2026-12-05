@@ -5,7 +5,7 @@ import {Provider} from "react-redux";
 import {configureStore} from "@reduxjs/toolkit";
 import {reducer} from "../../store/store";
 import {selectTenant} from "../../store/eeg";
-import {fetchParticipantModel} from "../../store/participant";
+import {fetchParticipantModel, selectedParticipantSelector} from "../../store/participant";
 import {setSelectedPeriod} from "../../store/energy";
 import {EegContext, EegState} from "../../store/hook/Eeg.provider";
 import ParticipantProvider, {ParticipantContext} from "../../store/hook/ParticipantProvider";
@@ -42,7 +42,7 @@ describe("ParticipantProvider on a community switch (261024-ca13)", () => {
       ctx.showDetailsPage({id: "a1"})
     })
     expect(ctx.participants.map((p: any) => p.id)).toEqual(["a1"])
-    expect(ctx.detailsPageOpen).toBe(true)
+    expect(selectedParticipantSelector(store.getState())?.id).toBe("a1")
 
     // the switch: the store is cleared, the new community is still loading
     act(() => { store.dispatch(selectTenant("RC100200")) })
@@ -50,6 +50,6 @@ describe("ParticipantProvider on a community switch (261024-ca13)", () => {
 
     expect(ctx.participants).toEqual([])
     expect(ctx.allParticipants).toEqual([])
-    expect(ctx.detailsPageOpen).toBe(false)
+    expect(selectedParticipantSelector(store.getState())?.id).toBeUndefined()
   })
 })

@@ -5,13 +5,11 @@ import {
   allParticipantsSelector,
   selectParticipant
 } from "../participant";
-import {EegTariff, RateTypeEnum} from "../../models/eeg.model";
 import {clearEnergyState, fetchEnergyReportV2, selectedPeriodSelector} from "../energy";
 import {MeterReport, ParticipantReport, SelectedPeriod} from "../../models/energy.model";
 import {isEEGFetching, useTenant} from "./Eeg.provider";
 import {filterActiveParticipantAndMeter, meterWindow} from "../../util/FilterHelper.unit";
 import {periodRange} from "../../util/Helper.util";
-import participants from "../../pages/Participants";
 import {useConfirmDiscard, useReportDirty} from "../../components/core/UnsavedChangesGuard.component";
 
 
@@ -19,16 +17,7 @@ export interface ParicipantState {
   participants: EegParticipant[]
   allParticipants: EegParticipant[]
   activePeriod?: SelectedPeriod
-  // selectedParticipant: EegParticipant | undefined
-  // selectedParticipants: string[]
-  // rates: EegTariff[]
-  createNewRate: () => void
-  selectRate: (rate: EegTariff | undefined) => void
-  createNewParticipant?: () => void
-  selectedRate?: EegTariff
-  detailsPageOpen: boolean
   showDetailsPage: (participant: EegParticipant) => void
-  closeDetailPage: (open: boolean) => void
   billingEnabled: boolean
   setBillingEnabled: (enabled: boolean) => void
   showAddMeterPane: boolean
@@ -45,11 +34,7 @@ const initialState: ParicipantState = {
   participants: [],
   allParticipants: [],
   activePeriod: undefined,
-  createNewRate: () => {},
-  selectRate: (e:EegTariff | undefined) => {},
-  detailsPageOpen: false,
   showDetailsPage: (p: EegParticipant) => {},
-  closeDetailPage: (open: boolean) => {},
   billingEnabled: false,
   setBillingEnabled: (enabled: boolean) => {},
   showAddMeterPane: false,
@@ -70,8 +55,6 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
 
   const isFechting = isEEGFetching()
 
-  const [state, setState] = useState<ParicipantState>(initialState);
-  const [detailOpen, setDetailOpen] = useState<boolean>(false);
   const [enableBilling, setEnableBilling] = useState<boolean>(false)
   const [showAddMeterPane, setShowAddMeterPane] = useState<boolean>(false)
   const [unsaved, setUnsavedState] = useState<Partial<Record<UnsavedSource, boolean>>>({})
@@ -104,27 +87,8 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
   const reportKey = useMemo(() => JSON.stringify([tenant.tenant, tenant.ecId, tenant.rcNr, reportRequest]),
     [tenant.tenant, tenant.ecId, tenant.rcNr, reportRequest])
 
-  const newRateFn = () => {
-    setState({
-      ...state,
-      selectedRate: {name: RateTypeEnum.AHEAD} as EegTariff
-    });
-  }
-
-  const selectRateFn = (rate: EegTariff | undefined) => {
-    setState( {
-      ...state,
-      selectedRate: rate
-    })
-  }
-
   const showDetailPageFn = (participant: EegParticipant) => {
     dispatch(selectParticipant(participant.id))
-    setDetailOpen(true);
-  }
-
-  const closeDetailPageFn = (state: boolean) => {
-    setDetailOpen(state);
   }
 
   const setEnableBillingFn = (state: boolean) => {
@@ -133,7 +97,6 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
 
   // another community (261024-ca13): nothing of the previous one stays open
   useEffect(() => {
-    setDetailOpen(false)
     setShowAddMeterPane(false)
   }, [tenant.tenant?.toUpperCase()]);
 
@@ -150,12 +113,7 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
     participants: activeParticipants,
     allParticipants: allParticipants,
     activePeriod: activePeriod,
-    selectedRate: undefined,
-    detailsPageOpen: detailOpen,
-    createNewRate: useCallback<()=>void>(newRateFn, []),
-    selectRate: selectRateFn,
     showDetailsPage: showDetailPageFn,
-    closeDetailPage: closeDetailPageFn,
     billingEnabled: enableBilling,
     setBillingEnabled: setEnableBillingFn,
     showAddMeterPane: showAddMeterPane,
