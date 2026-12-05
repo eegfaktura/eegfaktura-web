@@ -1,4 +1,4 @@
-import React, {FC, useContext, useEffect, useRef, useState} from "react";
+import React, {FC, useEffect, useRef, useState} from "react";
 import {
   IonButton,
   IonCard,
@@ -10,7 +10,7 @@ import {
 } from "@ionic/react";
 import InputFormComponent from "../components/form/InputForm.component";
 import {useAppDispatch, useAppSelector} from "../store";
-import {eegChanged, eegSelector, selectedTenant, selectTenant, updateEegModel} from "../store/eeg";
+import {eegChanged, eegSelector, updateEegModel} from "../store/eeg";
 import {useForm, useWatch} from "react-hook-form";
 import SelectForm from "../components/form/SelectForm.component";
 
@@ -51,7 +51,7 @@ const EegPage: FC = () => {
 
   const {isAdmin} = useAccessGroups()
 
-  const {handleSubmit, setValue, reset, control, formState: {errors, isDirty, dirtyFields}} =
+  const {setValue, reset, control, formState: {errors}} =
     useForm({
       defaultValues: eeg,
       values: eeg,
