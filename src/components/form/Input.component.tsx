@@ -1,12 +1,10 @@
-import React, {useCallback, useEffect, useRef} from "react";
+import React, {useEffect, useRef} from "react";
 import {InputChangeEventDetail, IonInput} from "@ionic/react";
 import {ControllerRenderProps} from "react-hook-form/dist/types/controller";
 import {IonInputCustomEvent} from "@ionic/core/dist/types/components";
 import {RefCallBack} from "react-hook-form";
 import {parseDecimal} from "../../util/Number.util";
 
-
-type TValueType<IsNumber> = IsNumber extends false ? string : number;
 
 interface InputProps<TValue, IsNumber extends boolean> {
   defaultValue: TValue | undefined

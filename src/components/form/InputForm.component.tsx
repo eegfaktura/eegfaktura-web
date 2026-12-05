@@ -1,6 +1,6 @@
 import React, {ClipboardEvent} from "react";
-import {InputChangeEventDetail, IonInput} from "@ionic/react";
-import {Control, Controller, ControllerRenderProps, FieldError, RefCallBack} from "react-hook-form";
+import {InputChangeEventDetail} from "@ionic/react";
+import {Control, Controller, ControllerRenderProps, FieldError} from "react-hook-form";
 import {TextFieldTypes} from "@ionic/core";
 
 import "./form-element.css";
@@ -38,11 +38,6 @@ interface InputFormProps {
 
 const InputForm: (React.FC<InputFormProps>) =
   ({ control, name,rules, error, placeholder, onTransform, onChangePartial, type, protectedControl,...rest}) => {
-
-  const handleOnChange = (onChange: PartialChangeFunction | undefined, fieldState: ControllerFieldState) => (e:IonInputCustomEvent<InputChangeEventDetail>) => {
-    if (onChange === undefined) return undefined
-    if (!fieldState.invalid && fieldState.isDirty) onChange(name, e.target.value, e)
-  }
 
   const handleOnChange1 = <TValue extends string|number>(onChange: PartialChangeFunction | undefined, fieldState: ControllerFieldState) => (value: TValue, e:IonInputCustomEvent<InputChangeEventDetail>) => {
     if (onChange === undefined) return undefined
