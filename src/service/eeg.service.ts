@@ -122,25 +122,25 @@ export class EegService extends EegBaseService {
 
   async fetchRates(tenant: string): Promise<EegTariff[]> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/eeg/tariff`, {
+    return await this.requestJson(`${API_API_SERVER}/eeg/tariff`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Accept': 'application/json'
       }
-    }).then(this.handleErrors).then(async res => res.json());
+    });
   }
 
   async addRate(tenant: string, rate: EegTariff): Promise<EegTariff> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/eeg/tariff`, {
+    return await this.requestJson(`${API_API_SERVER}/eeg/tariff`, {
       method: 'POST',
       headers: {
         ...this.getSecureHeaders(token, tenant),
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(rate)
-    }).then((res) => this.handleErrors(res)).then(async res => res.json());
+    });
   }
 
   async createMeteringPoint(tenant: string, participantId: string, meter: Metering): Promise<{
@@ -148,7 +148,7 @@ export class EegService extends EegBaseService {
     meter: Metering
   }> {
     const token = await this.lookupToken()
-    return await fetch(`${API_API_SERVER}/meteringpoint/${participantId}/create`, {
+    return await this.requestJson(`${API_API_SERVER}/meteringpoint/${participantId}/create`, {
       method: 'PUT',
       headers: {
         ...this.getSecureHeaders(token, tenant),
@@ -156,9 +156,7 @@ export class EegService extends EegBaseService {
         'Accept': 'application/json',
       },
       body: JSON.stringify(meter)
-    }).then(this.handleErrors)
-      .then((res) => res.json())
-      .then(m => {return {participantId: participantId, meter: m}});
+    }).then(m => {return {participantId: participantId, meter: m}});
   }
 
   async updateMeteringPoint(tenant: string, participantId: string, meter: Metering): Promise<Metering> {
@@ -639,12 +637,12 @@ export class EegService extends EegBaseService {
   async getHistories1(tenant: string, protocols: Array<string>, beginTimestamp: number, endTimestamp: number): Promise<EdaHistories> {
     const token = await this.lookupToken()
     // encoded: Go (backend) drops a query parameter with a raw ";", the list arrived empty (platform#170)
-    return await fetch(`${API_API_SERVER}/process/history?start=${beginTimestamp}&end=${endTimestamp}&protocol=${encodeURIComponent(protocols.join(';'))}&ps=0`, {
+    return await this.requestJson(`${API_API_SERVER}/process/history?start=${beginTimestamp}&end=${endTimestamp}&protocol=${encodeURIComponent(protocols.join(';'))}&ps=0`, {
       method: 'GET',
       headers: {
         ...this.getSecureHeaders(token, tenant),
       },
-    }).then((res) => this.handleErrors(res)).then(res => res.json()).then(res => res.data);
+    }).then(res => res.data);
   }
 
 }
