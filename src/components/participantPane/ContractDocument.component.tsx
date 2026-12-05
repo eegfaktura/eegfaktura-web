@@ -24,6 +24,8 @@ import UploadContractFilesDialog from "../dialogs/UploadContractFiles.dialog";
 import "./ContractDocument.component.scss"
 import {trash} from "ionicons/icons";
 import {Api} from "../../service";
+import {withReason} from "../../service/error.text";
+import {openBlob} from "../../util/Blob.util";
 
 interface ContractDocumentComponentProps {
   tenant: string;
@@ -47,13 +49,9 @@ const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, 
 
   async function createReport(fileDownloadUrl: string, filename: string) {
     try {
-      Api.fileService.downloadDocument(tenant, fileDownloadUrl).then(b => {
-        const fileURL = URL.createObjectURL(b);
-        // //Open the URL on new Window
-        window.open(fileURL, '_blank');
-      })
+      openBlob(await Api.fileService.downloadDocument(tenant, fileDownloadUrl))
     } catch (e) {
-      console.log(e as string)
+      toasts.error(withReason(`Die Datei ${filename} konnte nicht geöffnet werden.`, e instanceof Error ? e.message : undefined), 4500)
     }
   }
 
