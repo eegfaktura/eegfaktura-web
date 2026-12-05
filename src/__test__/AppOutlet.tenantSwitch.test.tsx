@@ -45,8 +45,8 @@ const eegOf = (tenant: string) => ({id: tenant, name: `EEG ${tenant}`, rcNumber:
 // the EegProvider without its loading: the pages read the EEG of the selected community from the store
 const Eeg_: FC<{children: ReactNode}> = ({children}) => {
   const eeg = useAppSelector(eegSelector)
-  const value = {eeg, tenant: eeg?.id ?? "TE100200", isFetching: false, getTenants: () => [], isAdmin: () => true,
-    isOwner: () => false, isUser: () => false, setTenant: () => {}, refresh: () => {}}
+  const value = {eeg, tenant: eeg?.id ?? "TE100200", isFetching: false, getTenants: () => [], isAdmin: true,
+    isOwner: false, isUser: false, setTenant: () => {}, refresh: () => {}}
   return <EegContext.Provider value={value as any}>{children}</EegContext.Provider>
 }
 

@@ -13,7 +13,7 @@ import "../../../util/I18n";
 vi.mock("../../../store/hook/Eeg.provider", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../store/hook/Eeg.provider")>()),
   useTenant: () => ({tenant: "RC100100"}),
-  useAccessGroups: () => ({isAdmin: () => false, isOwner: () => false, isUser: () => true}),
+  useAccessGroups: () => ({isAdmin: false, isOwner: false, isUser: true}),
 }))
 vi.mock("../../../components/core/MemberForm.component", () => ({default: () => <div>Mitgliedsformular</div>}))
 vi.mock("../../../components/core/MeterForm.component", () => ({default: () => <div>Zählpunktformular</div>}))

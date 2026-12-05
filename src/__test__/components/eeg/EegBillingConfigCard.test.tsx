@@ -44,7 +44,7 @@ describe("EegBillingConfigCard (261024-ca15)", () => {
   })
 
   const render = async () => {
-    const eeg = {tenant: "TE100200", isAdmin: () => true, getTenants: () => []} as any
+    const eeg = {tenant: "TE100200", isAdmin: true, getTenants: () => []} as any
     const r = renderWithProviders(<EegContext.Provider value={eeg}><EegBillingConfigCardComponent/></EegContext.Provider>)
     await waitFor(() => expect(r.container.querySelector("form")).toBeTruthy())
     return r

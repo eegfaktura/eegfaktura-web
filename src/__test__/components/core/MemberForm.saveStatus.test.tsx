@@ -31,7 +31,7 @@ const participant = {
 } as unknown as EegParticipant
 
 const ctx = (admin = false) =>
-  ({tenant: "RC100100", isAdmin: () => admin, isOwner: () => false, isUser: () => true} as unknown as EegState)
+  ({tenant: "RC100100", isAdmin: admin, isOwner: false, isUser: true} as unknown as EegState)
 
 const setup = (onSubmitPartial: (id: string, value: Record<string, any>) => Promise<unknown>, admin = false,
                member: EegParticipant = participant) => {

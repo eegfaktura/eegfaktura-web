@@ -16,7 +16,7 @@ import "./Eeg.page.scss"
 const MailTemplatesPage: FC = () => {
   const {t} = useLocale("common")
   const {isAdmin} = useAccessGroups()
-  const admin = isAdmin()
+  const admin = isAdmin
   const {tenant} = useTenant()
   const {eeg} = useContext(EegContext)
   // the list waits for the community; while it loads or after a failed load the page shows that, as the other pages do

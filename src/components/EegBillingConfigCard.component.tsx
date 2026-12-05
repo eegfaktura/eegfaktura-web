@@ -148,70 +148,70 @@ const EegBillingConfigCardComponent: FC = () => {
                             <InputForm name={"beforeItemsTextInvoice"}
                                                 label="Rechnungen: Text vor Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"afterItemsTextInvoice"}
                                                 label="Rechnungen: Text nach Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"termsTextInvoice"}
                                                 label="Rechnungen: Abschlusstext (z. B. für Bedingungen)"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"invoiceNumberPrefix"}
                                                 label="Präfix für Rechnungsnummern"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"invoiceNumberStart"}
                                                 label="Startwert für Rechnungsnummern"
                                                 control={control}
                                                 rules={{min: 0}}
-                                                type="number" readonly={!isAdmin()}/>
+                                                type="number" readonly={!isAdmin}/>
 
                             <InputForm name={"beforeItemsTextCreditNote"}
                                                 label="Gutschriften für Mitgliedstyp Privat: Text vor Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"afterItemsTextCreditNote"}
                                                 label="Gutschriften für Mitgliedstyp Privat: Text nach Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"termsTextCreditNote"}
                                                 label="Gutschriften für Mitgliedstyp Privat: Abschlusstext"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"creditNoteNumberPrefix"}
                                                 label="Präfix für Gutschriftennummern"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"creditNoteNumberStart"}
                                                 label="Startwert für Gutschriftennummern"
                                                 rules={{min: 0}}
                                                 control={control}
-                                                type="number" readonly={!isAdmin()}/>
+                                                type="number" readonly={!isAdmin}/>
 
                             <InputForm name={"beforeItemsTextInfo"}
                                                 label="Gutschriften für Mitgliedstyp Firma: Text vor Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"afterItemsTextInfo"}
                                                 label="Gutschriften für Mitgliedstyp Firma: Text nach Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"termsTextInfo"}
                                                 label="Gutschriften für Mitgliedstyp Firma: Abschlusstext"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
 
                             <InputForm name={"footerText"}
                                                 label="Text für Fußzeile"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
 
                             <InputForm name={"documentNumberSequenceLength"}
                                                 label="Dokumentennummer: Anzahl Stellen (wird mit führenden Nullen aufgefüllt)"
                                                 rules={{min: 1, max: 6}}
                                                 control={control}
-                                                type="number" readonly={!isAdmin()}/>
+                                                type="number" readonly={!isAdmin}/>
                         </form>
                     }
 

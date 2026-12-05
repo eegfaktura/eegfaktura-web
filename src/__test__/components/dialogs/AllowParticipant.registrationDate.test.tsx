@@ -16,7 +16,7 @@ vi.mock("@ionic/react", async (importOriginal) => ({
 vi.mock("../../../store/hook/Eeg.provider", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../store/hook/Eeg.provider")>()),
   useTenant: () => ({tenant: "RC100100"}),
-  useAccessGroups: () => ({isAdmin: () => true, isOwner: () => false, isUser: () => false}),
+  useAccessGroups: () => ({isAdmin: true, isOwner: false, isUser: false}),
 }))
 vi.mock("../../../components/core/MemberForm.component", () => ({default: () => <div/>}))
 vi.mock("../../../components/participantPane/MeterChart.component", () => ({default: () => <div/>}))

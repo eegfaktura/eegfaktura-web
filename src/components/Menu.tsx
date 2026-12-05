@@ -211,7 +211,7 @@ const Menu: FC = () => {
       <TenantPicker isOpen={tenantPickerOpen} onClose={() => setTenantPickerOpen(false)}/>
       <IonContent>
         {/* the notifications come from an admin-only backend call (261024-ca19) */}
-        {isAdmin() && <IonItem button lines="full" routerLink={"/page/notifications"} routerDirection="none">
+        {isAdmin && <IonItem button lines="full" routerLink={"/page/notifications"} routerDirection="none">
           <IonIcon aria-hidden="true" slot="start" ios={eegChartBubble} md={eegChartBubble}/>
           <IonLabel>Nachrichten</IonLabel>
         </IonItem>}
@@ -227,7 +227,7 @@ const Menu: FC = () => {
               </IonMenuToggle>
             );
           })}
-          {isAdmin() && adminPages.filter(p => !(p.forOnline && p.forOnline !== eeg?.online)).map((adminPage, adminIdx) => {
+          {isAdmin && adminPages.filter(p => !(p.forOnline && p.forOnline !== eeg?.online)).map((adminPage, adminIdx) => {
             return (
               <IonMenuToggle key={appPages.length + adminIdx} autoHide={false}>
                 <IonItem className={location.pathname === adminPage.url ? 'selected' : ''} routerLink={adminPage.url}

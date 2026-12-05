@@ -1,17 +1,16 @@
-import React, {createContext, FC, ReactNode, useCallback, useContext, useEffect, useRef, useState} from "react";
+import React, {createContext, FC, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState} from "react";
 import {store, useAppDispatch, useAppSelector} from "../index";
 import {clearErrorState, eegSelector, fetchEegModel, selectError, selectTenant} from "../eeg";
 import {useGroups, useRoles1, useTenants} from "./AuthProvider";
 import {clearRates, fetchRatesModel} from "../rate";
 import {fetchParticipantModel} from "../participant";
-import {IonSpinner, useIonToast} from "@ionic/react";
+import {useIonToast} from "@ionic/react";
 import {ActiveTenant, Eeg} from "../../models/eeg.model";
 import {selectedPeriodSelector, setSelectedPeriod} from "../energy";
 import {Api} from "../../service";
 import {firstOpenPeriod} from "../../util/SettlementInterval.util";
 import {useSelector} from "react-redux";
-import {useAuth} from "react-oidc-context";
-import {useGetUserQuery, useLazyGetUserQuery, userApi} from "../user/userApi";
+import {useLazyGetUserQuery, userApi} from "../user/userApi";
 import {isPreviewOnly} from "../../util/Area.util";
 
 
@@ -20,9 +19,9 @@ export interface EegState {
   tenant?: string
   isFetching: boolean
   getTenants: () => {tenant: string; name: string;}[] | undefined
-  isAdmin: () => boolean
-  isOwner: () => boolean
-  isUser: () => boolean
+  isAdmin: boolean
+  isOwner: boolean
+  isUser: boolean
   setTenant: (tenant: string) => void
   refresh: () => void
 }
@@ -30,9 +29,9 @@ export interface EegState {
 const initialState: EegState = {
   isFetching: false,
   getTenants: () => [],
-  isAdmin: () => false,
-  isOwner: () => false,
-  isUser: () => false,
+  isAdmin: false,
+  isOwner: false,
+  isUser: false,
   setTenant: (tenant: string) => {},
   refresh: () => {},
 }
@@ -49,7 +48,6 @@ export const EegProvider: FC<{ children: ReactNode }> = ({children}) => {
   const groups = useGroups();
   const roles = useRoles1()
 
-  const auth = useAuth();
   const [toaster] = useIonToast()
 
   const [getUser] = useLazyGetUserQuery()
@@ -148,17 +146,20 @@ export const EegProvider: FC<{ children: ReactNode }> = ({children}) => {
     }
   }, [activeTenant])
 
-  const value = {
+  const isAdmin = !!groups?.includes("/EEG_ADMIN")
+  const isOwner = !!groups?.includes("/EEG_OWNER")
+  const isUser = !!groups?.includes("/EEG_USER")
+
+  // one value per change, so the consumers render only when something they read changed
+  const value = useMemo(() => ({
     eeg: eeg,
     tenant: activeTenant,
     isFetching: fetching,
     getTenants: () => userData.data,
-    isAdmin: () => (groups ? groups.findIndex(r => r === "/EEG_ADMIN") >= 0 : false),
-    isOwner: () => groups ? groups.findIndex(r => r === "/EEG_OWNER") >= 0 : false,
-    isUser: () => groups ? groups.findIndex(r => r === "/EEG_USER") >= 0 : false,
+    isAdmin, isOwner, isUser,
     setTenant: (tenant: string) => activateTenant(tenant),
     refresh: async () => await initApplication()
-  } as EegState
+  }) as EegState, [eeg, activeTenant, fetching, userData.data, isAdmin, isOwner, isUser, initApplication])
 
   return (
     <EegContext.Provider value={value}>

@@ -121,7 +121,7 @@ const EegPage: FC = () => {
                   {/* first in „Allgemeines“ (platform#245) */}
                   <SelectForm label={"Abrechnungsintervall"} placeholder={"Abrechnungsintervall"} control={control}
                               name={"settlementInterval"} options={SETTLEMENT_INTERVALS}
-                              onChangePartial={onChangeInterval} disabled={!isAdmin()}></SelectForm>
+                              onChangePartial={onChangeInterval} disabled={!isAdmin}></SelectForm>
                   <IonModal isOpen={!!pendingInterval} backdropDismiss={!savingInterval} onDidDismiss={() => pendingInterval && onIntervalDone()}>
                     {pendingInterval && tenant &&
                       <SettlementIntervalChangeDialog tenant={tenant} current={eeg.settlementInterval}
@@ -139,7 +139,7 @@ const EegPage: FC = () => {
                     {key: "genossenschaft", value: t("common-info.legal.genossenschaft")},
                     {key: "gesellschaft", value: t("common-info.legal.gesellschaft")},
                     {key: "keine", value: t("common-info.legal.keine")}]}
-                              placeholder={t("common-info.legal.placeholder")} disabled={!isAdmin()}
+                              placeholder={t("common-info.legal.placeholder")} disabled={!isAdmin}
                               onChangePartial={onChangeField("legal")}/>
                   <InputFormComponent name={"description"} label={t("common-info.description")} control={control}
                                       rules={{
@@ -148,19 +148,19 @@ const EegPage: FC = () => {
                                         }
                                       }}
                                       type="text"
-                                      readonly={!isAdmin()}
+                                      readonly={!isAdmin}
                                       error={errors.description}
                                       onChangePartial={onChangeField("description")}/>
                   <InputFormComponent name={"businessNr"} label={t("common-info.business-nr", {context: legal || undefined})} control={control} rules={{}}
                                       type="text"
-                                      helperText={isAdmin() ? t("common-info.business-nr-hint") : undefined}
-                                      readonly={!isAdmin()} onChangePartial={onChangeField("businessNr")}/>
+                                      helperText={isAdmin ? t("common-info.business-nr-hint") : undefined}
+                                      readonly={!isAdmin} onChangePartial={onChangeField("businessNr")}/>
                   <InputFormComponent name={"vatNumber"} label={t("common-info.vat-number")} control={control} rules={{}}
                                       type="text"
-                                      readonly={!isAdmin()}
+                                      readonly={!isAdmin}
                                       onChangePartial={onChangeField("vatNumber")}/>
                   <InputFormComponent name={"taxNumber"} label={t("common-info.tax-number")} control={control} rules={{}} type="text"
-                                      readonly={!isAdmin()}
+                                      readonly={!isAdmin}
                                       onChangePartial={onChangeField("taxNumber")}/>
                   <InputFormComponent name={"allocationMode"} label={t("common-info.allocation-mode")} control={control} rules={{}}
                                       type="text" readonly={true}/>
@@ -184,14 +184,14 @@ const EegPage: FC = () => {
                                       rules={{}}
                                       type="text"
                                       onChangePartial={onChangeField("gridOperator")}
-                                      readonly={!isAdmin()}/>
+                                      readonly={!isAdmin}/>
                   <InputFormComponent name={"operatorName"} label={t("grid-operator.name")} control={control} rules={{}}
                                       type="text"
                                       onChangePartial={onChangeField("operatorName")}
-                                      readonly={!isAdmin()}/>
+                                      readonly={!isAdmin}/>
                 </IonCard>
               </div>
-              {isAdmin() &&
+              {isAdmin &&
                 <div className={"eeg-property-card"}>
                   <div className={"header"}>{t("mailtemplates.header")}</div>
                   <IonCard color="eeglight">
@@ -207,19 +207,19 @@ const EegPage: FC = () => {
 
                   <InputFormComponent name={"address.street"} label={t("address.street")} control={control} rules={{}}
                                       type="text"
-                                      readonly={!isAdmin()}
+                                      readonly={!isAdmin}
                                       onChangePartial={onChangeField("street")}/>
                   <InputFormComponent name={"address.streetNumber"} label={t("address.street_number")} control={control}
                                       rules={{}}
-                                      type="text" readonly={!isAdmin()}
+                                      type="text" readonly={!isAdmin}
                                       onChangePartial={onChangeField("streetNumber")}/>
                   <InputFormComponent name={"address.zip"} label={t("address.zip")} control={control} rules={{}}
                                       type="text"
-                                      readonly={!isAdmin()}
+                                      readonly={!isAdmin}
                                       onChangePartial={onChangeField("zip")}/>
                   <InputFormComponent name={"address.city"} label={t("address.city")} control={control} rules={{}}
                                       type="text"
-                                      readonly={!isAdmin()}
+                                      readonly={!isAdmin}
                                       onChangePartial={onChangeField("city")}/>
                 </IonCard>
               </div>
@@ -227,9 +227,9 @@ const EegPage: FC = () => {
                 <div className={"header"}>{t("contact.header")}</div>
                 <IonCard color="eeglight">
                   <InputFormComponent name={"contactPerson"} label={t("contact.person")} control={control}
-                                      readonly={!isAdmin()}
+                                      readonly={!isAdmin}
                                       onChangePartial={onChangeField("contactPerson")}/>
-                  <PhoneInputForm name={"contact.phone"} control={control} readonly={!isAdmin()}
+                  <PhoneInputForm name={"contact.phone"} control={control} readonly={!isAdmin}
                                   onChangePartial={onChangeField("phone")}/>
                   <InputFormComponent name={"contact.email"} label={t("email")} control={control}
                                       rules={{
@@ -238,7 +238,7 @@ const EegPage: FC = () => {
                                         // form so healable input (outer whitespace) is not
                                         // rejected — backend normalizes on save.
                                         validate: (v: string | undefined) => isValidEmailList(v) || t("warnings.email", {context: "wrong"})
-                                      }} type="text" readonly={!isAdmin()}
+                                      }} type="text" readonly={!isAdmin}
                                       error={errors.contact?.email}
                                       onChangePartial={onChangeField("email")}/>
                 </IonCard>
@@ -247,22 +247,22 @@ const EegPage: FC = () => {
                 <div className={"header"}>{t("account.header")}</div>
                 <IonCard color="eeglight">
                   <IbanInputForm name={"accountInfo.iban"} control={control}
-                                 readonly={!isAdmin()}
+                                 readonly={!isAdmin}
                                  onChangePartial={onChangeField("iban")}/>
                   <InputFormComponent name={"accountInfo.bic"} label={t("account.bic")} control={control}
-                                      rules={{regex: /[a-zA-Z\s\-_]*/}} type="text" readonly={!isAdmin()}
+                                      rules={{regex: /[a-zA-Z\s\-_]*/}} type="text" readonly={!isAdmin}
                                       onChangePartial={onChangeField("bic")}
                                       error={errors.accountInfo?.creditorId}/>
                   <InputFormComponent name={"accountInfo.owner"} label={t("account.owner")} control={control}
-                                      rules={{regex: /[a-zA-Z\s]*/}} type="text" readonly={!isAdmin()}
+                                      rules={{regex: /[a-zA-Z\s]*/}} type="text" readonly={!isAdmin}
                                       error={errors.accountInfo?.owner}
                                       onChangePartial={/*onChangeValue*/onChangeField("owner")}/>
                   <InputFormComponent name={"accountInfo.bankName"} label={t("account.name")} control={control}
-                                      rules={{regex: /[a-zA-Z\s]*/}} type="text" readonly={!isAdmin()}
+                                      rules={{regex: /[a-zA-Z\s]*/}} type="text" readonly={!isAdmin}
                                       onChangePartial={onChangeField("bankName")}
                                       error={errors.accountInfo?.bankName}/>
                   <InputFormComponent name={"accountInfo.creditorId"} label={t("account.creditor-id")} control={control}
-                                      rules={{regex: /[a-zA-Z\s\-_]*/}} type="text" readonly={!isAdmin()}
+                                      rules={{regex: /[a-zA-Z\s\-_]*/}} type="text" readonly={!isAdmin}
                                       onChangePartial={onChangeField("creditor_id")}
                                       error={errors.accountInfo?.creditorId}/>
                 </IonCard>
@@ -271,7 +271,7 @@ const EegPage: FC = () => {
                 <div className={"header"}>Optional</div>
                 <IonCard color="eeglight">
                   <InputFormComponent name={"optionals.website"} label={t("website")} control={control}
-                                      rules={{regex: /[a-z\.]*\.\w{3}/}} type="text" readonly={!isAdmin()}
+                                      rules={{regex: /[a-z\.]*\.\w{3}/}} type="text" readonly={!isAdmin}
                                       error={errors.optionals?.website}
                                       onChangePartial={onChangeField("website")}/>
                 </IonCard>

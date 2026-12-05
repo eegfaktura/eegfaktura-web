@@ -11,9 +11,9 @@ const ctxValue = (area: string) => ({
   eeg: {area: area, allocationMode: 'DYNAMIC', gridOperator: 'AT003000', operatorName: 'Netz OÖ'} as unknown as Eeg,
   isFetching: false,
   getTenants: () => [{tenant: "TE100100", name: "TEST EEG"}],
-  isAdmin: () => true,
-  isOwner: () => false,
-  isUser: () => false,
+  isAdmin: true,
+  isOwner: false,
+  isUser: false,
   setTenant: (tenant: string) => {},
   refresh: async () => 1
 } as unknown as EegState)

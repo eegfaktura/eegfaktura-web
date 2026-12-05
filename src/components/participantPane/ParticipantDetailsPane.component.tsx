@@ -368,7 +368,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
                   <div className="ion-padding" slot="content" key={selectedMeter.meteringPoint}>
                     <IonToolbar color="primary">
                       <IonTitle>{formatMeteringPointString(selectedMeter.meteringPoint)}</IonTitle>
-                      {isAdmin() && <IonButtons slot="end">
+                      {isAdmin && <IonButtons slot="end">
                         <IonButton fill="clear" onClick={() => showMoveMeteringModal()}>
                           <IonIcon icon={moveOutline} size="small"/>
                         </IonButton>

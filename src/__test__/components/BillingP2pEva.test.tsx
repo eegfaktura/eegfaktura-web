@@ -43,7 +43,7 @@ const ctx = (area: string, admin = false) => ({
   tenant: "RC100100",
   eeg: {name: "Test", area, allocationMode: "DYNAMIC", online: true} as unknown as Eeg,
   getTenants: () => [],
-  isAdmin: () => admin, isOwner: () => false, isUser: () => !admin,
+  isAdmin: admin, isOwner: false, isUser: !admin,
   setTenant: () => {}, refresh: () => {},
 } as unknown as EegState)
 

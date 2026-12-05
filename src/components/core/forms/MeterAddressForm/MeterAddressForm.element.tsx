@@ -103,7 +103,7 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
                  type="text" error={errors?.zip} disabled={disableAddressFields} onChangePartial={_onChange}/>
       <InputForm name={"city"} label={t("address.city")} control={control} rules={{required: t("warnings.city_missing")}} type="text"
                  error={errors?.city} disabled={disableAddressFields} onChangePartial={_onChange}/>
-      {isAdmin() && !isOnline &&
+      {isAdmin && !isOnline &&
           <>
               <SelectForm control={control}
                           name="status"

@@ -123,7 +123,7 @@ const MemberFormComponent: FC<MemberFormComponentProps> = ({participant, rates, 
               changeable={isChangeable()}
             />
           </IonCol>
-          {isAdmin() && !isChangeable() &&
+          {isAdmin && !isChangeable() &&
               <IonCol size="auto">
                   <div>
                       <IonButton size="small" fill="clear" onClick={() => {
@@ -162,7 +162,7 @@ const MemberFormComponent: FC<MemberFormComponentProps> = ({participant, rates, 
             )
           }
           <SelectForm name={"tariffId"} label={t("participant_tariff")} control={control} options={getRatesOption()} onChangePartial={onUpdateBaseData}/>
-          {tenant && isAdmin() && <JoiningFeeMember tenant={tenant} participantId={participant.id}
+          {tenant && isAdmin && <JoiningFeeMember tenant={tenant} participantId={participant.id}
                                                     tariff={rates.find(r => r.id === tariffId)}
                                                     feeInUse={rates.some(hasJoiningFee)}
                                                     track={call => saveStatus.save("joiningFee", call)}/>}

@@ -17,7 +17,7 @@ import {stubApi, flush} from "../../../../test-utils";
 const HINT = "Für diesen Tag wird die Aktivierung beim Netzbetreiber beantragt (frühestens morgen, höchstens 30 " +
   "Arbeitstage im Voraus). Manche Netzbetreiber aktivieren nur zu bestimmten Tagen."
 const REACTIVATION = "Bei einer erneuten Aktivierung bleibt das Datum der ersten Aktivierung erhalten."
-const ctx = {tenant: "TE100100", eeg: undefined, isAdmin: () => true, isOwner: () => false, isUser: () => false,
+const ctx = {tenant: "TE100100", eeg: undefined, isAdmin: true, isOwner: false, isUser: false,
   getTenants: () => [], setTenant: () => {}, refresh: async () => 1} as unknown as EegState
 
 const regWindow = {from: new Date(2026, 10, 27), to: new Date(2027, 0, 13)}

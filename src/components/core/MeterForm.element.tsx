@@ -127,7 +127,7 @@ const MeterFormElement: FC<MeterFormElementProps> = ({rates, participant, meterR
               changeable={isChangeable()}
             />
           </IonCol>
-          {isAdmin() && !isChangeable() &&
+          {isAdmin && !isChangeable() &&
           <IonCol size="auto">
             <div>
               <IonButton size="small" fill="clear" onClick={() => {
