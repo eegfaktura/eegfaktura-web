@@ -13,11 +13,8 @@ interface SlideButtonComponentProps {
 
 const SlideButtonComponent: FC<SlideButtonComponentProps> = ({checked,disabled, title, setChecked}) => {
 
-  // const [isChecked, setIsChecked] = useState(checked);
 
   const changeCheckbox = (e: any) => {
-    //    e.preventDefault();
-    //    e.stopPropagation();
     setChecked(e.target.checked);
   };
 

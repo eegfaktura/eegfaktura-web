@@ -167,7 +167,6 @@ export class EegService extends EegBaseService {
 
   async updateMeteringPoint(tenant: string, participantId: string, meter: Metering): Promise<Metering> {
     const token = await this.lookupToken()
-    // return new Promise<Metering>((resolve, reject) => resolve(meter));
     return await fetch(`${API_API_SERVER}/meteringpoint/${participantId}/update/${meter.meteringPoint}`, {
       method: 'PUT',
       headers: {
@@ -181,7 +180,6 @@ export class EegService extends EegBaseService {
 
   async updateMeteringPointPartFact(tenant: string, participantId: string, meter: string, partFact: number): Promise<Metering> {
     const token = await this.lookupToken()
-    // return new Promise<Metering>((resolve, reject) => resolve(meter));
     const body = {partFact: partFact}
     return await fetch(`${API_API_SERVER}/meteringpoint/${participantId}/update/${meter}/partfact`, {
       method: 'PUT',
@@ -196,7 +194,6 @@ export class EegService extends EegBaseService {
 
   async moveMeteringPoint(tenant: string, sParticipantId: string, dParticipantId: string, meter: Metering): Promise<Metering> {
     const token = await this.lookupToken()
-    // return new Promise<Metering>((resolve, reject) => resolve(meter));
     return await fetch(`${API_API_SERVER}/meteringpoint/${sParticipantId}/${dParticipantId}/move/${meter.meteringPoint}`, {
       method: 'PUT',
       headers: {
@@ -693,5 +690,3 @@ export class EegService extends EegBaseService {
     }).then(this.handleErrors).then(res => res.json());
   }
 }
-
-// export const eegService = new EegService(authKeycloak);

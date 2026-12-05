@@ -21,10 +21,6 @@ export const isFetchingSelector = createSelector(
   state => state.isFetching
 );
 
-// export const rateSelector = createSelector(
-//   featureStateSelector,
-//   selectAll
-// );
 
 export const allParticipantsSelector = createSelector(
   featureStateSelector,
@@ -45,7 +41,6 @@ export const activeParticipantsSelector1 = createSelector(
       return filterActiveParticipantAndMeter(participants, start, end)
     }
     return [...participants]
-    // return []
   }
 )
 

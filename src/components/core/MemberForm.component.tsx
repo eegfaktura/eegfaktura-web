@@ -141,7 +141,6 @@ const MemberFormComponent: FC<MemberFormComponentProps> = ({participant, rates, 
       </IonGrid>
       <SaveStatus status={saveStatus} invalid={invalid}/>
       <UnsavedChangesGuard dirty={unsaved}/>
-      {/*<form onBlur={handleSubmit(onSubmit)}>*/}
         <IonList>
           <IonListHeader>Kontakt</IonListHeader>
           <InputForm name={"participantNumber"} label={t("participant-nr")} control={control} type="text" onChangePartial={onUpdateBaseData}/>
@@ -181,7 +180,6 @@ const MemberFormComponent: FC<MemberFormComponentProps> = ({participant, rates, 
           }} isEmail={true} multiple={true} error={errors.contact?.email} onChangePartial={onUpdateBaseData}/>
           <InputForm name={"vatNumber"} label={t("uid")}control={control} type="text" onChangePartial={onUpdateBaseData}/>
         </IonList>
-      {/*</form>*/}
         <IonList>
           <IonListHeader>Bankdaten</IonListHeader>
           <IbanInputForm name={"accountInfo.iban"} control={control} onChangePartial={onUpdateBaseData} error={errors.accountInfo?.iban}
@@ -190,27 +188,15 @@ const MemberFormComponent: FC<MemberFormComponentProps> = ({participant, rates, 
 
           <DebitExtensionComponent onUpdateBaseData={onUpdateBaseData}/>
 
-          {/*<SelectForm name={"accountInfo.sepaDirectDebit"} label={t("account.sepaDirectDebit")} control={control} options={getDebitOptions()} onChangePartial={onUpdateBaseData}/>*/}
-          {/*{sepaMode !== 'NONE' &&*/}
-          {/*    <>*/}
-          {/*        <InputForm name={"accountInfo.bankName"} label={t("account.name")} control={control} type="text" onChangePartial={onUpdateBaseData}/>*/}
-          {/*        <InputForm name={"accountInfo.mandateReference"} label={t("account.mandate-reference")} control={control} type="text" onChangePartial={onUpdateBaseData}/>*/}
-          {/*        <DatePickerCoreElement name={"accountInfo.mandateDate"} label={t("account.mandate-date")}*/}
-          {/*                               initialValue={participant.accountInfo.mandateDate} onChange={onUpdateBaseData}/>*/}
-          {/*    </>*/}
-          {/*}*/}
         </IonList>
 
         <IonList>
           <IonListHeader>Optionals</IonListHeader>
-          {/*<DatePickerCoreElement initialValue={participant.participantSince} name={"participantSince"} label={t("participant-since")}*/}
-          {/*                       placeholder={t("date")} onChange={onUpdateBaseData}/>*/}
           <DatePickerInput name={"participantSince"} label={t("participant-since")}
                            control={control}
                            onChangePartial={onUpdateBaseData
                              ? (date: LocalDate | null) => onUpdateBaseData("participantSince", date)
                              : undefined}/>
-          {/*<InputForm name={"participantSince"} label="Mitglied seit" control={control} type="text"/>*/}
         </IonList>
     </FormProvider>
   )

@@ -76,16 +76,6 @@ const ProcessRequestValuesComponent: FC<ProcessRequestValuesComponentProps> = ({
   const [checking, setChecking] = useState(false)
   const [meteringPoints, participantId] = watch(['meteringPoints', 'participantId'])
 
-  // useEffect(() => {
-  //   if (!participantId) {
-  //     if (meteringPoint) {
-  //       const p = participants.find(p => p.meters.find(m => m.meteringPoint === meteringPoint))
-  //       if (p) {
-  //         setValue('participantId', p.id)
-  //       }
-  //     }
-  //   }
-  // }, [meteringPoints])
 
   useEffect(() => {
     if (participantId) {

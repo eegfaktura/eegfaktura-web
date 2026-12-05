@@ -97,7 +97,6 @@ export const Process_EC_REQ_ONL_MY_REQ_ONL:FC<{eeg: Eeg, protocols: string[], pa
           e.meteringTo = new Date(e.message.to)
           return e
         }))
-        // const _history = filter.length > 0 ? history.filter(h => h.meteringPoint?.toLowerCase().indexOf(filter) !== -1) : history
         return history
       }
       case "CR_REQ_PT": {
@@ -180,30 +179,6 @@ export const Process_EC_REQ_ONL_MY_REQ_ONL:FC<{eeg: Eeg, protocols: string[], pa
       }
   }
 
-  // const getEntriesForProcess = useCallback((process: string): Record<string, EdaHistoryGroup> => {
-  //   if (entries) {
-  //     const processEntries = getEntriesForProcessId(process)
-  //     if (processEntries) {
-  //       const r = Object.entries(processEntries).reduce((g: Record<string, EdaHistoryGroup>, [k, v]) => {
-  //         extractMessage(process, v).forEach(h => {
-  //           (h.meteringPoints && h.meteringPoints.length > 0)
-  //             ? h.meteringPoints.forEach(m => {
-  //               g[m] || (g = {...g, [m]: {} as EdaHistoryGroup})
-  //               g[m].participant = meterParticipants[m]
-  //               g[m].histories = [...(g[m].histories || []), h]
-  //               g[m].histories.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0)
-  //             })
-  //             : g /*(g['-'].histories = [...(g['-'].histories || []), h] || g['-'].histories.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0))*/
-  //         })
-  //         return g
-  //       }, {} as Record<string, EdaHistoryGroup>)
-  //       console.log("entries", r, "process", processEntries)
-  //       return r
-  //     }
-  //   }
-  //   return {} as Record<string, EdaHistoryGroup>
-  //
-  // }, [entries])
 
   const calcProcessFilter = (filter: string | undefined, m: string, v: EdaHistoryGroup): boolean => {
     if (filter) {

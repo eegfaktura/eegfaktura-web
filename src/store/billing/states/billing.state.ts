@@ -10,9 +10,6 @@ export interface BillingState extends EntityState<ParticipantBillType, string> {
 }
 export const adapter = createEntityAdapter<ParticipantBillType>();
 
-// export const adapter = createEntityAdapter<EegRate>({
-//   selectId: (rate) => rate.id
-// });
 
 export const initialState: BillingState = adapter.getInitialState({
   isFetching: false,

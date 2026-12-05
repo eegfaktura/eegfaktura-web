@@ -89,22 +89,6 @@ export const EegProvider: FC<{ children: ReactNode }> = ({children}) => {
     return false
   }
 
-  // const updateTenants = useCallback((tenants: string[]) => {
-  //   const storedTenant = localStorage.getItem("tenant")
-  //   if (storedTenant) {
-  //     if (!isTenantAllowed(storedTenant, tenants)) {
-  //       activateTenant(tenants[0])
-  //     } else {
-  //       activateTenant(storedTenant)
-  //     }
-  //   } else {
-  //     if (tenants && tenants.length > 0) {
-  //       activateTenant(tenants[0])
-  //     } else {
-  //       console.error("Can not find an active tenant")
-  //     }
-  //   }
-  // }, [])
 
   useEffect(() => {
     if (hasError && hasError.hasError) {
@@ -122,7 +106,6 @@ export const EegProvider: FC<{ children: ReactNode }> = ({children}) => {
 
   useEffect(() => {
     if (tenants.length > 0) {
-      // updateTenants(tenants)
       const storedTenant = localStorage.getItem("tenant")
       if (storedTenant) {
         if (!isTenantAllowed(storedTenant, tenants)) {
@@ -140,14 +123,6 @@ export const EegProvider: FC<{ children: ReactNode }> = ({children}) => {
     }
   }, [tenants])
 
-  // useEffect(() => {
-  //   if (eeg) {
-  //     getCurrentPeroid(eeg)
-  //       .then(p => {
-  //         dispatch(setSelectedPeriod(p))
-  //       })
-  //   }
-  // }, [eeg]);
 
   const initApplication = useCallback(async () => {
     setFetching(true)

@@ -54,7 +54,6 @@ const NumberInput: FC<NumberInput> = ({
   // 0 is shown as "0", not as an empty field that looks "not set" (261005-ca5)
   const formatValue = (value: string): string => value.replace(".", ",")
 
-  // const isNumeric = (value: any): boolean => !new RegExp(/[^\d,]/g).test(value.trim())
   const isNumeric = (value: any): boolean => new RegExp(/^[-]{0,1}\d*,{0,1}\d{0,2}$/).test(value.trim())
 
   const onChangeValue = (e: IonInputCustomEvent<InputChangeEventDetail>) => {
@@ -66,25 +65,16 @@ const NumberInput: FC<NumberInput> = ({
       const target = values.detail.value.toString()
       if (!target || target.length === 0 || isNumeric(target)) {
         setValue(target || "");
-        // values.detail.value = formatValue(target)
-        // values.target.getInputElement().then(e => {
         inputRef.current?.getInputElement().then(e => {
           const currentSelection = Math.min((e.selectionStart as number), target.length);
           values.detail.value = formatValue(target)
-          // setCursor(currentSelection)
           e.setSelectionRange(currentSelection, currentSelection)
         })
 
-        // onChange(format(target))
       } else {
 
-        // values.target.getInputElement().then(e => {
-        //   e.setSelectionRange(e.selectionStart, e.selectionStart)
-        //   e.value = value
-        // })
 
         if (inputRef.current) {
-          // inputRef.current.value = value
           inputRef.current.getInputElement().then(e => {
             const caretPos = Math.max((e.selectionStart as number) - 1, 0);
             inputRef.current!.value = value
@@ -106,7 +96,6 @@ const NumberInput: FC<NumberInput> = ({
               ref={(e) => {
                 if (e) inputRef.current = e
               }}
-      // ref={inputRef}
               onIonChange={onChangeValue}
               onIonInput={(e) => handleValueChange(e as IonInputCustomEvent<HTMLInputElement>)}
               helperText={helperText}

@@ -30,11 +30,8 @@ interface ChartPropertiesProps {
 
 const ChartProperties:FC<ChartPropertiesProps> = ({selectedPeriod, periods, onDismiss, dayRange}) => {
 
-  // const periods = {begin: "01.01.2023 00:00:0000", end: moment().format("DD.MM.YYYY HH:mm:ss")} as CpPeriodType
-  // const [selectedPeriod, setSelectedPeriod] = useState<SelectedPeriod>(activePeriod);
   const [beginYear, beginMonth, endYear, endMonth] = splitCpPeriod(periods)
 
-  // const peroidOptions_Y = generatePeriodOptions('Y', endMonth, endYear, beginMonth, beginYear)
 
   const getPeriodValue = (period: SelectedPeriod) => {
     let periodString = period.type

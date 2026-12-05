@@ -65,9 +65,7 @@ const DatePickerInput = <TFieldValues extends FieldValues>({
 
   return (
     <div className="form-element">
-      {/*{label && <label htmlFor={String(name)}>{label}</label>} /!* htmlFor expects a string *!/*/}
       <DatePicker
-        // id={String(name)} // id expects a string
         {...pickerProps}
         onBlur={(event) => {
           pickerProps.onBlur(event)

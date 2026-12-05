@@ -36,18 +36,10 @@ export function createOidcAuthContext<T extends Omit<OidcAuthState, "logoutActiv
   initialContext?: Partial<OidcAuthContextInterface<T>>
 ): React.Context<OidcAuthContextInterface<T>> {
   return createContext({
-    // tenants: [],
-    // roles: [],
-    // claims: {},
-    // _logoutActive: false,
-    // _loggedIn: false,
-    // loggedIn: false,
-    // loginTried: false,
     ...initialContext,
   })
 }
 
-// type OidcAuthProviderType = Pick<OidcAuthState, "tenant" | "token" | "tenants" | "claims">
 type OidcAuthProviderType = Omit<OidcAuthState, "_logoutActive">
 
 export type OidcAuthProviderProps<T extends OidcAuthProviderType & UserManager> = {
@@ -65,9 +57,6 @@ type OidcAuthProviderState<T extends OidcAuthProviderType & UserManager> = {
 export function createOidcAuthProvider<T extends OidcAuthProviderType & UserManager>(OidcAuthContext: React.Context<OidcAuthContextInterface<T>>) {
 
   const initialState: OidcAuthProviderState<T> = {
-    // tenants: [],
-    // roles: [],
-    // claims: {},
     authService: undefined
   }
 
@@ -78,25 +67,6 @@ export function createOidcAuthProvider<T extends OidcAuthProviderType & UserMana
       authService: this.props.authService,
     }
 
-    // componentDidMount() {
-    //   const { authService } = this.props
-    //   // if (authService) {
-    //   //   authService.onTokenReceived = (props) => {this.updateState(props)}
-    //   // }
-    // }
-    //
-    // renewState(props: Record<string, any>) {
-    //   const changeState = useCallback((p: Record<string, any>) => {
-    //     console.log("############### AUTH-SERVICE updateState: ", props)
-    //     this.setState({
-    //       ...this.state,
-    //       tenants: props.tenants,
-    //       roles: props.accessGroups,
-    //       claims: props.claims,
-    //     });
-    //   }, [props])
-    //   changeState(props)
-    // }
 
     async componentDidMount() {
       const { authService } = this.props
@@ -108,7 +78,6 @@ export function createOidcAuthProvider<T extends OidcAuthProviderType & UserMana
 
     render() {
       const { children } = this.props
-      // const { tenants, roles, claims, authService } = this.state
       const { authService } = this.state
 
       if (!authService) {
@@ -133,20 +102,12 @@ export const OidcAuthContext = createOidcAuthContext<AuthService>();
 
 export const OidcAuthProvider = createOidcAuthProvider(OidcAuthContext);
 
-// export const useTenants = () => {
-//   const {tenants} = useContext(OidcAuthContext);
-//   return tenants;
-// }
 
 export const useTenants = () => {
   const {authService} = useContext(OidcAuthContext);
   return authService?.tenants || [];
 }
 
-// export const useRoles = () => {
-//   const {roles} = useContext(OidcAuthContext);
-//   return roles;
-// }
 
 export const useGroups = () : string[] | undefined => {
   const {authService} = useContext(OidcAuthContext);

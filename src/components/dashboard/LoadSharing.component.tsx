@@ -81,7 +81,6 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
   }
 
   const tooltipFormater = (arg: ValueType, name: NameType, props: any) => {
-    // console.log("tooltip", arg, name, props)
     switch (name) {
       case 'Abnehmer':
       case 'Einspeiser':
@@ -149,20 +148,17 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
                style={{flex: "1", width: "100%", height: "100%", minHeight: "100px"}}>
             <ResponsiveContainer width="100%" height={"100%"} minHeight={300} minWidth={100}>
               <ComposedChart width={600} height={400} data={data} margin={{top: 15, right: 15, bottom: 5, left: 0}}>
-              {/*<BarChart width={600} height={400} data={data} margin={{top: 15, right: 15, bottom: 5, left: 0}}>*/}
                 <YAxis yAxisId="left" orientation="left" fontSize={10} unit={" kWh"}/>
                 <YAxis yAxisId="right" orientation="right" stroke="#82ca9d" fontSize={10} unit={""}/>
                 <XAxis dataKey="name" angle={315} tickMargin={5} fontSize={10} tick={renderTick}/>
                 <YAxis yAxisId="balance" hide/>
                 <Tooltip formatter={tooltipFormater}/>
                 <Legend align={'center'} verticalAlign={'bottom'} height={20} wrapperStyle={{fontSize: "10px"}}/>
-                {/*<Legend content={renderLegend} align={'center'} verticalAlign={'bottom'} height={40} fontSize={"4px"}/>*/}
                 <Bar yAxisId="left" name="EEG" stackId="a" dataKey="distributed" fill="#0AF2D3"/>
                 <Bar yAxisId="left" name="EVU" stackId="a" dataKey="consumed" fill="#F20A5E"/>
                 <Bar yAxisId="left" name="Erzeugt" dataKey="produced" fill="#2B6860">
                   {balance && <LabelList dataKey="name" content={renderMark}/>}
                 </Bar>
-              {/*</BarChart>*/}
               <Line yAxisId="right" type="monotone" name="Abnehmer" dataKey="cntCons" stroke="#ff7300" />
               <Line yAxisId="right" type="monotone" name="Einspeiser" dataKey="cntProd" stroke="#456035FF" />
               {/* not drawn (decision 25.10.2026: number only); carries the value of each bar into the tooltip */}

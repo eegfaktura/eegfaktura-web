@@ -54,9 +54,6 @@ export const loadContractFilesQuery = (tenant: string, participantId: string) =>
 
 export const uploadContractFileMutation = (tenant: string, file: File, participantId: string) => {
 
-  // const fileToBlob = async (file: File) => {
-  //   new Blob([new Uint8Array(await file.arrayBuffer())], {type: file.type });
-  // }
 
   const formData = new FormData();
 

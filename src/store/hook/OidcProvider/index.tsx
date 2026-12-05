@@ -14,9 +14,6 @@ export const OidcProvider: FC<PropsWithChildren & {_userManager: AuthServiceType
        * removes code and state from url after signin
        * see https://github.com/authts/react-oidc-context/blob/f175dcba6ab09871b027d6a2f2224a17712b67c5/src/AuthProvider.tsx#L20-L30
        */
-      // onSigninCallback: () => {
-      //   window.history.replaceState({}, document.title, window.location.pathname);
-      // },
       onSigninCallback: (_user: User | void): void => {
         // Remove OIDC params from URL, but don't remove other params that might be present
         const searchParams = new URLSearchParams(window.location.search);
@@ -31,20 +28,11 @@ export const OidcProvider: FC<PropsWithChildren & {_userManager: AuthServiceType
           _userManager.parseToken(_user.access_token)
         }
       },
-      // onRemoveUser: () => {
-      //   console.log("Signout Redirect")
-      //   return _userManager.signoutCallback()
-      // },
       /**
        * we need to store the user in local storage, to access the token. The alternative would
        * be to read it from the user object returned from useAuth, but as only the enterprise
        * edition uses oidc, we would have to conditionally call the hook, which is not possible.
        */
-      // userStore: isBrowser
-      //   ? new WebStorageStateStore({
-      //     store: window.localStorage,
-      //   })
-      //   : undefined,
       userStore: new WebStorageStateStore({
         store: sessionStorage
       }),

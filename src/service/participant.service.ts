@@ -101,5 +101,3 @@ export class ParticipantService extends BaseService {
   }
 
 }
-
-// export const participantService = new ParticipantService(authKeycloak);

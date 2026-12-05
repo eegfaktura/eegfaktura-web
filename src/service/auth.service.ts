@@ -2,24 +2,7 @@ import {User, UserManager, UserManagerSettings, UserProfile, WebStorageStateStor
 import {Mutex} from "async-mutex";
 
 
-// const keycloakConfig = {
-//   url: "https://login.ourproject.at/auth/realms/VFEEG/",
-//   client_id: "at.ourproject.vfeeg.admin",
-//   // redirect_uri: "https://admin.eegfaktura.at"
-//   redirect_uri: "http://localhost:3000",
-// }
 
-// const oidcConfig = {
-//   authority: keycloakConfig.url,
-//   client_id: keycloakConfig.client_id,
-//   redirect_uri: keycloakConfig.redirect_uri,
-//   // client_secret: keycloakConfig.client_secret,
-//   automaticSilentRenew: false,
-//   revokeAccessTokenOnSignout: true,
-//   userStore: new WebStorageStateStore({
-//     store: sessionStorage
-//   }),
-// } as UserManagerSettings;
 
 
 export class AuthService extends UserManager {
@@ -42,7 +25,6 @@ export class AuthService extends UserManager {
     this.claims = {}
 
     Log.setLogger(console);
-    // Log.setLevel(Log.DEBUG);
     Log.setLevel(Log.ERROR);
 
     this._logoutActive = false;
@@ -75,8 +57,6 @@ export class AuthService extends UserManager {
     if (token) {
       const tokenParsed = this.decodeToken(token);
 
-      // this.realmAccess = this.tokenParsed.realm_access;
-      // this.resourceAccess = this.tokenParsed.resource_access;
       this.tenants = tokenParsed.tenant;
       this.accessGroups = tokenParsed.access_groups;
       this.roles = tokenParsed.realm_access ? tokenParsed.realm_access.roles : [];
@@ -149,15 +129,6 @@ export class AuthService extends UserManager {
   public async logout() {
     this._logoutActive = true
     await this.signoutRedirect().catch((e) => this._logoutActive = false)
-    // await this.removeUser().then(() => this.signoutRedirect()).then(() => console.log("Signout success"))
-    // const endSessionEndpoint = await this.metadataService.getEndSessionEndpoint()
-    // console.log("Logout URL:", await this.metadataService.getEndSessionEndpoint())
-    // const token = await this.getToken()
-    // const args = {id_token_hint: token}
-    // const signoutRequest = await this._client.createSignoutRequest(args)
-    // // await fetch(signoutRequest.url, {method: 'POST'}).then(() => this.removeUser())
-    // // await this.removeUser()
-    // window.location.href = `${endSessionEndpoint}?post_logout_redirect_uri=${window.location.origin}&client_id=at.ourproject.vfeeg.app`
   }
 
   // "Passwort ändern": a regular sign-in request (state and PKCE like the login, redirect_uri from the settings)
@@ -170,5 +141,3 @@ export class AuthService extends UserManager {
     return this._logoutActive
   }
 }
-
-// export const authService = new AuthService(oidcConfig)

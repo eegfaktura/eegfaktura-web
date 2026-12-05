@@ -179,12 +179,6 @@ export const DownloadBillingDialog:FC<{billingRunId: string, tenant: string, eeg
                 <IonButton fill="clear" onClick={() => onDownload(file.blob, `${file.name}.xml`)}>Herunterladen</IonButton>
               </IonCard>
             </div>
-          // <IonItem key={i}>
-          //   <IonLabel>{file.name}</IonLabel>
-          //   <IonButton fill="clear" size="small" onClick={() => onDownload(file.blob, `${file.name}.xml`)}>
-          //     <IonIcon slot="icon-only" md={downloadOutline}></IonIcon>
-          //   </IonButton>
-          // </IonItem>
         )}
       </IonContent>
       <IonFooter>

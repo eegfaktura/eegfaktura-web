@@ -98,7 +98,6 @@ const ParticipantRegisterPage: FC<RouteComponentProps> = ({history}) => {
   const allowLeave = useCallback(() => saved.current, [])
   // the open metering point form has its own form: its input counts as unsaved too (platform#228 step 4)
   const [meterPaneDirty, setMeterPaneDirty] = useState(false)
-  // const {append} = useFieldArray<EegParticipant>({control, name: 'meters'})
 
   // Async-Race: useForm({defaultValues}) erfasst die Nummer beim ersten Render,
   // bevor die Mitgliederliste geladen ist. Sobald nextParticipantNumber steht,
@@ -125,7 +124,6 @@ const ParticipantRegisterPage: FC<RouteComponentProps> = ({history}) => {
       }))
 
   const onAddMeter = (meter: Metering) => {
-    // append(meter)
   }
 
   const onSubmit = (data: EegParticipant) => {

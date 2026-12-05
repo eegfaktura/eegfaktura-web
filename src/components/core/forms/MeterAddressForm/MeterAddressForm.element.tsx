@@ -32,7 +32,6 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
   const {isAdmin} = useAccessGroups()
   const {tenant} = useTenant()
 
-  // const isEditable = setValue !== undefined
   // a new metering point without a state counts as not yet requested
   const currentMeterProcessState = (watch ? watch("processState") : undefined) ?? "NEW"
 
@@ -118,7 +117,6 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
               />
           </>
       }
-      {/*{currentMeterProcessState === "ACTIVE" &&*/}
       {isOnline && !reported ?
           <DatePickerFormElement key="registeredSince" control={control} name={"registeredSince"} label={activeSinceLabel}
                                  placeholder={t("date")} error={errors?.registeredSince} onChangeDate={_onChange}
@@ -132,7 +130,6 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
                                  placeholder={t("date")} error={errors?.participantState?.activeSince} onChangeDate={_onChange}
                                  disabled={reported}/>
       }
-      {/*}*/}
     </IonList>
   )
 }

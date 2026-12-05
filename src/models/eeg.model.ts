@@ -267,8 +267,6 @@ export class Message {
     return this.getValue("type")
   }
   public get meteringPoint(): string | string[] {
-    // console.log("get MeteringPoint", this.properties["meteringPoint"])
-    // console.log("get MeteringPoints", this.properties["meteringPoints"])
     if (this.properties) {
       return this.properties["meteringPoint"] ? this.properties["meteringPoint"] as string : this.properties["meteringPoints"] ? this.properties["meteringPoints"].join(", ") : "-"
     }

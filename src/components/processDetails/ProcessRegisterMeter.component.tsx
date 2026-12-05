@@ -142,12 +142,8 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
         <CorePageTemplate>
           <>
             <InputForm name="communityId" label={t("common-info.community-id")} control={control} protectedControl={true}/>
-            {/*<SelectForm control={control} name={"participantId"} options={participants.map((p) => {*/}
             {/*  return {key: p.id, value: p.firstname + " " + p.lastname}*/}
-            {/*})} label={"Mitglied"} selectInterface={"popover"} rules={{required: true}}/>*/}
-            {/*<SelectForm control={control} name={"meteringPoint"} options={useableMeters.map((p) => {*/}
             {/*  return {key: p.meteringPoint, value: p.meteringPoint + " (" + p.equipmentName + ")"}*/}
-            {/*})} label={"Zählpunkt"} selectInterface={"popover"}  rules={{required: true}}/>*/}
 
             <BasicSelectComponent control={control} name={"participantId"}
                                   options={memberOptions(participants)} label={t("participant")} rules={{required: true}}/>

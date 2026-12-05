@@ -54,7 +54,6 @@ const DashboardPage: FC = () => {
   const style = {
     top: '10%',
     right: 0,
-    // transform: 'translate(0, -50%)',
     lineHeight: '24px',
   };
   if (!initialPeriod) {

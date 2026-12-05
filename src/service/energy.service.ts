@@ -62,22 +62,6 @@ export class EnergyService extends BaseService {
       },
       body: JSON.stringify(reportDateGraphqlQuery(tenant, ecId))
     }).then(this.handleErrors).then(res => res.json().then(data => data.data ? data.data.lastEnergyDate : ""));
-    //   return await Http.post({
-    //     url: `${ENERGY_API_SERVER}/query`,
-    //     method: 'POST',
-    //     headers: {
-    //       ...this.getSecureHeaders(token, tenant),
-    //       'Accept': 'application/json',
-    //       "Content-Type": "application/json",
-    //     },
-    //     data: JSON.stringify(reportDateGraphqlQuery(tenant))
-    //   }).then(async res => {
-    //     if (res.status === 200) {
-    //       const data = await res.data;
-    //       console.log("last Report DATE: ", data);
-    //       return data.data ? data.data.lastEnergyDate : "";
-    //     }
-    //   })
   }
   async fetchIntraDayReportV2(tenant: ActiveTenant, selectedPeroid: SelectedPeriod): Promise<SummaryReportData[]> {
     const token = await this.lookupToken()
@@ -200,37 +184,6 @@ export class EnergyService extends BaseService {
     }
   }
 
-  // async fetchReport(tenant: string, ecId: string, year: number, segment: number, type: string, token?: string): Promise<EegEnergyReport> {
-  //   if (!token) {
-  //     token = await this.lookupToken()
-  //   }
-  //   return await fetch(`${ENERGY_API_SERVER}/eeg/${ecId}/report`, {
-  //     method: 'POST',
-  //     headers: {
-  //       ...this.getSecureHeadersX(token, tenant),
-  //       'Accept': 'application/json',
-  //       'Content-Type': 'application/json'
-  //     },
-  //     body: JSON.stringify({type: type, year: year, segment: segment})
-  //   }).then(this.handleErrors).then(res => res.json());
-  //
-  //   //   return await Http.post({
-  //   //       url: `${ENERGY_API_SERVER}/query`,
-  //   //       method: 'POST',
-  //   //       headers: {
-  //   //         ...this.getSecureHeaders(token, tenant),
-  //   //         'Accept': 'application/json',
-  //   //         "Content-Type": "application/json",
-  //   //       },
-  //   //       data: JSON.stringify(energyGraphqlQuery(tenant, year, month))
-  //   //     }
-  //   //   ).then(async res => {
-  //   //     if (res.status === 200) {
-  //   //       const data = await res.data;
-  //   //       return data.data;
-  //   //     }
-  //   //   })
-  // }
 
   async uploadEnergyFile(tenant: ActiveTenant, sheet: string, data: File): Promise<boolean> {
     const token = await this.lookupToken()
@@ -250,5 +203,3 @@ export class EnergyService extends BaseService {
     return {start: start.getTime(), end: end.getTime()}
   }
 }
-
-// export const energyService = new EnergyService(authKeycloak);

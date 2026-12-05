@@ -41,7 +41,6 @@ const DatePickerFormElement: FC<DatePickerFormProps> = ({name, control, rules, l
   return (
     <div className="form-element">
       <DatePicker
-        // selectsRange={false}
         name={name}
         customInput={<DateTextInput label={label} onTyping={onTyping}/>}
         placeholderText={placeholder + " " + DATE_PICKER_EXAMPLE}

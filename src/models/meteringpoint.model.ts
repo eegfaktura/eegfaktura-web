@@ -13,13 +13,6 @@ export const REQUESTED_STATES: string[] = ["INIT", "PENDING", "APPROVED"]
 export const REGISTERING_STATES: string[] = ["NEW", ...REQUESTED_STATES]
 export type MeterDirectionType = "GENERATION" | "CONSUMPTION"
 
-// type MapMeterType<PropType> =
-//   PropType extends Metering ? Metering & ActivationProps : PropType;
-//
-// type MapParticipantObject<T> = {
-//   [PropertyKey in keyof T]:
-//   MapMeterType<T[PropertyKey]>;
-// }
 
 export interface Metering {
   meteringPoint: string;

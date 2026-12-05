@@ -69,9 +69,6 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
 
   useEffect(() => () => pending.current?.abort(), [])
 
-  // useIonViewWillEnter( () => {
-  //   return false
-  // })
 
   const transformRawToEnergySeries = (raw: RawDataResult): EnergySeries[] => {
     // 96 × 15-min slots, indexed 0..95 by minutes-of-day. Missing slots stay 0.

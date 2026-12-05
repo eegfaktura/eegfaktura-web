@@ -75,18 +75,6 @@ const IntraDayReportComponent: FC<IntraDayReportComponentProps> = ({tenant, repo
     }
   }
 
-  // const renderLegend = (props: any) => {
-  //   const {payload} = props;
-  //   return (
-  //     <ul>
-  //       {
-  //         payload.map((entry: any, index: any) => (
-  //           <li key={`item-${index}`}>{entry.value}</li>
-  //         ))
-  //       }
-  //     </ul>
-  //   );
-  // }
 
   const openProperties = (e: any) => properties({
     event: e,
@@ -129,7 +117,6 @@ const IntraDayReportComponent: FC<IntraDayReportComponentProps> = ({tenant, repo
                   <XAxis dataKey="name" angle={315} tickMargin={5} fontSize={10}/>
                   <Tooltip formatter={(value) => formatKwh(Number(value))}/>
                   <Legend align={'center'} verticalAlign={'bottom'} height={20} wrapperStyle={{fontSize: "10px"}}/>
-                  {/*<Legend content={renderLegend} align={'center'} verticalAlign={'bottom'} height={40} fontSize={"4px"}/>*/}
                   <Bar name="EEG" stackId="a" dataKey="distributed" fill="#0AF2D3"/>
                   <Bar name="EVU" stackId="a" dataKey="consumed" fill="#F20A5E"/>
                   <Bar name="Erzeugt" dataKey="produced" fill="#2B6860"/>

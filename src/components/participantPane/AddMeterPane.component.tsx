@@ -35,7 +35,6 @@ const AddMeterPaneComponent: FC = () => {
     // online: the requested day, tomorrow unless the admin chooses another (platform#272)
     registeredSince: isOnline ? tomorrowDay() : moment.utc().toDate(),
     partFact: 100,  // as when the member is registered
-    // participantState: {activeSince: new Date(Date.now()), inactiveSince: moment.utc([2999, 11, 31]).toDate()} as ParticipantState,
     activationMode: 'ONLINE'
   } as Metering
 
@@ -59,7 +58,6 @@ const AddMeterPaneComponent: FC = () => {
 
   useEffect(() => {
     reset(meter)
-    // setShowAddMeterPane(false);
   }, [participant])
 
   const onChancel = () => confirmDiscard(isDirty, () => {

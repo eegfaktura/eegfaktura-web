@@ -5,35 +5,7 @@ import {IonInputCustomEvent} from "@ionic/core/dist/types/components";
 import {RefCallBack} from "react-hook-form";
 import {parseDecimal} from "../../util/Number.util";
 
-// export interface InputProps {
-//   name: string;
-//   control?: Control;
-//   label?: string;
-//   component?: JSX.Element;
-// }
-//
-// const Input: FC<InputProps> = ({
-//   name,
-//   control,
-//   component,
-//   label}) => {
-//   return (
-//     <>
-//       <IonItem class="ion-padding">
-//         {label && (
-//           <IonLabel position="floating">{label}</IonLabel>
-//         )}
-//         <Controller
-//           name={name}
-//           control={control}
-//           render={({field}) => (<IonInput {...field}/>)}
-//         />
-//       </IonItem>
-//     </>
-//   );
-// };
 
-// type IsNumber<TNumber = boolean> = TNumber extends true ? true : false
 type TValueType<IsNumber> = IsNumber extends false ? string : number;
 
 interface InputProps<TValue, IsNumber extends boolean> {

@@ -22,9 +22,6 @@ export const compareTariffs = (a: EegTariff, b: EegTariff) =>
 
 export const adapter = createEntityAdapter<EegTariff>({sortComparer: compareTariffs});
 
-// export const adapter = createEntityAdapter<EegRate>({
-//   selectId: (rate) => rate.id
-// });
 
 export const initialState: RateState = adapter.getInitialState({
   isFetching: false,

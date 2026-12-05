@@ -41,8 +41,6 @@ describe("<MemberComponent />", () => {
                        showDetailsPage={(e) => {}}
                        showAmount={false}
                        onShowAddMeterPage={(e) => () => vi.fn()} />);
-    // console.log(container)
-    // const role = screen.getByText(/Max Mustermann/)
     expect(screen.getByText(/Max Mustermann/)).toBeInTheDocument();
   });
 

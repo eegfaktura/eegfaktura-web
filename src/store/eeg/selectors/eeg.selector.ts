@@ -17,10 +17,6 @@ export const isFetchingSelector = createSelector(
   state => state.isFetching
 );
 
-// export const rateSelector = createSelector(
-//   featureStateSelector,
-//   selectAll
-// );
 
 export const eegSelector = createSelector(
   featureStateSelector,

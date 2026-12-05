@@ -30,7 +30,6 @@ import {useConfirm} from "./core/useConfirm";
 
 const EegBillingConfigCardComponent: FC = () => {
 
-    // const BILLING_API_SERVER = import.meta.env.VITA_BILLING_SERVER_URL;
 
     const {isAdmin} = useAccessGroups()
     const {tenant} = useTenant()

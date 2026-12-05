@@ -64,32 +64,7 @@ const InputForm: (React.FC<InputFormProps>) =
       )
     }
 
-    // const inputRef = (controlRef: RefCallBack) => async (input: any) => {
-    //   if (input) {
-    //     if (rest.mask) {
-    //       const m = await input.getInputElement();
-    //       rest.mask(m);
-    //     }
-    //     controlRef(input)
-    //   }
-    // }
 
-    // return (<IonInput
-    //   onIonChange={handleOnChange(onChangePartial, fieldState)}
-    //   onIonInput={(e) => {
-    //     let value: string | number = e.detail.value || ""
-    //     if (onTransform) {
-    //       value = onTransform(e)
-    //     }
-    //     onChange((type === 'number' ? Number(value) : value))
-    //   }}
-    //   placeholder={placeholder ? placeholder : "Enter Text"}
-    //   fill="outline"
-    //   labelPlacement={"floating"}
-    //   value={value}
-    //   name={name}
-    //   ref={inputRef(ref)}
-    //   {...rest}></IonInput>)
 
     return (<Input
       onChange={onChange}
@@ -98,7 +73,6 @@ const InputForm: (React.FC<InputFormProps>) =
       defaultValue={value}
       value={value}
       name={name}
-      // ref={inputRef(ref)}
       controlRef={ref}
       helperText={fieldState.error?.message}
       {...rest}></Input>)

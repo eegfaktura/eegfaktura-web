@@ -17,5 +17,3 @@ export class TariffService extends EegBaseService {
     }).then(this.handleErrors).then(res => res.json());
   }
 }
-
-// export const tariffService = new TariffService(authKeycloak);

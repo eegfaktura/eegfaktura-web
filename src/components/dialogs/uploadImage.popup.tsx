@@ -13,7 +13,6 @@ const UploadImagePopup: FC<{
 
   const onChange = (evt: ChangeEvent<HTMLInputElement>) => {
     setFile(evt.target.files);
-    // onUpdate(evt.target.files)
   }
 
   return (

@@ -12,7 +12,6 @@ export const reducer = createReducer(initialState, builder =>
     })
     .addCase(fetchEegModel.fulfilled, (state, action) => {
       const { eeg } = action.payload;
-      // return adapter.setOne({ ...state, isFetching: false }, eeg);
       return adapter.setOne({ ...state, isFetching: false, loadError: undefined }, eeg)
     })
     .addCase(fetchEegModel.rejected, (state, action) => {

@@ -95,5 +95,3 @@ export class FileService extends BaseService {
   }
 
 }
-
-// export const fileService = new FileService(authKeycloak);

@@ -24,7 +24,6 @@ const DatePickerCoreElement: FC<DatePickerCoreProps> = ({name, initialValue, onC
   return (
     <div className="form-element">
       <DatePicker
-        // selectsRange={false}
         name={name}
         customInput={<DateTextInput label={label} onTyping={onTyping}/>}
         placeholderText={placeholder + " " + DATE_PICKER_EXAMPLE}
@@ -33,7 +32,6 @@ const DatePickerCoreElement: FC<DatePickerCoreProps> = ({name, initialValue, onC
         ref={picker}
         portalId="root-portal"
       />
-      {/*{error && <div className={"error-line"}>{error.message}</div>}*/}
     </div>
   )
 }

@@ -7,7 +7,6 @@ import {
 } from "@ionic/react";
 import {SelectedPeriod} from "../../models/energy.model";
 
-// import "./ParticipantPeriodHeader.component.css"
 import PeriodSelectorElement from "../core/PeriodSelector.element";
 import {useAppSelector} from "../../store";
 import {periodsSelector} from "../../store/energy";

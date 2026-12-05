@@ -30,7 +30,6 @@ const RateCardComponent: FC<RateCardComponentProps> = ({rate, editable, onSelect
 
   const onShowDetails = (e: React.MouseEvent<HTMLIonCardElement, MouseEvent>) => {
     e.preventDefault();
-    // history.push(`/rates/edit/${rate.id}`)
 
     onSelect && onSelect(rate)
   }

@@ -69,16 +69,7 @@ const RatesPage: FC = () => {
 
   const {setRateType} = useRateType()
 
-  // const [selectedRate, setSelectedRate] = useState<EegTariff|undefined>()
 
-  // useEffect(() => {
-  //   if (rates && rates.length > 0 && (!selectedTariff || selectedTariff.id.length === 0)) {
-  //     dispatcher(selectRate(rates[0]))
-  //   }
-  //   return () => {
-  //     dispatcher(selectRate(undefined))
-  //   }
-  // }, [rates])
 
   // unsaved input in the tariff editor: asks before another tariff replaces it, and before leaving the page
   const [editorDirty, setEditorDirty] = useState(false)

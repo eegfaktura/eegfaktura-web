@@ -34,7 +34,6 @@ const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, 
         .then(docs => {
           return docs
         })
-        // .then(docs => docs.filter(d => d.userId === participant.id && d.fileCategory === "contract"))
         .then(docs => setContractDocs(docs))
     }
 
@@ -52,13 +51,6 @@ const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, 
     }
   }
 
-  // const onWillDismiss = (participant: EegParticipant, ev: CustomEvent<OverlayEventDetail<FormData>>) => {
-  //   if (ev.detail.role === 'confirm' && ev.detail.data) {
-  //     const data = ev.detail.data
-  //     // uploadContractDocuments
-  //     eegService.uploadContractDocuments(tenant, participant.id, data.getAll("docfiles").map(e => e as File))
-  //   }
-  // }
 
   // files dropped on the contract area: the upload dialog opens with them in its list (they are confirmed there)
   const droppedFiles = useRef<File[]>([])
@@ -175,7 +167,6 @@ const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, 
       // <><span style={{width: "20%"}}>{date.getFullYear() + "-" + date.getMonth()}</span><span>{name}</span></>
       <IonGrid>
         <IonRow>
-          {/*<IonCol size={"3"}>{date.getFullYear() + "-" + String(date.getMonth()).padStart(2, '0')}</IonCol>*/}
           <IonCol size={"3"}>{date}</IonCol>
           <IonCol>{name}</IonCol>
         </IonRow>

@@ -44,7 +44,6 @@ export const UserGuideMenuItem: FC = () => {
   )
 }
 
-// const UserDetailPopover = (logout: () => Promise<void>, user: User) =>
 export const UserDetailPopover:FC<{authSvc: AuthService | undefined, onPickTenant: () => void}> = ({authSvc, onPickTenant}) => {
   const {t} = useLocale("common")
   const [user, setUser] = useState<User|null>()
@@ -114,9 +113,6 @@ const Menu: FC = () => {
   const {t} = useLocale("common")
   const authSvr = useUser()
 
-  // const [userDetail, dismissUserDetail] = useIonPopover(<UserDetailPopover authSvc={authSvr} />, {
-  //   onDismiss: (data: any, role: string) => dismissUserDetail(data, role),
-  // });
 
   const popover = useRef<HTMLIonPopoverElement>(null);
   const [popoverOpen, setPopoverOpen] = useState(false);
@@ -151,12 +147,6 @@ const Menu: FC = () => {
       iosIcon: wallet,
       mdIcon: walletSharp
     },
-    // {
-    //   title: 'Profil',
-    //   url: '/page/profiles',
-    //   iosIcon: person,
-    //   mdIcon: person
-    // },
   ];
 
   const adminPages: AppPage[] = [
@@ -210,7 +200,6 @@ const Menu: FC = () => {
           <IonChip slot="end" onClick={openPopover}>
             <IonAvatar>
               <img alt="Silhouette of a person's head" src="/assets/icon/avatar.svg" />
-              {/*<IonIcon icon={eegAvatar} size="large"/>*/}
             </IonAvatar>
             <IonLabel style={{color: "white"}}>...</IonLabel>
           </IonChip>
@@ -251,15 +240,6 @@ const Menu: FC = () => {
           })}
         </IonList>
 
-        {/*<IonList id="labels-list">*/}
-        {/*  <IonListHeader>Labels</IonListHeader>*/}
-        {/*  {labels.map((label, index) => (*/}
-        {/*    <IonItem lines="none" key={index}>*/}
-        {/*      <IonIcon aria-hidden="true" slot="start" icon={bookmarkOutline} />*/}
-        {/*      <IonLabel>{label}</IonLabel>*/}
-        {/*    </IonItem>*/}
-        {/*  ))}*/}
-        {/*</IonList>*/}
       </IonContent>
       <IonFooter>
         <UserGuideMenuItem/>

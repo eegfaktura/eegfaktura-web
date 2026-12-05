@@ -48,7 +48,6 @@ const MeterFormElement: FC<MeterFormElementProps> = ({rates, participant, meterR
   }
 
   useEffect(() => {
-    // setSelectedDirection(0)
     setWithWechselrichter(false)
   }, [participant])
 
@@ -65,7 +64,6 @@ const MeterFormElement: FC<MeterFormElementProps> = ({rates, participant, meterR
   }
 
   const onChangeDirection = (s: number) => {
-    // setSelectedDirection(s)
     const value = s === 0 ? "CONSUMPTION" : "GENERATION"
     setValue(`direction`, value, {shouldDirty: true});  // counts as input (unsaved-changes question, platform#228)
     _onChange && _onChange("direction", value)

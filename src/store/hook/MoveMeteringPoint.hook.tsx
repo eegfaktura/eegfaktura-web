@@ -28,7 +28,6 @@ const MoveMeteringPointHook: FC<{meter: Metering, participants: EegParticipant[]
   }
 
   return (
-    // <IonPage>
       <div className={"inner-content"}>
       <IonCardHeader>Zählpunkt verschieben</IonCardHeader>
       <IonCardContent>
@@ -49,7 +48,6 @@ const MoveMeteringPointHook: FC<{meter: Metering, participants: EegParticipant[]
         <IonButton onClick={handleSubmit(onMove)} disabled={!(isDirty || isValid)}>{t("button_labels.submit")}</IonButton>
       </div>
       </div>
-    // </IonPage>
   )
 }
 

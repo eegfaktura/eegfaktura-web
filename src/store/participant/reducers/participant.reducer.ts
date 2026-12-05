@@ -134,9 +134,6 @@ export const reducer = createReducer(initialState, builder =>
     .addCase(archiveParticipant.fulfilled, (state, action) => {
       return adapter.removeOne({...state, selectedParticipant: undefined, selectedMeter: undefined}, action.payload)
     })
-    // .addCase(updateParticipantPartial.fulfilled, (state, action) => {
-    //   return adapter.updateOne(state, {id: action.payload.id, changes: action.payload})
-    // })
     .addMatcher(isAnyOf(participantApi.endpoints.persistBusinessType.matchFulfilled, updateParticipantPartial.fulfilled), (state, action) => {
       return adapter.updateOne({...state, selectedParticipant: action.payload}, {id: action.payload.id, changes: action.payload})
     })

@@ -54,41 +54,7 @@ import {useLeaveUnsaved} from "../../store/hook/ParticipantProvider";
 
 type DynamicComponentKey = "memberForm" | "meterForm" | "documentForm" | "invoiceForm" | "participantDocumentForm"
 
-// interface ParticipantDetailsPaneProps {
-//   activePeriod: SelectedPeriod | undefined;
-// }
-//
-// type NonNullable<T> = Exclude<T, null | undefined>;
 
-// const MoveParticipantModel: FC<{meter: Metering, participants: EegParticipant[]}> = ({meter, participants}) => {
-//   const {control} = useForm<Metering>({defaultValues: meter})
-//   return (
-//     <IonPage>
-//       {/*<IonCard>*/}
-//         <IonCardHeader>Zählpunkt verschieben</IonCardHeader>
-//         <IonCardContent>
-//           <BasicSelectComponent control={control} name="participantId"
-//                                 options={participants.sort((a,b) => a.lastname.localeCompare(b.lastname)).map((p) => {
-//             return {value: p.id, label: JoinStrings(" ", "-", p.participantNumber, p.lastname, p.firstname)}
-//           })} label={"Verschieben zu"} />
-//           <div style={{padding: "25px"}}>
-//           <p style={{paddingBottom: "20px"}}>
-//             Wenn ein Zählpunkt innerhalb Ihrer Gemeinschaft auf ein anderes Mitglied übertragen wird,
-//             ändert sich ab diesem Zeitpunkt die Zuordnung für die Abrechnung. Bitte beachten Sie,
-//             dass eine Übertragung innerhalb eines Abrechnungszeitraums Auswirkungen auf spätere Abrechnungen haben kann.
-//             Der gesamte Verbrauch des Zählpunkts wird dem Mitglied in Rechnung gestellt, dem er zu diesem Zeitpunkt zugeordnet ist.
-//           </p>
-//           <p>Alle bisher ausgestellten Rechnungen werden nicht verschoben.</p>
-//           </div>
-//         </IonCardContent>
-//       {/*</IonCard>*/}
-//       <IonFooter>
-//         <IonButton onClick={() => dism}>Abbrechen</IonButton>
-//         <IonButton>Verschieben</IonButton>
-//       </IonFooter>
-//     </IonPage>
-//   )
-// }
 
 const ParticipantDetailsPaneComponent: FC = () => {
 
@@ -114,7 +80,6 @@ const ParticipantDetailsPaneComponent: FC = () => {
   }
 
   const {isAdmin} = useAccessGroups()
-  // const [moveMeterModal] = useIonModal(MoveParticipantModel, {meter: selectedMeter, participants: participantsSelector1(store.getState())});
   const {showMoveMeteringModal} = useMoveMeteringPointHook(selectedMeter!,
     allParticipantsSelector(store.getState()), (name: string, value: string, event?: any) => {
       dispatcher(moveMeteringPoint({tenant: tenant.tenant, sParticipantId: selectedParticipant!.id, dParticipantId: value, meter: selectedMeter!}))
@@ -231,9 +196,6 @@ const ParticipantDetailsPaneComponent: FC = () => {
 
     return (
       <div>
-        {/*<p>*/}
-        {/*  <span>{t(`meter.status_text_${meter.status}`)}</span>*/}
-        {/*</p>*/}
         <p>{inaktiveMsg()}</p>
       </div>
     )
@@ -332,15 +294,6 @@ const ParticipantDetailsPaneComponent: FC = () => {
           {!isValidEmailList(selectedParticipant.contact?.email) &&
             <IonChip color="danger">E-Mail ungültig</IonChip>
           }
-          {/*<div style={{minWidth: "240px"}}>*/}
-          {/*  <IonItem button lines="none" style={{fontSize: "12px", marginRight: "60px"}}*/}
-          {/*           className={"participant-header"}*/}
-          {/*           onClick={() => archive(selectedParticipant)}>*/}
-          {/*    <IonIcon icon={trashBin} slot="start"*/}
-          {/*             style={{marginRight: "10px", fontSize: "16px"}}></IonIcon>*/}
-          {/*    <IonLabel>Benutzer archivieren</IonLabel>*/}
-          {/*  </IonItem>*/}
-          {/*</div>*/}
         </div>
         <div style={{display: "flex", flexDirection: "row", height: "100%"}}>
           <div style={{display: "flex", flexDirection: "column", width: "50%"}}>

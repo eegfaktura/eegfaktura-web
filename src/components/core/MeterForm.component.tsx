@@ -32,9 +32,7 @@ const MeterFormComponent: FC<MeterFromComponentProps> = ({meteringPoint}) => {
 
   const isOnline = useOnlineState()
 
-  // const [withWechselrichter, setWithWechselrichter] = useState(false);
 
-  // const {handleSubmit, control, watch, formState: {errors, isDirty, dirtyFields}, reset, clearErrors} = useForm<Metering>({mode: 'onBlur', defaultValues: {...meteringPoint}, values: metering});
 
   const formMethods = useForm<Metering>({defaultValues: metering, mode: "all"});
   const {handleSubmit, formState: { dirtyFields, errors}, reset, setValue} = formMethods
@@ -102,7 +100,6 @@ const MeterFormComponent: FC<MeterFromComponentProps> = ({meteringPoint}) => {
       return  // used to reset the whole form; the field's 1-100 rule shows the error
     }
 
-    // setValue(name as keyof Metering, value, {shouldDirty: true, shouldValidate: true})
     if (participant?.id && metering) {
       // reset({[name]: value}) replaced all form values with this one field, also after a failed save
       await saveStatus.save(name, value)
@@ -114,11 +111,9 @@ const MeterFormComponent: FC<MeterFromComponentProps> = ({meteringPoint}) => {
       setValue(v.name as keyof Metering, v.value, {shouldDirty: true, shouldValidate: true})
     })
     handleSubmit((data) => onSubmit(data))(event)
-    // handleSubmit((data) => console.log("DATA:", data))(event)
   }
 
   return (
-    // <form onBlur={handleSubmit((data) => onSubmit(data))}>
       <EegPaneTemplate>
         <SaveStatus status={saveStatus} invalid={invalid}/>
         <UnsavedChangesGuard dirty={unsaved}/>
@@ -127,7 +122,6 @@ const MeterFormComponent: FC<MeterFromComponentProps> = ({meteringPoint}) => {
           <MeterAddressFormElement onChange={onChange} isOnline={isOnline}/>
         </FormProvider>
       </EegPaneTemplate>
-    // </form>
   )
 }
 

@@ -9,7 +9,6 @@ const API_API_SERVER = import.meta.env.VITE_API_SERVER_URL;
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: `${API_API_SERVER}/participant`,
   prepareHeaders: async (headers, { getState }) => {
-    // const token = (getState() as RootState).user.token;
     const token = await Api.authService.lookupToken()
     const tenant = (getState() as RootState).eeg.selectedTenant
     // If we have a token, set it in the header

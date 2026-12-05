@@ -20,7 +20,6 @@ export interface EegState extends EntityState<Eeg, string> {
 export const adapter = createEntityAdapter<Eeg, string>({
   selectId: (eeg) => eeg.id
 });
-// export const adapter = createEntityAdapter<Eeg>();
 
 export const initialState: EegState = adapter.getInitialState({
   isFetching: false,

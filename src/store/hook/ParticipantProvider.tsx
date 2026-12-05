@@ -45,9 +45,6 @@ const initialState: ParicipantState = {
   participants: [],
   allParticipants: [],
   activePeriod: undefined,
-  // selectedParticipant: undefined,
-  // selectedParticipants: [],
-  // rates: [],
   createNewRate: () => {},
   selectRate: (e:EegTariff | undefined) => {},
   detailsPageOpen: false,
@@ -69,7 +66,6 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
   const dispatch = useAppDispatch();
   const tenant = useTenant()
   const activePeriod = useAppSelector(selectedPeriodSelector)
-  // const participants = useAppSelector(activeParticipantsSelector1)
   const allParticipants = useAppSelector(allParticipantsSelector)
 
   const isFechting = isEEGFetching()
@@ -149,9 +145,6 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
     }
   }, [reportKey, isFechting]);
 
-  // useEffect(() => {
-  //   fetchEnergyReport(activeParticipants)
-  // }, [activeParticipants]);
 
   const value = {
     participants: activeParticipants,
@@ -180,13 +173,6 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
     }
   }
 
-  // const fetchEnergyReportCallback = useCallback(() => {
-  //   fetchEnergyReport(activeParticipants)
-  // }, [tenant, activePeriod, activeParticipants])
-  //
-  // useEffect(() => {
-  //   fetchEnergyReportCallback()
-  // },[fetchEnergyReportCallback])
 
   return (
     <ParticipantContext.Provider value={value}>
@@ -198,20 +184,12 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
 export default ParticipantProvider;
 
 
-// export const useParticipants = () => {
-//   const {participants} = useContext(ParticipantContext)
-//   return participants;
-// }
 
 export const useAllParticipants = () => {
   const {allParticipants} = useContext(ParticipantContext)
   return allParticipants;
 }
 
-// export const useRates = () => {
-//   const {rates} = useContext(ParticipantContext);
-//   return rates;
-// }
 
 // "addMeter": the "add metering point" pane; "details": the member or metering point details (failed or invalid
 // changes); "tariff": the tariff editor
