@@ -28,6 +28,19 @@ describe("energy export dialog: details only when ticked (platform#303)", () => 
     expect(exportRange(true)).toHaveBeenCalledWith(0, expect.any(Date), expect.any(Date), true)
   })
 
+  it("says why nothing happens without a period, the hint goes once a period is chosen", () => {
+    const onDismiss = vi.fn()
+    const {container} = render(<DatepickerPopover tenant="RC100100" onDismiss={onDismiss}/>)
+    expect(screen.queryByText(/Zeitraum wählen\./)).toBeNull()
+    fireEvent.click(screen.getByText("Export"))
+    expect(onDismiss).not.toHaveBeenCalled()
+    expect(screen.getByText("Bitte zuerst einen Zeitraum wählen.")).toBeTruthy()
+    typeRange(container, "01.11.2026 - 30.11.2026")
+    expect(screen.queryByText("Bitte zuerst einen Zeitraum wählen.")).toBeNull()
+    fireEvent.click(screen.getByText("Export"))
+    expect(onDismiss).toHaveBeenCalledWith(0, expect.any(Date), expect.any(Date), false)
+  })
+
   it("has no details choice for the master data", () => {
     const onDismiss = vi.fn()
     render(<DatepickerPopover tenant="RC100100" onDismiss={onDismiss}/>)

@@ -8,6 +8,10 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Fixed
+- **Export dialog: „Export“ without a period says so** („Bitte zuerst einen Zeitraum wählen.“). Before, nothing
+  happened and nothing said why; the hint goes once a period is chosen.
+
 ### Changed
 - **Energy export: the sheet „Energiedaten“ (quarter-hour values) only when ticked** (platform#303, project group
   04.12.2026). The export dialog has a checkbox „Energiedaten (Viertelstundenwerte) mitexportieren“, off by default:

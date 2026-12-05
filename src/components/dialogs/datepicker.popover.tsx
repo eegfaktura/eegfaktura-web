@@ -3,7 +3,7 @@ import {
   IonButton, IonCheckbox, IonCol,
   IonContent,
   IonGrid, IonItem,
-  IonLabel,
+  IonLabel, IonNote,
   IonRow,
 } from "@ionic/react";
 import DatePicker from "react-datepicker";
@@ -27,11 +27,16 @@ const DatepickerPopover: FC<{
   const [selectedExportType, setSelectedExportType] = useState(0)
   // the sheet with the quarter-hour values only when asked for (platform#303)
   const [withDetails, setWithDetails] = useState(false)
+  // „Export“ without a complete period says why nothing happens; the hint goes once a period is chosen
+  const [exportTried, setExportTried] = useState(false)
+  const missingRange = exportTried && !(startDate && endDate)
 
   const onOk = () => {
     if (selectedExportType === 0) {
       if (startDate && endDate) {
         onDismiss(selectedExportType, startDate, endDate, withDetails)
+      } else {
+        setExportTried(true)
       }
     } else {
       onDismiss(selectedExportType, new Date(), new Date(), false)
@@ -66,6 +71,7 @@ const DatepickerPopover: FC<{
                   {...DATE_PICKER_PROPS}
                   portalId="root-portal"
                 />
+                {missingRange && <IonNote color="danger">Bitte zuerst einen Zeitraum wählen.</IonNote>}
               </IonCol>
             </IonRow>
             <IonRow>
