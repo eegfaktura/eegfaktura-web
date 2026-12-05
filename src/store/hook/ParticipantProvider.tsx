@@ -9,7 +9,7 @@ import {EegTariff, RateTypeEnum} from "../../models/eeg.model";
 import {clearEnergyState, fetchEnergyReportV2, selectedPeriodSelector} from "../energy";
 import {MeterReport, ParticipantReport, SelectedPeriod} from "../../models/energy.model";
 import {isEEGFetching, useTenant} from "./Eeg.provider";
-import {filterActiveParticipantAndMeter} from "../../util/FilterHelper.unit";
+import {filterActiveParticipantAndMeter, meterWindow} from "../../util/FilterHelper.unit";
 import {periodRange} from "../../util/Helper.util";
 import participants from "../../pages/Participants";
 import {useConfirmDiscard, useReportDirty} from "../../components/core/UnsavedChangesGuard.component";
@@ -96,10 +96,7 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
     const participantsReport = activeParticipants.map(p => {
       return {
         participantId: p.id,
-        meters: p.meters.filter(m => !!m.participantState).map(m => {
-          return {meterId: m.meteringPoint, meterDir: m.direction,
-            from: new Date(m.participantState.activeSince).getTime(),
-            until: new Date(m.participantState.inactiveSince).getTime()} as MeterReport})
+        meters: p.meters.filter(m => !!m.participantState).map(m => meterWindow(m) as MeterReport)
       } as ParticipantReport
     })
     return {year: activePeriod.year, segment: activePeriod.segment, type: activePeriod.type,

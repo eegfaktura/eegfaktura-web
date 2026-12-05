@@ -15,6 +15,7 @@ import {formatKwh} from "../../util/Number.util";
 import {Metering} from "../../models/meteringpoint.model";
 import {EegParticipant} from "../../models/members.model";
 import {transformMeterReportToEnergySeries} from "../../util/ReportHelper";
+import {meterWindow} from "../../util/FilterHelper.unit";
 import {Api} from "../../service";
 import {ActiveTenant} from "../../models/eeg.model";
 import {useAppSelector} from "../../store";
@@ -115,21 +116,11 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
     if (selectedPeriod.type === 'D') {
       return fetchDaySeries(selectedPeriod, signal)
     }
+    const now = new Date().getTime()
+    const meter = selectedMeter.participantState ? meterWindow(selectedMeter)
+      : {meterId: selectedMeter.meteringPoint, meterDir: selectedMeter.direction, from: now, until: now}
     return Api.energyService.fetchReportV2(tenant, selectedPeriod.year, selectedPeriod.segment, selectedPeriod.type,
-      [{
-        participantId: selectedParticipant.id,
-        meters: [
-          {
-            meterId: selectedMeter.meteringPoint,
-            meterDir: selectedMeter.direction,
-            from: selectedMeter.participantState
-              ? new Date(selectedMeter.participantState.activeSince).getTime()
-              : new Date().getTime(),
-            until: selectedMeter.participantState
-              ? new Date(selectedMeter.participantState.inactiveSince).getTime()
-              : new Date().getTime(),
-          } as MeterReport]
-      } as ParticipantReport], signal)
+      [{participantId: selectedParticipant.id, meters: [meter as MeterReport]} as ParticipantReport], signal)
       .then(res => {
         if (res.participantReports.length !== 1) {
           throw new Error("Keine Daten gefunden")

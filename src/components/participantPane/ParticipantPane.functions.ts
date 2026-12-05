@@ -2,7 +2,7 @@ import {Metering, MeteringEnergyGroupType, ParticipantBillType} from "../../mode
 import {EegParticipant} from "../../models/members.model";
 import {meteringEnergyGroup1} from "../../store/energy";
 import {store} from "../../store";
-import {hasOpenProblem} from "../../util/FilterHelper.unit";
+import {hasOpenProblem, meterWindow} from "../../util/FilterHelper.unit";
 import {EnergyReportResponse, MeterReport, ParticipantReport} from "../../models/energy.model";
 import {EegTariff} from "../../models/eeg.model";
 import {zvtTimeWindows} from "../../util/Helper.util";
@@ -105,9 +105,7 @@ export const zvtBillingRequest = (participants: EegParticipant[], tariffById: Re
     participantId: p.id,
     meters: p.meters.filter(m => !!m.participantState && activeMeters.has(m.meteringPoint)).flatMap(m => {
       const timeWindows = zvtTimeWindows(tariffById[m.tariff_id])
-      return timeWindows ? [{meterId: m.meteringPoint, meterDir: m.direction,
-        from: new Date(m.participantState.activeSince).getTime(),
-        until: new Date(m.participantState.inactiveSince).getTime(), timeWindows} as MeterReport] : []
+      return timeWindows ? [{...meterWindow(m), timeWindows} as MeterReport] : []
     }),
   } as ParticipantReport)).filter(p => p.meters.length > 0)
 }
@@ -139,8 +137,7 @@ export const buildBillingAllocations = async (entries: BilledEntry[], participan
   const timeBased = new Set(request.flatMap(p => p.meters.map(m => entryKey(p.participantId, m))))
   const timeBasedMeters = new Set(request.flatMap(p => p.meters.map(m => `${p.participantId}/${m.meterId}`)))
   const knownRanges = new Set(participants.flatMap(p => p.meters.filter(m => !!m.participantState).map(m =>
-    entryKey(p.id, {meterId: m.meteringPoint, from: new Date(m.participantState.activeSince).getTime(),
-      until: new Date(m.participantState.inactiveSince).getTime()}))))
+    entryKey(p.id, meterWindow(m)))))
   // an entry whose range is not one requested (not echoed) counts as time-based when its metering point is: never billed
   // without windows by mistake
   const needsWindows = (e: BilledEntry) => timeBased.has(e.key)

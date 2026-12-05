@@ -16,6 +16,7 @@ import {Api} from "../../service";
 import {IonButton, IonSpinner} from "@ionic/react";
 import {dayBounds, formatDay} from "./DayView.functions";
 import {useLocale} from "../../store/hook/useLocale";
+import {meterWindow} from "../../util/FilterHelper.unit";
 
 interface LoadSharingComponentProps {
   participants: EegParticipant[]
@@ -42,7 +43,7 @@ const DashboardLayoutComponent: FC<LoadSharingComponentProps> = ({consumed, prod
   // metering point change (each one gives a new member array).
   // Conservative: the request has no metering points, but the charts loaded again on such changes before; that stays.
   const metersKey = useMemo(() => JSON.stringify(participants.flatMap(p => p.meters.map(m =>
-    [m.meteringPoint, m.direction, m.participantState?.activeSince, m.participantState?.inactiveSince]))), [participants])
+    m.participantState ? meterWindow(m) : [m.meteringPoint, m.direction]))), [participants])
 
   useEffect(() => {
     let ignore = false   // a late answer for an earlier period or participant list sets nothing

@@ -1,5 +1,5 @@
 import {EegParticipant} from "../models/members.model";
-import {EnergyMeta} from "../models/energy.model";
+import {EnergyMeta, MeterReport} from "../models/energy.model";
 import {Metering} from "../models/meteringpoint.model";
 import moment from "moment";
 import {startOfNextDay} from "./Helper.util";
@@ -10,6 +10,17 @@ import {startOfNextDay} from "./Helper.util";
  */
 export const hasOpenProblem = (m: Metering) =>
   m.processState === 'REJECTED' || m.processState === 'INVALID' || m.processState === 'REVOKED'
+
+/**
+ * The participation window of a metering point as the energy report requests it; the energystore echoes from/until,
+ * and billing finds an entry only by these exact numbers. Needs m.participantState.
+ */
+export const meterWindow = (m: Metering): Pick<MeterReport, 'meterId' | 'meterDir' | 'from' | 'until'> => ({
+  meterId: m.meteringPoint,
+  meterDir: m.direction,
+  from: new Date(m.participantState.activeSince).getTime(),
+  until: new Date(m.participantState.inactiveSince).getTime(),
+})
 
 /**
  * filter active participant for a particular period (start to end). A active Participants has metering points with status ACTIVE or INACTIVE.
