@@ -78,11 +78,12 @@ const firstActiveSince = (p: EegParticipant) => (p.meters ?? [])
   .map(m => time(m.participantState?.activeSince))
   .reduce<number | undefined>((min, t) => t === undefined || (min !== undefined && min <= t) ? min : t, undefined)
 
-// The name a member is sorted by (platform#302): a company by its name (kept in firstname), a private member by the
-// last name, equal last names by the first name.
-const isCompany = (p: EegParticipant) => p.businessRole === 'EEG_BUSINESS'
-const sortName = (p: EegParticipant) => isCompany(p) ? p.firstname : p.lastname
-const givenName = (p: EegParticipant) => isCompany(p) ? undefined : p.firstname
+// The name a member is sorted by (platform#302), as the list shows it (MemberName): a company by its name (kept in
+// firstname), a private member by the last name, equal last names by the first name. A private member without a last
+// name (e.g. just switched from company, the backend empties it) by the first name the list shows.
+const isCompany = (p: EegParticipant) => p.businessRole !== 'EEG_PRIVATE'
+const sortName = (p: EegParticipant) => isCompany(p) ? p.firstname : (p.lastname?.trim() || p.firstname)
+const givenName = (p: EegParticipant) => isCompany(p) || !p.lastname?.trim() ? undefined : p.firstname
 
 // The compare of a criterion in its direction.
 const compareBy: Record<MemberSort, (reversed: boolean) => Compare> = {

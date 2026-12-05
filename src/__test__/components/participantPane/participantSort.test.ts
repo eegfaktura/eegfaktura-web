@@ -20,6 +20,7 @@ const member = (id: string, fields: Partial<EegParticipant> = {}) => ({
   id,
   firstname: "",
   lastname: "",
+  businessRole: "EEG_PRIVATE",
   participantNumber: "",
   status: "ACTIVE",
   meters: [meter("ACTIVE")],
@@ -65,14 +66,24 @@ describe("sortMembers", () => {
     expect(ids(sortMembers(list, "name"))).toEqual(["aaa", "mueller", "muster", "oberer", "oesterle", "zeller"])
   })
 
-  it("sorts equal last names by first name, empty last names at the end", () => {
+  it("sorts equal last names by first name, without last name by the first name, no name at the end", () => {
     const list = [
-      member("noLast", {firstname: "Anna"}),
+      member("empty"),
+      member("noLast", {firstname: "Ida"}),
       member("maxHuber", {firstname: "Max", lastname: "Huber"}),
       member("undefinedLast", {firstname: "Bert", lastname: undefined}),
       member("annaHuber", {firstname: "Anna", lastname: "Huber"}),
     ]
-    expect(ids(sortMembers(list, "name"))).toEqual(["annaHuber", "maxHuber", "noLast", "undefinedLast"])
+    expect(ids(sortMembers(list, "name"))).toEqual(["undefinedLast", "annaHuber", "maxHuber", "noLast", "empty"])
+  })
+
+  // the list shows a member without a known private role as a company (MemberName), so it is sorted as one
+  it("sorts a member without a private role like a company", () => {
+    const list = [
+      member("noRole", {firstname: "Zach Energie", lastname: "Aigner", businessRole: undefined}),
+      member("berger", {firstname: "Eva", lastname: "Berger"}),
+    ]
+    expect(ids(sortMembers(list, "name"))).toEqual(["berger", "noRole"])
   })
 
   // platform#302: a company by its name (kept in firstname), between the private members, not at the end
@@ -238,15 +249,16 @@ describe("sortMembers: the other direction", () => {
     expect(sorted(list, "participantNumber")).toEqual(["n10", "n007", "n2", "none"])
   })
 
-  it("last names Z → A, equal last names by first name Z → A, empty last names still at the end", () => {
+  it("last names Z → A, equal last names by first name Z → A, no name still at the end", () => {
     const list = [
+      member("empty"),
       member("noLast", {firstname: "Anna"}),
       member("maxHuber", {firstname: "Max", lastname: "Huber"}),
       member("annaHuber", {firstname: "Anna", lastname: "Huber"}),
       member("oesterle", {lastname: "Österle"}),
       member("huberNoFirst", {lastname: "Huber"}),
     ]
-    expect(sorted(list, "name")).toEqual(["oesterle", "maxHuber", "annaHuber", "huberNoFirst", "noLast"])
+    expect(sorted(list, "name")).toEqual(["oesterle", "maxHuber", "annaHuber", "huberNoFirst", "noLast", "empty"])
   })
 
   it("companies and private members Z → A by name, a company without a name still at the end", () => {
