@@ -1,5 +1,6 @@
 import React, {FC, useRef, useState} from "react";
-import {IonButton, IonIcon, IonText, useIonToast} from "@ionic/react";
+import {IonButton, IonIcon, IonText} from "@ionic/react";
+import {useToasts} from "../../store/hook/useToasts";
 import {mailOutline} from "ionicons/icons";
 import {BillingRun} from "../../models/meteringpoint.model";
 import {reformatDateTimeStamp} from "../../util/Helper.util";
@@ -55,7 +56,7 @@ interface BillingSendButtonProps {
 const BillingSendButton: FC<BillingSendButtonProps> = ({tenant, run, documentCount}) => {
   const dispatcher = useAppDispatch()
   const confirm = useConfirm()
-  const [toaster] = useIonToast()
+  const toasts = useToasts()
   const state = sendMailState(run, documentCount)
   // from the click until billing answered: a double click opens one dialog and sends once
   const busy = useRef(false)
@@ -79,15 +80,13 @@ const BillingSendButton: FC<BillingSendButtonProps> = ({tenant, run, documentCou
     if (billingRunSendmail.rejected.match(result)) {
       // billing refuses e.g. a busy run (409) or one sent meanwhile from elsewhere: say so, with billing's reason
       // (web 261030-mm1: the result was ignored)
-      toaster({message: withReason("Der Mailversand ist fehlgeschlagen.", result.error.message), duration: 8000,
-        position: "bottom", color: "danger"})
+      toasts.error(withReason("Der Mailversand ist fehlgeschlagen.", result.error.message), 8000)
     }
     // once after the send: the button shows the state billing recorded (no polling)
     const reloaded = await dispatcher(fetchBillingRunById({tenant, billingRunId}))
     if (billingRunSendmail.fulfilled.match(result) && fetchBillingRunById.fulfilled.match(reloaded)
       && reloaded.payload.billingRun.mailStatus === "FAILED") {
-      toaster({message: "Der Mailversand ist fehlgeschlagen: Der Mailserver hat keine E-Mail bestätigt.", duration: 8000,
-        position: "bottom", color: "danger"})
+      toasts.error("Der Mailversand ist fehlgeschlagen: Der Mailserver hat keine E-Mail bestätigt.", 8000)
     }
   }
 

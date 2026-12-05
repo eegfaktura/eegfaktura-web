@@ -5,9 +5,9 @@ import {
   IonContent,
   IonInput,
   IonModal,
-  IonPage,
-  useIonToast
+  IonPage
 } from "@ionic/react";
+import {useToasts} from "../store/hook/useToasts";
 import InputFormComponent from "../components/form/InputForm.component";
 import {useAppDispatch, useAppSelector} from "../store";
 import {eegChanged, eegSelector, updateEegModel} from "../store/eeg";
@@ -63,7 +63,7 @@ const EegPage: FC = () => {
   const [pendingInterval, setPendingInterval] = useState<Eeg["settlementInterval"]>()
   // no closing by backdrop or Escape while the change is saved: its result must be seen
   const [savingInterval, setSavingInterval] = useState(false)
-  const [toaster] = useIonToast()
+  const toasts = useToasts()
   // the latest EEG for the dialog's dismiss handler, which may run after the store has the changed EEG
   const eegRef = useRef(eeg)
   eegRef.current = eeg
@@ -95,7 +95,7 @@ const EegPage: FC = () => {
       dispatcher(eegChanged({tenant, eeg: result.eeg}))
       const {period, message} = afterIntervalChange(result)
       dispatcher(setSelectedPeriod(period))
-      toaster({message, duration: 5000, position: "bottom"})
+      toasts.info(message, 5000)
     } else {
       // cancelled: the select shows the stored interval again
       setValue("settlementInterval", eegRef.current?.settlementInterval ?? "MONTHLY")

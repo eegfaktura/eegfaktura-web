@@ -4,14 +4,20 @@ import cn from "classnames";
 
 import "./ParticipantDetailsPane.compoenent.css"
 import {
-  IonButton, IonButtons, IonCard, IonChip,
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonChip,
   IonIcon,
   IonItem,
   IonLabel,
   IonTitle,
   IonToggle,
-  IonToolbar, useIonAlert, useIonModal, useIonToast
+  IonToolbar,
+  useIonAlert,
+  useIonModal
 } from "@ionic/react";
+import {useToasts} from "../../store/hook/useToasts";
 import {
   caretForwardOutline,
   documentTextOutline,
@@ -85,7 +91,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
       dispatcher(moveMeteringPoint({tenant: tenant.tenant, sParticipantId: selectedParticipant!.id, dParticipantId: value, meter: selectedMeter!}))
     });
 
-  const [toaster] = useIonToast();
+  const toasts = useToasts();
   const [participantAlert] = useIonAlert();
   const confirm = useConfirm()
 
@@ -142,13 +148,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
     }
   }
 
-  const presentToast = (message: string) => {
-    toaster({
-      message: message,
-      duration: 3500,
-      position: 'bottom'
-    });
-  };
+  const presentToast = (message: string) => toasts.info(message, 3500)
 
   function onWillDismiss(participant: EegParticipant, meters: Metering[], ev: CustomEvent<OverlayEventDetail<FormData>>) {
 
@@ -157,7 +157,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
       uploadActivationDocuments(f => Api.fileService.uploadContractDocuments(tenant!.tenant, participant.id, f), files)
         .then((uploadWarning) => {
           if (uploadWarning) {
-            toaster({message: uploadWarning, duration: 8000, position: 'top', color: "warning"})
+            toasts.warning(uploadWarning, 8000, {position: 'top'})
           }
           return dispatcher(confirmParticipant(
             {tenant: tenant!.tenant,
@@ -201,7 +201,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
     )
   }
 
-  const failedToast = (message: string) => toaster({message, duration: 4500, color: "danger"})
+  const failedToast = (message: string) => toasts.error(message, 4500)
 
   const onRemoveMeteringPoint = () => {
     if (selectedMeter && selectedParticipant) {
@@ -239,11 +239,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
           dispatcher(archiveParticipant({participant: sp, tenant: tenant!.tenant}))
             .unwrap()
             .catch(() => {
-              toaster({
-                message: 'Mitglied konnte nicht gelöscht werden. Bitte kontaktieren Sie Ihren Administrator.',
-                duration: 4500,
-                color: "danger"
-              })
+              toasts.error('Mitglied konnte nicht gelöscht werden. Bitte kontaktieren Sie Ihren Administrator.', 4500)
             })
         }
       },

@@ -4,7 +4,7 @@ import {clearErrorState, eegSelector, fetchEegModel, selectError, selectTenant} 
 import {useGroups, useRoles1, useTenants} from "./AuthProvider";
 import {clearRates, fetchRatesModel} from "../rate";
 import {fetchParticipantModel} from "../participant";
-import {useIonToast} from "@ionic/react";
+import {useToasts} from "./useToasts";
 import {ActiveTenant, Eeg} from "../../models/eeg.model";
 import {selectedPeriodSelector, setSelectedPeriod} from "../energy";
 import {Api} from "../../service";
@@ -48,7 +48,7 @@ export const EegProvider: FC<{ children: ReactNode }> = ({children}) => {
   const groups = useGroups();
   const roles = useRoles1()
 
-  const [toaster] = useIonToast()
+  const toasts = useToasts()
 
   const [getUser] = useLazyGetUserQuery()
   const selectUsersResult = userApi.endpoints.getUser.select()
@@ -62,14 +62,7 @@ export const EegProvider: FC<{ children: ReactNode }> = ({children}) => {
   const loadedTenant = useRef<string>()
 
   const errorToast = (message: string | undefined) => {
-    toaster({
-      message: message,
-      duration: 13500,
-      position: "bottom",
-      color: "danger",
-      buttons: [{text: "OK"}],
-      onDidDismiss: (e) => dispatch(clearErrorState())
-    });
+    toasts.error(message ?? "", 13500, {buttons: [{text: "OK"}], onDidDismiss: (e) => dispatch(clearErrorState())});
   };
 
   const activateTenant = (tenant: string) => {

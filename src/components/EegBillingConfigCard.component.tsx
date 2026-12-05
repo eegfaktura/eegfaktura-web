@@ -8,9 +8,9 @@ import {
     IonIcon,
     IonImg,
     IonLabel,
-    useIonPopover,
-    useIonToast
+    useIonPopover
 } from "@ionic/react";
+import {useToasts} from "../store/hook/useToasts";
 import {closeCircleOutline, imageOutline} from "ionicons/icons";
 import {useAppDispatch, useAppSelector} from "../store";
 import {billingConfigErrorSelector, billingConfigSelector} from "../store/billingConfig";
@@ -74,26 +74,11 @@ const EegBillingConfigCardComponent: FC = () => {
         }
     }
 
-    const [toaster] = useIonToast()
+    const toasts = useToasts()
     const confirm = useConfirm()
 
-    const errorToast = (message: string) => {
-        toaster({
-            message: message,
-            duration: 3500,
-            position: 'bottom',
-            color: "danger"
-        });
-    };
-
-    const succesToast = (message: string) => {
-        toaster({
-            message: message,
-            duration: 3500,
-            position: 'bottom',
-            color: "success"
-        });
-    };
+    const errorToast = (message: string) => toasts.error(message, 3500)
+    const succesToast = (message: string) => toasts.success(message, 3500)
 
     useEffect( () => {
         if (billingConfigErrorMessage) {

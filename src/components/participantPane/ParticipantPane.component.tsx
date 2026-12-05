@@ -15,10 +15,11 @@ import {
   IonToolbar,
   SearchbarInputEventDetail,
   useIonAlert,
-  useIonLoading, useIonModal,
-  useIonPopover,
-  useIonToast,
+  useIonLoading,
+  useIonModal,
+  useIonPopover
 } from "@ionic/react";
+import {useToasts} from "../../store/hook/useToasts";
 import {createPeriodIdentifier, SelectedPeriod,} from "../../models/energy.model";
 import ParticipantPeriodHeaderComponent from "./ParticipantPeriodHeader.component";
 import MemberComponent from "./Member.component";
@@ -146,7 +147,7 @@ const ParticipantPaneComponent: FC = () => {
 
   const {refresh} = useRefresh();
 
-  const [toaster] = useIonToast();
+  const toasts = useToasts();
 
   const {
     participants,
@@ -347,22 +348,9 @@ const ParticipantPaneComponent: FC = () => {
     writeActionFirst(first)
   }
 
-  const infoToast = (message: string) => {
-    toaster({
-      message: message,
-      duration: 3500,
-      position: "bottom",
-    })
-  }
+  const infoToast = (message: string) => toasts.info(message, 3500)
 
-  const errorToast = (message: string) => {
-    toaster({
-      message: message,
-      duration: 4500,
-      position: "bottom",
-      color: "danger",
-    });
-  };
+  const errorToast = (message: string) => toasts.error(message, 4500)
 
   const activateBilling = (c: boolean) => {
     if (c) {
@@ -536,7 +524,7 @@ const ParticipantPaneComponent: FC = () => {
         return exportMasterdataWithJoiningFees(
           () => Api.eegService.fetchJoiningFeeState(tenant),
           (state) => Api.eegService.exportMasterdata(tenant, state),
-          () => toaster({message: JOINING_FEE_EXPORT_WITHOUT_BILLING, duration: 6000, position: "bottom", color: "warning"}));
+          () => toasts.warning(JOINING_FEE_EXPORT_WITHOUT_BILLING, 6000));
       }
     }
   };

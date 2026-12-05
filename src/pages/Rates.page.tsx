@@ -10,9 +10,9 @@ import {
   IonMenuButton,
   IonPage,
   IonSearchbar,
-  IonToolbar,
-  useIonToast
+  IonToolbar
 } from "@ionic/react";
+import {useToasts} from "../store/hook/useToasts";
 import {EegTariff} from "../models/eeg.model";
 import cn from "classnames";
 
@@ -65,7 +65,7 @@ const RatesPage: FC = () => {
   })
   const {tenant} = useTenant()
 
-  const [showToast] = useIonToast();
+  const toasts = useToasts();
 
   const {setRateType} = useRateType()
 
@@ -96,11 +96,8 @@ const RatesPage: FC = () => {
     onSelect(newRate)
   }
 
-  const saveFailed = (e: {message?: string}) => showToast({
-    message: "Tarif konnte nicht gespeichert werden: " + (e?.message ?? "unbekannter Fehler"),
-    duration: 4500,
-    color: "danger",
-  })
+  const saveFailed = (e: {message?: string}) =>
+    toasts.error("Tarif konnte nicht gespeichert werden: " + (e?.message ?? "unbekannter Fehler"), 4500)
 
   const onSubmitRateChange = (rate: EegTariff) => {
     if (rate.id.length === 0) {
@@ -138,12 +135,7 @@ const RatesPage: FC = () => {
     var found = false;
     rates.forEach((r) => {
       if (r.name === rate.name) {
-        showToast({
-          message:
-            "Es existiert bereits ein Tarif mit diesem Namen. Bitte wählen Sie einen anderen Namen.",
-          duration: 4500,
-          color: "warning",
-        });
+        toasts.warning("Es existiert bereits ein Tarif mit diesem Namen. Bitte wählen Sie einen anderen Namen.", 4500);
         found = true;
       }
     });

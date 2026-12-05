@@ -8,9 +8,9 @@ import {
   IonMenuButton,
   IonPage,
   IonTitle,
-  IonToolbar,
-  useIonToast
+  IonToolbar
 } from "@ionic/react";
+import {useToasts} from "../store/hook/useToasts";
 
 
 import "./ParticipantRegister.page.scss"
@@ -90,7 +90,7 @@ const ParticipantRegisterPage: FC<RouteComponentProps> = ({history}) => {
     tariffId: '',
     meters: []} as EegParticipant
 
-  const [toaster] = useIonToast()
+  const toasts = useToasts()
   const formMethods = useForm<EegParticipant>({defaultValues: selectedParticipant, mode: "onBlur", reValidateMode: 'onChange'})
   const {reset, handleSubmit, setValue, formState: {dirtyFields, isDirty, isSubmitting}} = formMethods
   // set right before the navigation after a successful save, so the leave guard does not ask (261024-ca18)
@@ -117,11 +117,8 @@ const ParticipantRegisterPage: FC<RouteComponentProps> = ({history}) => {
         reset()
         history.replace("/page/participants")
       })
-      .catch((e) => toaster({
-        message: "Das Mitglied konnte nicht angelegt werden. Deine Eingaben bleiben erhalten."
-          + (e?.message ? ` (${e.message})` : ""),
-        color: "danger", position: "bottom", buttons: [{text: "OK"}],
-      }))
+      .catch((e) => toasts.error("Das Mitglied konnte nicht angelegt werden. Deine Eingaben bleiben erhalten."
+          + (e?.message ? ` (${e.message})` : ""), undefined, {buttons: [{text: "OK"}]}))
 
   const onAddMeter = (meter: Metering) => {
   }
@@ -130,8 +127,7 @@ const ParticipantRegisterPage: FC<RouteComponentProps> = ({history}) => {
     // the open metering point form holds input that is not in the member yet: registering would leave it out; and
     // every member needs at least one metering point, as the page says (platform#278)
     if (meterPaneDirty || data.meters.length === 0) {
-      toaster({message: meterPaneDirty ? METER_NOT_ADDED_MESSAGE : NO_METER_MESSAGE, duration: 6000,
-        position: "bottom", color: "warning"})
+      toasts.warning(meterPaneDirty ? METER_NOT_ADDED_MESSAGE : NO_METER_MESSAGE, 6000)
       return
     }
     data.residentAddress.type = "RESIDENCE"
