@@ -39,8 +39,8 @@ const PeriodSelectorElement: FC<PeriodSelectorElementProps> = ({periods, activeP
     let [endMonth, endYear] = yearMonth(periods.end)
 
     // months are 1-based here (DD.MM.YYYY), Date#getMonth() is 0-based
-    endYear = endYear ?? new Date().getFullYear()
-    endMonth = endMonth ?? new Date().getMonth() + 1
+    endYear = endYear || new Date().getFullYear()
+    endMonth = endMonth || new Date().getMonth() + 1
 
     const options = generatePeriodOptions(activePeriod.type, endMonth, endYear, beginMonth, beginYear)
 
