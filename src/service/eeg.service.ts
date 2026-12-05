@@ -73,10 +73,8 @@ export class EegService extends EegBaseService {
     super(authService);
   }
 
-  async fetchEeg(tenant: string, token?: string): Promise<Eeg> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async fetchEeg(tenant: string): Promise<Eeg> {
+    const token = await this.lookupToken()
     return await fetch(`${API_API_SERVER}/eeg`, {
       method: 'GET',
       headers: {
@@ -122,10 +120,8 @@ export class EegService extends EegBaseService {
     return this.handleErrors(response).then(res => res.json())
   }
 
-  async fetchRates(tenant: string, token?: string): Promise<EegTariff[]> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async fetchRates(tenant: string): Promise<EegTariff[]> {
+    const token = await this.lookupToken()
     return await fetch(`${API_API_SERVER}/eeg/tariff`, {
       method: 'GET',
       headers: {
@@ -216,10 +212,8 @@ export class EegService extends EegBaseService {
     }).then(this.handleErrors).then(res => res.json());
   }
 
-  async fetchBillingRun(tenant: string, clearingPeriodType: string, clearingPeriodIdentifier: string, token?: string): Promise<BillingRun[]> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async fetchBillingRun(tenant: string, clearingPeriodType: string, clearingPeriodIdentifier: string): Promise<BillingRun[]> {
+    const token = await this.lookupToken()
     return await fetch( `${BILLING_API_SERVER}/api/billingRuns/${tenant}/${clearingPeriodType}/${clearingPeriodIdentifier}`, {
       method: 'GET',
       headers: {
@@ -230,10 +224,8 @@ export class EegService extends EegBaseService {
     }).then(this.handleErrors).then(res => res.json());
   }
 
-  async fetchBillingRunById(tenant: string, billingRundId : string, token?: string): Promise<BillingRun> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async fetchBillingRunById(tenant: string, billingRundId : string): Promise<BillingRun> {
+    const token = await this.lookupToken()
     return await fetch( `${BILLING_API_SERVER}/api/billingRuns/${billingRundId}`, {
       method: 'GET',
       headers: {
@@ -367,10 +359,8 @@ export class EegService extends EegBaseService {
     }).then(this.handleErrors).then(res => res.blob());
   }
 
-  async exportBillingArchive(tenant: string, billingRunId : string, token? : string): Promise<boolean> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async exportBillingArchive(tenant: string, billingRunId : string): Promise<boolean> {
+    const token = await this.lookupToken()
     return await fetch(`${BILLING_API_SERVER}/api/billingRuns/${billingRunId}/billingDocuments/archive`, {
       method: 'GET',
       headers: {
@@ -379,10 +369,8 @@ export class EegService extends EegBaseService {
     }).then(this.handleErrors).then(res => this.handleDownload(res, billingRunId+".zip"));
   }
 
-  async exportBillingExcel(tenant: string, billingRunId : string, token? : string): Promise<boolean> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async exportBillingExcel(tenant: string, billingRunId : string): Promise<boolean> {
+    const token = await this.lookupToken()
     return await fetch(`${BILLING_API_SERVER}/api/billingRuns/${billingRunId}/billingDocuments/xlsx`, {
       method: 'GET',
       headers: {
@@ -391,10 +379,8 @@ export class EegService extends EegBaseService {
     }).then(this.handleErrors).then(res => this.handleDownload(res, billingRunId+".xlsx", tenant));
   }
 
-  async exportBillingExcelForSepa(tenant: string, billingRunId : string, token? : string): Promise<Response> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async exportBillingExcelForSepa(tenant: string, billingRunId : string): Promise<Response> {
+    const token = await this.lookupToken()
     return await fetch(`${BILLING_API_SERVER}/api/billingRuns/${billingRunId}/billingDocuments/xlsx`, {
       method: 'GET',
       headers: {
@@ -403,10 +389,8 @@ export class EegService extends EegBaseService {
     }).then(this.handleErrors);
   }
 
-  async billingRunSendmail(tenant: string, billingRunId : string, token? : string): Promise<boolean> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async billingRunSendmail(tenant: string, billingRunId : string): Promise<boolean> {
+    const token = await this.lookupToken()
     return await fetch(`${BILLING_API_SERVER}/api/billingRuns/${billingRunId}/billingDocuments/sendmail`, {
       method: 'GET',
       headers: {
@@ -415,10 +399,8 @@ export class EegService extends EegBaseService {
     }).then(sendmailRefusal).then(this.handleErrors).then(res => true);
   }
 
-  async fetchBillingConfigByTenantId(tenant: string, token?: string): Promise<BillingConfig>  {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async fetchBillingConfigByTenantId(tenant: string): Promise<BillingConfig>  {
+    const token = await this.lookupToken()
     return await fetch( `${BILLING_API_SERVER}/api/billingConfigs/tenant/${tenant}`, {
       method: 'GET',
       headers: {
@@ -429,10 +411,8 @@ export class EegService extends EegBaseService {
     }).then(this.handleErrors).then(res => res.json());
   }
 
-  async fetchBillingConfigById(billingConfigId: string, tenant : string, token?: string): Promise<BillingConfig> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async fetchBillingConfigById(billingConfigId: string, tenant : string): Promise<BillingConfig> {
+    const token = await this.lookupToken()
     return await fetch( `${BILLING_API_SERVER}/api/billingConfigs/${billingConfigId}`, {
       method: 'GET',
       headers: {
@@ -443,10 +423,8 @@ export class EegService extends EegBaseService {
     }).then(this.handleErrors).then(res => res.json());
   }
 
-  async createBillingConfig(tenant: string, token?: string): Promise<BillingConfig> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async createBillingConfig(tenant: string): Promise<BillingConfig> {
+    const token = await this.lookupToken()
     const result = fetch( `${BILLING_API_SERVER}/api/billingConfigs`, {
       method: 'POST',
       headers: {
@@ -461,15 +439,13 @@ export class EegService extends EegBaseService {
 
     return await result.then(
       data => {
-        return this.fetchBillingConfigById(data, tenant, token);
+        return this.fetchBillingConfigById(data, tenant);
       }
     )
   }
 
-  async updateBillingConfig(tenant: string, billingConfig: BillingConfig, token?: string): Promise<BillingConfig> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async updateBillingConfig(tenant: string, billingConfig: BillingConfig): Promise<BillingConfig> {
+    const token = await this.lookupToken()
 
     const result = await fetch( `${BILLING_API_SERVER}/api/billingConfigs/${billingConfig.id}`, {
       method: 'PUT',
@@ -484,7 +460,7 @@ export class EegService extends EegBaseService {
       body: JSON.stringify({...billingConfig, createCreditNotesForAllProducers: true})
     }).then(this.handleErrors).then(res => {});
 
-    return this.fetchBillingConfigById(billingConfig.id, tenant, token);
+    return this.fetchBillingConfigById(billingConfig.id, tenant);
 
   }
 
@@ -502,7 +478,7 @@ export class EegService extends EegBaseService {
       body: body
     }).then(this.handleErrors).then(res => {});
 
-    return this.fetchBillingConfigById(billingConfig.id, tenant, token);
+    return this.fetchBillingConfigById(billingConfig.id, tenant);
   }
 
   async deleteImageBillingConfig(tenant: string, billingConfig : BillingConfig, imageType: "logo" | "footer"): Promise<BillingConfig> {
@@ -516,7 +492,7 @@ export class EegService extends EegBaseService {
       }
     }).then(this.handleErrors).then(res => {});
 
-    return this.fetchBillingConfigById(billingConfig.id, tenant, token);
+    return this.fetchBillingConfigById(billingConfig.id, tenant);
   }
 
   async getImageBillingConfig(tenant: string, billingConfig : BillingConfig, imageType: "logo" | "footer"): Promise<Blob> {

@@ -7,9 +7,9 @@ import {Api} from "../../../service";
 
 export const fetchParticipantModel = createAsyncThunk(
   `${featureKey}/fetchParticipants`,
-  async (arg: { token?: string, tenant: string, period?: SelectedPeriod }) => {
-    const { token, tenant, period } = arg;
-    const result = await Api.participantService.fetchParicipants(tenant, token, period);
+  async (arg: { tenant: string, period?: SelectedPeriod }) => {
+    const { tenant, period } = arg;
+    const result = await Api.participantService.fetchParicipants(tenant, period);
     return { participants: result };
   }
 )

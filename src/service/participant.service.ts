@@ -45,10 +45,8 @@ export class ParticipantService extends BaseService {
 
   }
 
-  async fetchParicipants(tenant: string, token?: string, period?: SelectedPeriod): Promise<EegParticipant[]> {
-    if (!token) {
-      token = await this.lookupToken()
-    }
+  async fetchParicipants(tenant: string, period?: SelectedPeriod): Promise<EegParticipant[]> {
+    const token = await this.lookupToken()
     let url = "participant"
     if (period) {
       url += `?type=${period.type}&year=${period.year}&segment=${period.segment}`

@@ -39,7 +39,7 @@ describe("EegProvider: tariffs after the EEG load, for every community (platform
 
   it("loads the tariffs for P2P as well (platform#255), and again after a switch", async () => {
     renderWithProviders(<EegProvider><SwitchButton to="RC100100"/></EegProvider>)
-    await waitFor(() => expect(fetchRates).toHaveBeenCalledWith("PP100100", undefined))
+    await waitFor(() => expect(fetchRates).toHaveBeenCalledWith("PP100100"))
 
     fireEvent.click(screen.getByText("wechseln"))
     await waitFor(() => expect(fetchRates).toHaveBeenCalledTimes(2))
@@ -54,7 +54,7 @@ describe("EegProvider: tariffs after the EEG load, for every community (platform
     fetchEeg.mockImplementation(async (tenant: string) => { throw new Error(`Bad Gateway ${tenant}`) })
     fetchRates.mockImplementation(() => new Promise(() => undefined))  // C's tariffs still on their way
     fireEvent.click(screen.getByText("wechseln"))
-    await waitFor(() => expect(fetchRates).toHaveBeenCalledWith("RC300300", undefined))
+    await waitFor(() => expect(fetchRates).toHaveBeenCalledWith("RC300300"))
     expect(ratesSelector(r.store.getState())).toEqual([])
   })
 
@@ -64,10 +64,10 @@ describe("EegProvider: tariffs after the EEG load, for every community (platform
     fetchEeg.mockImplementation((tenant: string) =>
       tenant === "RC100100" ? new Promise(r => { answerA = r }) : Promise.resolve(eegOf(tenant)))
     renderWithProviders(<EegProvider><SwitchButton to="RC200200"/></EegProvider>)
-    await waitFor(() => expect(fetchEeg).toHaveBeenCalledWith("RC100100", undefined))
+    await waitFor(() => expect(fetchEeg).toHaveBeenCalledWith("RC100100"))
 
     fireEvent.click(screen.getByText("wechseln"))
-    await waitFor(() => expect(fetchRates).toHaveBeenCalledWith("RC200200", undefined))
+    await waitFor(() => expect(fetchRates).toHaveBeenCalledWith("RC200200"))
     await act(async () => { answerA(eegOf("RC100100")) })
     await flush()
     expect(fetchRates.mock.calls.map(c => c[0])).toEqual(["RC200200"])

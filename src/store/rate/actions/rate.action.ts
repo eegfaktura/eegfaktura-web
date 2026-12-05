@@ -5,9 +5,9 @@ import {Api} from "../../../service";
 
 export const fetchRatesModel = createAsyncThunk(
   `${featureKey}/fetch`,
-  async (arg: { token?: string, tenant: string }) => {
-    const { token, tenant } = arg;
-    const result = await Api.eegService.fetchRates(tenant, token);
+  async (arg: { tenant: string }) => {
+    const { tenant } = arg;
+    const result = await Api.eegService.fetchRates(tenant);
     return { rates: result };
   }
 )
