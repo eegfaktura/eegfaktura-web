@@ -1,7 +1,7 @@
 import React from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {act} from "@testing-library/react";
-import {renderWithProviders} from "../../test-utils";
+import {} from "@testing-library/react";
+import {renderWithProviders, flush} from "../../test-utils";
 import {EegContext, EegState} from "../../../store/hook/Eeg.provider";
 import {PieSeriesType} from "../../../pages/Dashboard.page";
 import {SelectedPeriod} from "../../../models/energy.model";
@@ -23,7 +23,6 @@ import DashboardLayoutComponent from "../../../components/dashboard/DashboardLay
 const eegContext = {tenant: "RC100100", eeg: {communityId: "AT00999900000RC100100000000000001", rcNumber: "RC100100"},
   isFetching: false, getTenants: () => []} as unknown as EegState
 const series = {name: "", value: 0, fill: ""} as PieSeriesType
-const flush = () => act(async () => { await new Promise(r => setTimeout(r, 0)) })
 const OCT: SelectedPeriod = {type: "YM", year: 2026, segment: 10}
 const NOV: SelectedPeriod = {type: "YM", year: 2026, segment: 11}
 

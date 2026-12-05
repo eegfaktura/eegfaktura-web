@@ -1,5 +1,5 @@
 
-import {render, RenderOptions} from "@testing-library/react";
+import {act, render, RenderOptions} from "@testing-library/react";
 import {configureStore} from "@reduxjs/toolkit";
 import {AppStore, reducer} from "../store";
 import React, {PropsWithChildren} from "react";
@@ -66,3 +66,6 @@ export const stubApi = (services: Partial<typeof Api>) => {
     for (const key of Object.keys(services) as (keyof typeof Api)[]) (Api as any)[key] = former[key]
   })
 }
+
+/** Lets pending promises and timers of 0 ms run, inside act (answers of stubbed services, effects). */
+export const flush = () => act(async () => { await new Promise(r => setTimeout(r, 0)) })

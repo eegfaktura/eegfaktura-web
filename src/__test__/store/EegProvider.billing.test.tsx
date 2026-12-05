@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, screen, waitFor} from "@testing-library/react";
 import React, {useContext} from "react";
-import {renderWithProviders, stubApi} from "../test-utils";
+import {renderWithProviders, stubApi, flush} from "../test-utils";
 import {Api} from "../../service";
 
 // one list for every render: a new array would activate the community again on each render
@@ -25,7 +25,6 @@ const SwitchButton = ({to}: {to: string}) => {
   const {setTenant} = useContext(EegContext)
   return <button onClick={() => setTenant(to)}>wechseln</button>
 }
-const flush = () => act(async () => { await new Promise(r => setTimeout(r, 0)) })
 
 describe("EegProvider: tariffs after the EEG load, for every community (platform#255)", () => {
   beforeEach(() => {

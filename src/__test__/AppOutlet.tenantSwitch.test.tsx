@@ -4,7 +4,7 @@ import React, {FC, ReactNode} from "react";
 import {IonApp, IonContent, IonPage} from "@ionic/react";
 import {IonReactRouter} from "@ionic/react-router";
 import {useHistory} from "react-router-dom";
-import {renderWithProviders} from "./test-utils";
+import {renderWithProviders, flush} from "./test-utils";
 import "../util/I18n";
 
 // the pages that show the load state are real; their heavy panes and the other pages are not
@@ -60,9 +60,8 @@ const commit = async (entering: HTMLElement) => {
   entering.classList.remove("ion-page-invisible", "ion-page-hidden")
   return true
 }
-const settle = async () => { await act(async () => { await new Promise(r => setTimeout(r, 0)) }) }
 // the menu navigates with routerDirection "none"
-const go = async (path: string) => { await act(async () => { history.push(path, {direction: "none"}) }); await settle() }
+const go = async (path: string) => { await act(async () => { history.push(path, {direction: "none"}) }); await flush() }
 const visiblePages = () => [...document.querySelectorAll("ion-router-outlet > .ion-page")]
   .filter(el => !el.classList.contains("ion-page-hidden") && !el.classList.contains("ion-page-invisible"))
 
@@ -113,9 +112,9 @@ describe("the outlet shows the page of the URL after the EEG reloads (platform#2
       store.dispatch(selectTenant("TE100300"))
       store.dispatch(fetchEegModel.pending("r2", {tenant: "TE100300"}))
     })
-    await settle()
+    await flush()
     await act(async () => { store.dispatch(fetchEegModel.fulfilled({eeg: eegOf("TE100300")}, "r2", {tenant: "TE100300"})) })
-    await settle()
+    await flush()
     expectShown("/page/participants")
     await expectMenuWorks()
   })
@@ -123,13 +122,13 @@ describe("the outlet shows the page of the URL after the EEG reloads (platform#2
   it("after a failed load and \"Erneut versuchen\"", async () => {
     const store = await start()
     await act(async () => { store.dispatch(fetchEegModel.rejected(new Error("Bad Gateway"), "r2", {tenant: "TE100200"})) })
-    await settle()
+    await flush()
     expect(visiblePages()[0]?.textContent).toContain("Erneut versuchen")
     await act(async () => {
       store.dispatch(fetchEegModel.pending("r3", {tenant: "TE100200"}))
       store.dispatch(fetchEegModel.fulfilled({eeg: eegOf("TE100200")}, "r3", {tenant: "TE100200"}))
     })
-    await settle()
+    await flush()
     expectShown("/page/participants")
     await expectMenuWorks()
   })

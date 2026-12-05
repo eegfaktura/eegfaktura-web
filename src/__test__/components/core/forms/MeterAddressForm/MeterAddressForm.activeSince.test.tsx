@@ -10,7 +10,7 @@ import MeterAddressFormElement from "../../../../../components/core/forms/MeterA
 import {EegContext, EegState} from "../../../../../store/hook/Eeg.provider";
 import {Metering} from "../../../../../models/meteringpoint.model";
 import {registrationDateError} from "../../../../../components/form/useRegistrationWindow.hook";
-import {stubApi} from "../../../../test-utils";
+import {stubApi, flush} from "../../../../test-utils";
 
 // platform#272: „Aktiv ab“ of an online community is the requested day until the grid operator reports the activation
 
@@ -46,7 +46,6 @@ const setup = (online: boolean, processState: string | undefined, registeredSinc
   const field = () => r.container.querySelector("ion-input[label^='Aktiv ab']") as HTMLIonInputElement
   return {...r, field, form: () => form}
 }
-const flush = () => act(async () => { await new Promise(r => setTimeout(r, 0)) })
 
 describe("„Aktiv ab“ per state of the metering point", () => {
   it.each([
