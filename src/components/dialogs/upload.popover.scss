@@ -4,6 +4,14 @@
   --width: 350px;
 }
 
+// the label of the details checkbox in the narrow export popover wraps instead of being cut off with „…“ (Ionic sets
+// nowrap + ellipsis on the label part), as in the member sort popover
+.export-details-checkbox::part(label) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
 .react-datepicker__input-container > input {
   width: 100%;
 }
