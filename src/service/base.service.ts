@@ -36,14 +36,6 @@ export const handleUnauthorized = async (authService: AuthService): Promise<neve
   throw new Error(SESSION_EXPIRED)
 }
 
-// An error answer of a service: the message is what is shown, the status lets a caller tell the cases apart.
-export class ApiError extends Error {
-  constructor(public readonly status: number, message: string) {
-    super(message)
-    this.name = "ApiError"
-  }
-}
-
 class EegBaseService {
 
   public constructor(private authService: AuthService) {
@@ -59,7 +51,7 @@ class EegBaseService {
     return {'Authorization': `Bearer ${token}`, "X-Tenant": tenant}
   }
 
-  // The JSON request every service call shares: send, turn an error answer into an ApiError, read the body.
+  // The JSON request every service call shares: send, turn an error answer into an Error, read the body.
   protected requestJson<T = any>(url: string, init: RequestInit): Promise<T> {
     return fetch(url, init).then(this.handleErrors).then(res => res.json())
   }
@@ -84,14 +76,14 @@ class EegBaseService {
           if (isErrorResponse(errorBody) && typeof errorBody.error === "string") {
             // energystore ({"error": "<text>"}) and Spring ({"error": "<reason phrase>", ...}): the text itself,
             // not the code lookup, which made "E_undefined_undefined" of it
-            throw new ApiError(response.status, errorBody.error || response.statusText || "Error while fetching data!");
+            throw new Error(errorBody.error || response.statusText || "Error while fetching data!");
           } else if (isErrorResponse(errorBody)) {
-            throw new ApiError(response.status, determineErrTxt(new ErrorResponse(errorBody.error)));
+            throw new Error(determineErrTxt(new ErrorResponse(errorBody.error)));
           } else {
             if (!response || !response.statusText) {
-              throw new ApiError(response.status, "Error while fetching data!")
+              throw new Error("Error while fetching data!")
             }
-            throw new ApiError(response.status, response.statusText)
+            throw new Error(response.statusText)
           }
       }
     }
