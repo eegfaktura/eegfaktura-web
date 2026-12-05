@@ -3,7 +3,7 @@ import {IonButton, IonItem} from "@ionic/react";
 import moment from "moment";
 import InputForm from "../form/InputForm.component";
 import {useForm} from "react-hook-form";
-import {Metering} from "../../models/meteringpoint.model";
+import {Metering, REQUESTED_STATES} from "../../models/meteringpoint.model";
 import {EdaProcess, Eeg} from "../../models/eeg.model";
 import {EegParticipant} from "../../models/members.model";
 import CorePageTemplate from "../core/CorePage.template";
@@ -19,7 +19,7 @@ import {useProcessFeedback} from "./useProcessFeedback";
 import {useConfirm} from "../core/useConfirm";
 import {registerSummary} from "./ProcessConfirm.functions";
 import DatePickerFormElement from "../form/DatePickerForm.element";
-import {REQUESTED_STATES, tomorrow, useRegistrationDateRule} from "../form/useRegistrationWindow.hook";
+import {tomorrow, useRegistrationDateRule} from "../form/useRegistrationWindow.hook";
 
 interface ProcessValues {
   communityId: string | undefined

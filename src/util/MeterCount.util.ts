@@ -1,5 +1,5 @@
 import {EegParticipant} from "../models/members.model";
-import {Metering} from "../models/meteringpoint.model";
+import {Metering, REGISTERING_STATES} from "../models/meteringpoint.model";
 import {entryRank} from "../components/notification/EnergyRequestSummary.functions";
 
 // Metering points counted once per metering point number (platform#211): after an owner change two participations
@@ -33,8 +33,7 @@ export const countMeters = (participants: EegParticipant[], tariffIds: string[])
 }
 
 // a registration is running (the rule of memberActivity in MemberActivity.util)
-const REGISTERING: string[] = ['NEW', 'INIT', 'PENDING', 'APPROVED']
-const inUse = (m: Metering) => m.status === 'ACTIVE' || (m.status !== 'INACTIVE' && REGISTERING.includes(m.processState))
+const inUse = (m: Metering) => m.status === 'ACTIVE' || (m.status !== 'INACTIVE' && REGISTERING_STATES.includes(m.processState))
 
 // The dashboard's „Übersicht EEG“ in today's state over all members: the metering points active today, each number
 // once with direction and tariff of its active participation (countMeters), and the ones being registered that are

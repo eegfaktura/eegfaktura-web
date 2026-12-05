@@ -7,6 +7,10 @@ export interface ParticipantState {
 
 export type MeteringStateType = "INIT" | "ACTIVE" | "INACTIVE"
 export type MeteringProcessStateType = "NEW" | "INIT" | "PENDING" | "APPROVED" | "ACTIVE" | "INACTIVE" | "REJECTED" | "REVOKED" | "INVALID"
+// the registration is on its way: requested at the grid operator, not yet answered
+export const REQUESTED_STATES: string[] = ["INIT", "PENDING", "APPROVED"]
+// a registration is running: not yet sent (NEW) or requested
+export const REGISTERING_STATES: string[] = ["NEW", ...REQUESTED_STATES]
 export type MeterDirectionType = "GENERATION" | "CONSUMPTION"
 
 // type MapMeterType<PropType> =

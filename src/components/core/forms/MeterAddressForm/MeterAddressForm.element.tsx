@@ -1,6 +1,6 @@
 import React, {FC, useEffect, useState} from "react";
 import {useFormContext} from "react-hook-form";
-import {Metering} from "../../../../models/meteringpoint.model";
+import {Metering, REQUESTED_STATES} from "../../../../models/meteringpoint.model";
 import {EegParticipant} from "../../../../models/members.model";
 import {IonList, IonListHeader} from "@ionic/react";
 import CheckboxComponent from "../../../form/Checkbox.component";
@@ -10,7 +10,7 @@ import {useAccessGroups, useTenant} from "../../../../store/hook/Eeg.provider";
 
 import DatePickerFormElement from "../../../form/DatePickerForm.element";
 import {useLocale} from "../../../../store/hook/useLocale";
-import {REQUESTED_STATES, useRegistrationDateRule} from "../../../form/useRegistrationWindow.hook";
+import {useRegistrationDateRule} from "../../../form/useRegistrationWindow.hook";
 
 interface MeterAddressFormElementProps {
   participant?: EegParticipant

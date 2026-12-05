@@ -1,4 +1,4 @@
-import {Metering, MeteringEnergyGroupType, ParticipantBillType} from "../../models/meteringpoint.model";
+import {Metering, MeteringEnergyGroupType, ParticipantBillType, REGISTERING_STATES} from "../../models/meteringpoint.model";
 import {EegParticipant} from "../../models/members.model";
 import {meteringEnergyGroup1} from "../../store/energy";
 import {store} from "../../store";
@@ -155,9 +155,6 @@ export const buildBillingAllocations = async (entries: BilledEntry[], participan
   return allocations
 }
 
-const inRegistration = (m: Metering) =>
-  m.processState === 'NEW' || m.processState === 'INIT' || m.processState === 'PENDING' || m.processState === 'APPROVED'
-
 /**
  * List view only: adds the metering points with an open problem (rejected, invalid, revoked registration) or a
  * registration in progress that the period filter dropped, e.g. a re-registration after leaving (it keeps the old
@@ -167,7 +164,7 @@ const inRegistration = (m: Metering) =>
 export const withOpenProblems = (periodParticipants: EegParticipant[], allParticipants: EegParticipant[]) =>
   periodParticipants.map(p => {
     const extra = (allParticipants.find(a => a.id === p.id)?.meters ?? [])
-      .filter(m => (hasOpenProblem(m) || inRegistration(m)) && !p.meters.some(x => x.meteringPoint === m.meteringPoint))
+      .filter(m => (hasOpenProblem(m) || REGISTERING_STATES.includes(m.processState)) && !p.meters.some(x => x.meteringPoint === m.meteringPoint))
     return extra.length > 0 ? {...p, meters: [...p.meters, ...extra]} : p
   })
 
