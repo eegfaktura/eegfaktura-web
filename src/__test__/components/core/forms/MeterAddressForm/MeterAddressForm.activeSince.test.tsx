@@ -165,3 +165,14 @@ describe("registrationDateError", () => {
     expect(registrationDateError("2026-11-28", {from: new Date(2026, 10, 29)})).toBe("before")
   })
 })
+
+describe("„Aktiv ab“ bound to participantState.activeSince", () => {
+  it("shows the error of its own field, not the one of registeredSince", async () => {
+    const {form, container} = setup(false, "ACTIVE")
+    await flush()
+    await act(async () => { form().setError("registeredSince", {type: "validate", message: "registeredSince error"}) })
+    expect(container.querySelector(".error-line")).toBeNull()
+    await act(async () => { form().setError("participantState.activeSince", {type: "validate", message: "activeSince error"}) })
+    expect(container.querySelector(".error-line")?.textContent).toBe("activeSince error")
+  })
+})

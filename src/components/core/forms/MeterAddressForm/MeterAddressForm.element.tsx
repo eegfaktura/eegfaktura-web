@@ -129,7 +129,7 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
                                  maxDate={choosable ? registrationWindow.to : undefined}
                                  hint={choosable ? hint : undefined}/> :
           <DatePickerFormElement key="activeSince" control={control} name={"participantState.activeSince"} label={activeSinceLabel}
-                                 placeholder={t("date")} error={errors?.registeredSince} onChangeDate={_onChange}
+                                 placeholder={t("date")} error={errors?.participantState?.activeSince} onChangeDate={_onChange}
                                  disabled={reported}/>
       }
       {/*}*/}
