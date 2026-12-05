@@ -10,7 +10,7 @@ import {clearEnergyState, fetchEnergyReportV2, selectedPeriodSelector} from "../
 import {MeterReport, ParticipantReport, SelectedPeriod} from "../../models/energy.model";
 import {isEEGFetching, useTenant} from "./Eeg.provider";
 import {filterActiveParticipantAndMeter} from "../../util/FilterHelper.unit";
-import {getPeriodDates} from "../../util/FilterHelper";
+import {periodRange} from "../../util/Helper.util";
 import participants from "../../pages/Participants";
 import {useConfirmDiscard, useReportDirty} from "../../components/core/UnsavedChangesGuard.component";
 
@@ -84,7 +84,7 @@ const ParticipantProvider: FC<{children: ReactNode}> = ({children}) => {
   // the members active in the selected period, derived from the store (empty after a community switch, 261024-ca13)
   const activeParticipants = useMemo(() => {
     if (!activePeriod || !allParticipants) return []
-    const [start, end] = getPeriodDates(activePeriod)
+    const [start, end] = periodRange(activePeriod)
     return filterActiveParticipantAndMeter(allParticipants, start, end)
   }, [allParticipants, activePeriod])
 

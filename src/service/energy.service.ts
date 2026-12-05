@@ -14,7 +14,7 @@ import {reportDateGraphqlQuery, uploadEnergyGraphqlMutation} from "./graphql-que
 import {ExcelReportRequest} from "../models/reports.model";
 import {ActiveTenant} from "../models/eeg.model";
 import {BillingCheckRequest, BillingCheckResponse} from "../models/billingCheck.model";
-import {seasonRange} from "../util/Helper.util";
+import {periodRange} from "../util/Helper.util";
 
 const NO_ENERGY_DATA_YET = "Record doesn't exist"
 
@@ -81,24 +81,6 @@ export class EnergyService extends BaseService {
   }
   async fetchIntraDayReportV2(tenant: ActiveTenant, selectedPeroid: SelectedPeriod): Promise<SummaryReportData[]> {
     const token = await this.lookupToken()
-
-    // const calcStartEndTime = (selectedPeroid: SelectedPeriod) => {
-    //   const year = selectedPeroid.year
-    //   const segment = selectedPeroid.segment
-    //   const type = selectedPeroid.type
-    //   switch (type) {
-    //     case "YM":
-    //       return {start: new Date(year, segment - 1).getTime(), end: new Date(year, segment, 0).getTime()}
-    //     case "YQ":
-    //       return {start: new Date(year, (segment * 3) - 3).getTime(), end: new Date(year, (segment * 3), 0).getTime()}
-    //     case "YH":
-    //       return {start: new Date(year, (segment * 6) - 6).getTime(), end: new Date(year, (segment * 6), 0).getTime()}
-    //     default:
-    //       return {start: new Date(year, 0).getTime(), end: new Date(year, 11, 31).getTime()}
-    //   }
-    //   throw new Error("wrong period type. Expected [Y, YH, YQ, YM]. Got " + type)
-    // }
-
     return await fetch(`${ENERGY_API_SERVER}/eeg/v2/${tenant.ecId}/intra-day-report`, {
       method: 'POST',
       headers: {
@@ -264,23 +246,8 @@ export class EnergyService extends BaseService {
   }
 
   calcStartEndTime(selectedPeroid: SelectedPeriod): {start: number, end: number} {
-    const year = selectedPeroid.year
-    const segment = selectedPeroid.segment
-    const type = selectedPeroid.type
-    switch (type) {
-      case "YM":
-        return {start: new Date(year, segment - 1).getTime(), end: new Date(year, segment, 0).getTime()}
-      case "YQ":
-        return {start: new Date(year, (segment * 3) - 3).getTime(), end: new Date(year, (segment * 3), 0).getTime()}
-      case "YH":
-        return {start: new Date(year, (segment * 6) - 6).getTime(), end: new Date(year, (segment * 6), 0).getTime()}
-      case "YS": {   // summer 01.04.–30.09., winter 01.10.–31.03. of the next year (platform#258)
-        const r = seasonRange(selectedPeroid)
-        return {start: new Date(r.startYear, r.startMonth - 1).getTime(), end: new Date(r.endYear, r.endMonth, 0).getTime()}
-      }
-      default:
-        return {start: new Date(year, 0).getTime(), end: new Date(year, 11, 31).getTime()}
-    }
+    const [start, end] = periodRange(selectedPeroid)
+    return {start: start.getTime(), end: end.getTime()}
   }
 }
 

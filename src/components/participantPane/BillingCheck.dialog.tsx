@@ -22,7 +22,7 @@ import {formatDate, formatDateTime} from "../../util/DateFormat.util";
 import {EegParticipant} from "../../models/members.model";
 import {ActiveTenant, EegTariff} from "../../models/eeg.model";
 import {SelectedPeriod} from "../../models/energy.model";
-import {getPeriodDates} from "../../util/FilterHelper";
+import {periodRange} from "../../util/Helper.util";
 import {Api} from "../../service";
 import {
   activeMetersInPeriod,
@@ -108,7 +108,7 @@ export const BillingCheckDialog: FC<{
   onDismiss: (data?: any, role?: string) => void,
 }> = ({mode, tenant, period, participants, rates, onDismiss}) => {
   const [overview, setOverview] = useState<BillingCheckOverview | undefined>()
-  const [start, end] = getPeriodDates(period) as [Date, Date]
+  const [start, end] = periodRange(period)
 
   useEffect(() => {
     const meters = activeMetersInPeriod(participants, start, end)
