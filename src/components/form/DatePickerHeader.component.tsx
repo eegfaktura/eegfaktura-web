@@ -1,5 +1,5 @@
 import {ReactDatePickerCustomHeaderProps} from "react-datepicker";
-import {MONTH_NAMES} from "../../util/DateFormat.util";
+import {MONTH_NAMES} from "../../util/MonthNames.util";
 
 import "./DatePicker.theme.scss"
 

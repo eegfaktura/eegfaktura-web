@@ -12,9 +12,6 @@ export const formatDate = (d: DateInput): string => moment(d).format("DD.MM.YYYY
 
 export const formatDateTime = (d: DateInput): string => moment(d).format("DD.MM.YYYY HH:mm")
 
-// Month names of the date picker's header and of the settlement periods ("Jänner" … "Dezember").
-export const MONTH_NAMES = Array.from({length: 12}, (_, i) => deAT.localize!.month(i) as string)
-
 // react-datepicker: Austrian German month and weekday names, week starts on Monday, and the field shows and reads
 // "28.10.2026" instead of "October 28, 2026". strictParsing: a typed "05.13.2026" is rejected instead of being read
 // by the Date fallback as 13 May. Typed days and months may omit the leading zero ("1.2.2026", "01.2.2026"); the
