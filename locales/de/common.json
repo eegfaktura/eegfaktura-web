@@ -322,6 +322,7 @@
     "status_text_PENDING": "Zustimmung des Mitglieds noch ausstehend.",
     "status_text_APPROVED": "Abschlussmeldung vom Netzbetreiber noch ausstehend.",
     "status_text_REJECTED": "Zählpunkt wurde vom Netzbetreiber abgewiesen.",
+    "status_text_REJECTED_203": "Die Anmeldung wurde abgebrochen.",
     "status_text_REVOKED": "Zählpunkt wurde vom Netzbetreiber aufgehoben.",
     "status_text_INVALID": "Zählpunkt wurde vom Netzbetreiber nicht angenommen.",
     "status_text_INACTIVE": "Zählpunkt INAKTIV.",

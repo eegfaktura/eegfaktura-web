@@ -20,6 +20,13 @@ describe("processStateText", () => {
     expect(processStateText(t, "ARCHIVED")).toBe("Zählpunkt wurde archiviert.")
   })
 
+  it("shows no rejection by the grid operator for code 203, but for other codes", () => {
+    expect(processStateText(t, "REJECTED", 203)).toBe("Die Anmeldung wurde abgebrochen.")
+    expect(processStateText(t, "REJECTED", 196)).toBe("Zählpunkt wurde vom Netzbetreiber abgewiesen.")
+    expect(processStateText(t, "REJECTED")).toBe("Zählpunkt wurde vom Netzbetreiber abgewiesen.")
+    expect(processStateText(t, "INVALID", 203)).toBe("Zählpunkt wurde vom Netzbetreiber nicht angenommen.")
+  })
+
   it("shows a readable fallback instead of the raw key for an unknown state", () => {
     expect(processStateText(t, "SOMETHING")).toBe("Zählpunkt-Status SOMETHING.")
   })

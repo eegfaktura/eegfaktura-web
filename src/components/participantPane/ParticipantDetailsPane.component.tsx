@@ -174,7 +174,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
   const meterStatusText = (meter: Metering) => {
     return (
       <div>
-        <span>{processStateText(t, meter.processState)}</span>
+        <span>{processStateText(t, meter.processState, meter.statusCode)}</span>
         {hasStatusCode(meter) && <span> <strong>{t(`meter.status_code_${meter.statusCode}`)}</strong></span>}
       </div>
     )
