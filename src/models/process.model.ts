@@ -91,9 +91,9 @@ export class EdaResponseCode {
       case 196:
         return "Teilnahme-Limit wird überschritten"
       case 203:
-        return "Zustimmung wurde entzogen"
+        return "Das Mitglied hat die Zustimmung im Netzbetreiber-Portal entzogen."
       case 204:
-        return "Für ZP ist derzeit keine ausreichend stabile Kommunikation möglich"
+        return "Für den Zählpunkt ist derzeit keine ausreichend stabile Kommunikation möglich."
     }
     return code.toString()
   }

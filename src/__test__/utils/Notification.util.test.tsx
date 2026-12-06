@@ -51,12 +51,23 @@ describe("buildNotificationText — ABBRUCH_ECON / ABBRUCH_ECOF", () => {
     ({message: new Message({type, meteringPoints: ["AT001", "AT002"], responseCodes})})
 
   it.each([
-    ["ABBRUCH_ECON", "Zustimmung wurde entzogen"],
-    ["ABBRUCH_ECON", "Für ZP ist derzeit keine ausreichend stabile Kommunikation möglich"],
-    ["ABBRUCH_ECOF", "Zustimmung wurde entzogen"],
+    ["ABBRUCH_ECON", "Das Mitglied hat die Zustimmung im Netzbetreiber-Portal entzogen"],
+    ["ABBRUCH_ECON", "Für den Zählpunkt ist derzeit keine ausreichend stabile Kommunikation möglich"],
+    ["ABBRUCH_ECOF", "Das Mitglied hat die Zustimmung im Netzbetreiber-Portal entzogen"],
   ])("shows the metering points and the reason of %s: %s", (type, reason) => {
     expect(text(abort(type, [reason])))
-      .toBe(`Die Anmeldung der Zählpunkte AT001, AT002 wurde vom Netzbetreiber abgebrochen. (${reason})`)
+      .toBe(`Die Anmeldung der Zählpunkte AT001, AT002 wurde abgebrochen. (${reason})`)
+  })
+
+  it("shows no empty brackets without a reason", () => {
+    expect(text(abort("ABBRUCH_ECON", ["-"]))).toBe("Die Anmeldung der Zählpunkte AT001, AT002 wurde abgebrochen.")
+  })
+})
+
+describe("buildNotificationText — ABLEHNUNG_ECOF", () => {
+  it("shows the metering points and the reason of the offline rejection", () => {
+    const n = {message: new Message({type: "ABLEHNUNG_ECOF", meteringPoints: ["AT001"], responseCodes: ["Zählpunkt nicht gefunden"]})}
+    expect(text(n)).toBe("Für die Zählpunkte AT001 wurde die Anmeldung abgelehnt. (Zählpunkt nicht gefunden)")
   })
 })
 
