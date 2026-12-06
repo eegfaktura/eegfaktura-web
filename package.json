@@ -66,7 +66,7 @@
     "eslint-plugin-react": "^7.32.2",
     "jsdom": "^22.1.0",
     "sass": "^1.69.5",
-    "terser": "^5.4.0",
+    "terser": "^5.51.3",
     "typescript": "^5.1.6",
     "vite": "^6.4.5",
     "vite-plugin-i18next-loader": "^2.0.12",
