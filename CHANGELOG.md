@@ -18,6 +18,11 @@ this changelog highlights the changes relevant for overview and operations.
   leftovers of the input components (-8); one `requestJson` helper in the base service (-1);
   a fixed sleep in a test replaced by `waitFor` (-23).
 
+### Security
+- **Dependencies: Dependabot alerts closed by pnpm overrides** (no major jump): cross-spawn 7.0.6 → 7.1.1 (#143, #145, #146),
+  terser 5.34.1 → 5.51.3 (#142, replaces PR #338), yaml 1.10.2 → 1.10.3 (#48), @babel/runtime 7.25.7 → 7.26.10 (#14),
+  @tootallnate/once 2.0.0 → 2.0.1 (#65). glob 7.2.3 (development only, fix in 14.x only) and i18next are not changed.
+
 ### Fixed
 - **Aborted registration (ABBRUCH_ECON / ABBRUCH_ECOF) shows a text and the reason** (eda-xp 261205-mm4,
   eegfaktura-backend#191): the notification card was empty; it now names the metering points and the reason. Codes
