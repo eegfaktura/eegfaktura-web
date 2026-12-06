@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.37.0] – 2026-12-06
+
 ### Changed
 - **Code cleanup without behaviour change** (full code review 2026-12): commented-out code and unused exports,
   selectors, state, actions, i18n keys and stylesheets removed (261205-mm4-21, -22, -10, -5); no more optional token
