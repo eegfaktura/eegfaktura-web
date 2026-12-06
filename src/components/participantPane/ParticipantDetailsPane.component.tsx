@@ -102,7 +102,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
 
   const isGenerator = () => selectedMeter?.direction === 'GENERATION';
 
-  const meterInvalidCodes = [56, 57, 76, 104, 156, 157, 158, 159, 172, 173, 177, 181, 184, 185, 196]
+  const meterInvalidCodes = [56, 57, 76, 104, 156, 157, 158, 159, 172, 173, 177, 181, 184, 185, 196, 203, 204]
 
   const [deleteParticipant] = useDeleteParticipantMutation()
 

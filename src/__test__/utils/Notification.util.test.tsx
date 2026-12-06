@@ -46,6 +46,20 @@ describe("buildNotificationText — Mail", () => {
   })
 })
 
+describe("buildNotificationText — ABBRUCH_ECON / ABBRUCH_ECOF", () => {
+  const abort = (type: string, responseCodes: string[]) =>
+    ({message: new Message({type, meteringPoints: ["AT001", "AT002"], responseCodes})})
+
+  it.each([
+    ["ABBRUCH_ECON", "Zustimmung wurde entzogen"],
+    ["ABBRUCH_ECON", "Für ZP ist derzeit keine ausreichend stabile Kommunikation möglich"],
+    ["ABBRUCH_ECOF", "Zustimmung wurde entzogen"],
+  ])("shows the metering points and the reason of %s: %s", (type, reason) => {
+    expect(text(abort(type, [reason])))
+      .toBe(`Die Anmeldung der Zählpunkte AT001, AT002 wurde vom Netzbetreiber abgebrochen. (${reason})`)
+  })
+})
+
 // The backend stores the reason codes as text (eda/edaHelpers.go convertCodes2Strings), unknown codes as the number.
 describe("buildNotificationText — ABLEHNUNG_CCMS", () => {
   const rejection = (properties: Record<string, unknown>) =>

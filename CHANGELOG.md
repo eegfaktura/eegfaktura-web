@@ -19,6 +19,11 @@ this changelog highlights the changes relevant for overview and operations.
   a fixed sleep in a test replaced by `waitFor` (-23).
 
 ### Fixed
+- **Aborted registration (ABBRUCH_ECON / ABBRUCH_ECOF) shows a text and the reason** (261205-mm4,
+  eegfaktura-backend#191): the notification card was empty; it now names the metering points and the reason. Codes
+  203 („Zustimmung wurde entzogen“) and 204 („Für ZP ist derzeit keine ausreichend stabile Kommunikation möglich“)
+  are shown as the reason of the metering point (REJECTED / INVALID) and in the process history. Deploy together
+  with or after eegfaktura-backend#191.
 - **Request metering point list: the tenant is sent as tenant** (261205-mm6), not the RC number; they differ for
   GEA communities (e.g. `GC123456-001`). The backend takes the community from the tenant only.
 - **Period selector: no state is set while rendering, and the fallback month without a period end is 1-based**
