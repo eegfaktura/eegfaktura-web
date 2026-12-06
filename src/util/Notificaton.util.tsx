@@ -28,6 +28,11 @@ export function buildNotificationText(type: string, process: string, notificatio
             angenommen.<br/><small>{DATA_DELAY_HINT}</small></p>
         case 'ABLEHNUNG_ECON':
           return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Online-Registrierung</u></strong> abgelehnt. ({n.message.responseCode})</p>
+        case 'ABLEHNUNG_ECOF':
+          return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Anmeldung</u></strong> abgelehnt.{reasonSuffix(n.message.responseCode)}</p>
+        case 'ABBRUCH_ECON':
+        case 'ABBRUCH_ECOF':
+          return <p>Die <strong><u>Anmeldung</u></strong> der Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde <strong><u>abgebrochen</u></strong>.{reasonSuffix(n.message.responseCode)}</p>
         case 'ABSCHLUSS_ECON':
           return <p>Die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurden vom Netzbetreiber in <strong><u>deine
             EEG aufgenommen.</u></strong></p>
