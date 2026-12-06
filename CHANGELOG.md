@@ -8,6 +8,16 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Changed
+- **Code cleanup without behaviour change** (full code review 2026-12): commented-out code and unused exports,
+  selectors, state, actions, i18n keys and stylesheets removed (261205-mm4-21, -22, -10, -5); no more optional token
+  arguments in the services (-9); `isAdmin`/`isOwner`/`isUser` are plain booleans (-17); one `useToasts` helper (-15);
+  one blob download/open helper, a failed document open now shows a message (-16); selector factories and derived
+  lists memoised (-19, -6); `AuthProvider` as function component (-3); the business-type update goes through the
+  participant service and so also sends `Content-Type: application/json` (-11); `toDayString` for date values (-7),
+  leftovers of the input components (-8); one `requestJson` helper in the base service (-1);
+  a fixed sleep in a test replaced by `waitFor` (-23).
+
 ### Fixed
 - **Request metering point list: the tenant is sent as tenant** (261205-mm6), not the RC number; they differ for
   GEA communities (e.g. `GC123456-001`). The backend takes the community from the tenant only.

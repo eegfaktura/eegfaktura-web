@@ -40,16 +40,11 @@ const RateComponent: FC<{ rate: EegTariff, onSubmit: (data: EegTariff) => void, 
     register("useTimeTariff", {validate: (_, values) => !zvtWithoutActiveWindow(values)})
 
     const setShowVat = (s: boolean) => {
-      // if (!s) {
-      //   // setValue("vatInPercent", "0")
-      //   // setValue("vatSupplementaryText", "")
-      // }
       setValue("useVat", s, {shouldValidate: true, shouldDirty: true})
     }
 
     const setMeteringPointFeeEnabled = (s: boolean) => {
       setValue("useMeteringPointFee", s, {shouldValidate: true, shouldDirty: true})
-      // if (!s) setValue("meteringPointFee", undefined, {shouldValidate: true, shouldDirty: true})
     }
 
     const useVat = watch("useVat");

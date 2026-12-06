@@ -1,5 +1,6 @@
 import React, {FC, useEffect, useRef, useState} from "react";
-import {IonButton, useIonAlert, useIonToast} from "@ionic/react";
+import {IonButton, useIonAlert} from "@ionic/react";
+import {useToasts} from "../../store/hook/useToasts";
 import {EegTariff, JoiningFeeRecord, JoiningFeeState} from "../../models/eeg.model";
 import {Api} from "../../service";
 import {JoiningFeeAlreadyBilledError} from "../../service/eeg.service";
@@ -39,7 +40,7 @@ const today = () => {
 const JoiningFeeMember: FC<JoiningFeeMemberProps> = ({tenant, participantId, tariff, feeInUse, track}) => {
   const {t} = useLocale("common")
   const [alert] = useIonAlert()
-  const [toast] = useIonToast()
+  const toasts = useToasts()
   const [version, setVersion] = useState(0)
   const key = `${tenant}/${participantId}/${version}`
   const [loaded, setLoaded] = useState<{ key: string, ok: boolean, state?: JoiningFeeState }>()
@@ -75,10 +76,8 @@ const JoiningFeeMember: FC<JoiningFeeMemberProps> = ({tenant, participantId, tar
       return call()
         .then(() => true, e => {
           const conflict = e instanceof JoiningFeeAlreadyBilledError
-          toast({
-            message: conflict ? e.message : t("joiningFee.change_failed"),
-            duration: 5000, position: "bottom", color: conflict ? "warning" : "danger",
-          })
+          const show = conflict ? toasts.warning : toasts.error
+          show(conflict ? e.message : t("joiningFee.change_failed"), 5000)
           return conflict
         })
         .finally(() => {
@@ -123,7 +122,7 @@ const JoiningFeeMember: FC<JoiningFeeMemberProps> = ({tenant, participantId, tar
           text: t("joiningFee.save"), role: "confirm",
           handler: (v: { paidOn?: string, note?: string }) => {
             if (!v.paidOn) {
-              toast({message: t("joiningFee.paid_date_missing"), duration: 3500, position: "bottom", color: "warning"})
+              toasts.warning(t("joiningFee.paid_date_missing"), 3500)
               return false
             }
             const note = v.note?.trim()

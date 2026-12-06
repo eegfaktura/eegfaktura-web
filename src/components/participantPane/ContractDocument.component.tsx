@@ -1,15 +1,21 @@
 import React, {DragEvent, FC, MouseEventHandler, useEffect, useRef, useState} from "react";
 import {
-  IonButton, IonButtons,
-  IonCard, IonCol, IonGrid,
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonCol,
+  IonGrid,
   IonIcon,
   IonItem,
   IonLabel,
   IonList,
-  IonListHeader, IonRow,
-  IonToolbar, useIonAlert,
-  useIonModal, useIonToast
+  IonListHeader,
+  IonRow,
+  IonToolbar,
+  useIonAlert,
+  useIonModal
 } from "@ionic/react";
+import {useToasts} from "../../store/hook/useToasts";
 import {eegPdfDoc, eegStar} from "../../eegIcons";
 import {ContractInfo, EegParticipant} from "../../models/members.model";
 import {OverlayEventDetail} from "@ionic/react/dist/types/components/react-component-lib/interfaces";
@@ -18,6 +24,8 @@ import UploadContractFilesDialog from "../dialogs/UploadContractFiles.dialog";
 import "./ContractDocument.component.scss"
 import {trash} from "ionicons/icons";
 import {Api} from "../../service";
+import {withReason} from "../../service/error.text";
+import {openBlob} from "../../util/Blob.util";
 
 interface ContractDocumentComponentProps {
   tenant: string;
@@ -26,7 +34,7 @@ interface ContractDocumentComponentProps {
 const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, participant}) => {
   const [contractDocs, setContractDocs] = useState<ContractInfo[]>([])
   const [presentAlert] = useIonAlert();
-  const [toaster] = useIonToast();
+  const toasts = useToasts();
 
   useEffect(() => {
     if (tenant && participant) {
@@ -34,7 +42,6 @@ const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, 
         .then(docs => {
           return docs
         })
-        // .then(docs => docs.filter(d => d.userId === participant.id && d.fileCategory === "contract"))
         .then(docs => setContractDocs(docs))
     }
 
@@ -42,23 +49,12 @@ const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, 
 
   async function createReport(fileDownloadUrl: string, filename: string) {
     try {
-      Api.fileService.downloadDocument(tenant, fileDownloadUrl).then(b => {
-        const fileURL = URL.createObjectURL(b);
-        // //Open the URL on new Window
-        window.open(fileURL, '_blank');
-      })
+      openBlob(await Api.fileService.downloadDocument(tenant, fileDownloadUrl))
     } catch (e) {
-      console.log(e as string)
+      toasts.error(withReason(`Die Datei ${filename} konnte nicht geöffnet werden.`, e instanceof Error ? e.message : undefined), 4500)
     }
   }
 
-  // const onWillDismiss = (participant: EegParticipant, ev: CustomEvent<OverlayEventDetail<FormData>>) => {
-  //   if (ev.detail.role === 'confirm' && ev.detail.data) {
-  //     const data = ev.detail.data
-  //     // uploadContractDocuments
-  //     eegService.uploadContractDocuments(tenant, participant.id, data.getAll("docfiles").map(e => e as File))
-  //   }
-  // }
 
   // files dropped on the contract area: the upload dialog opens with them in its list (they are confirmed there)
   const droppedFiles = useRef<File[]>([])
@@ -120,20 +116,10 @@ const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, 
           const data:FormData = ev.detail.data
           Api.fileService.uploadContractDocuments(tenant, participant.id, data.getAll("docfiles")
             .map(e => e as File))
-            .catch((e: Error) => toaster({
-              message: `Vertrag konnte nicht hochgeladen werden: ${e.message}`,
-              duration: 8000,
-              position: 'bottom',
-              color: "danger"
-            }))
+            .catch((e: Error) => toasts.error(`Vertrag konnte nicht hochgeladen werden: ${e.message}`, 8000))
             .finally(() => Api.fileService.loadContractDocumentInfos(tenant, participant.id)
               .then(docs => setContractDocs(docs))
-              .catch(() => toaster({
-                message: "Vertragsliste konnte nicht neu geladen werden.",
-                duration: 3500,
-                position: 'bottom',
-                color: "danger"
-              })))
+              .catch(() => toasts.error("Vertragsliste konnte nicht neu geladen werden.", 3500)))
         }
       },
       cssClass: "upload-contract",
@@ -159,12 +145,8 @@ const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, 
         if (e.detail.role === 'confirm') {
           Api.fileService.deleteContractDocuments(tenant, c.id).then(() => {
             setContractDocs((d) => d.filter(e => e.id !== c.id))
-          }).catch((e: unknown) => toaster({
-            message: `Die Datei ${c.name} konnte nicht gelöscht werden.${e instanceof Error && e.message ? ` (${e.message})` : ""}`,
-            duration: 4500,
-            position: 'bottom',
-            color: "danger"
-          }))
+          }).catch((e: unknown) => toasts.error(
+            `Die Datei ${c.name} konnte nicht gelöscht werden.${e instanceof Error && e.message ? ` (${e.message})` : ""}`, 4500))
         }
       },
     })
@@ -172,10 +154,8 @@ const ContractDocumentComponent: FC<ContractDocumentComponentProps> = ({tenant, 
   const parseFileName = (create: string, name: string) => {
     const date = new Date(create).toLocaleString('de-at',{month:'short', year:'numeric'})
     return (
-      // <><span style={{width: "20%"}}>{date.getFullYear() + "-" + date.getMonth()}</span><span>{name}</span></>
       <IonGrid>
         <IonRow>
-          {/*<IonCol size={"3"}>{date.getFullYear() + "-" + String(date.getMonth()).padStart(2, '0')}</IonCol>*/}
           <IonCol size={"3"}>{date}</IonCol>
           <IonCol>{name}</IonCol>
         </IonRow>

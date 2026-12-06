@@ -1,40 +1,10 @@
-import React, {useCallback, useEffect, useRef} from "react";
+import React, {useEffect, useRef} from "react";
 import {InputChangeEventDetail, IonInput} from "@ionic/react";
 import {ControllerRenderProps} from "react-hook-form/dist/types/controller";
 import {IonInputCustomEvent} from "@ionic/core/dist/types/components";
 import {RefCallBack} from "react-hook-form";
 import {parseDecimal} from "../../util/Number.util";
 
-// export interface InputProps {
-//   name: string;
-//   control?: Control;
-//   label?: string;
-//   component?: JSX.Element;
-// }
-//
-// const Input: FC<InputProps> = ({
-//   name,
-//   control,
-//   component,
-//   label}) => {
-//   return (
-//     <>
-//       <IonItem class="ion-padding">
-//         {label && (
-//           <IonLabel position="floating">{label}</IonLabel>
-//         )}
-//         <Controller
-//           name={name}
-//           control={control}
-//           render={({field}) => (<IonInput {...field}/>)}
-//         />
-//       </IonItem>
-//     </>
-//   );
-// };
-
-// type IsNumber<TNumber = boolean> = TNumber extends true ? true : false
-type TValueType<IsNumber> = IsNumber extends false ? string : number;
 
 interface InputProps<TValue, IsNumber extends boolean> {
   defaultValue: TValue | undefined
@@ -53,7 +23,6 @@ interface InputProps<TValue, IsNumber extends boolean> {
   mask?: React.RefCallback<HTMLElement>
   controlRef: RefCallBack
   helperText?: string
-  // onChange: (...event: any[]) => void
 }
 
 function Input<TValue, IsNumber extends boolean = false>(props: Omit<ControllerRenderProps, "onBlur" | "ref"> & InputProps<TValue, IsNumber>) {

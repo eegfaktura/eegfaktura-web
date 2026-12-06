@@ -48,7 +48,7 @@ const T1 = [{key: "T1", from: "11:00", to: "14:00"}]
 const FROM = new Date("2026-01-01").getTime(), UNTIL = new Date("2999-12-31").getTime()
 const period = {type: "YM", year: 2026, segment: 10} as const
 const ctx = {tenant: TENANT, eeg: {id: TENANT, rcNumber: TENANT, area: "LOCAL", communityId: "AT00999900000RC100100000000000001"} as unknown as Eeg,
-  getTenants: () => [], isAdmin: () => true, isOwner: () => false, isUser: () => false, setTenant: () => {},
+  getTenants: () => [], isAdmin: true, isOwner: false, isUser: false, setTenant: () => {},
   refresh: () => {}} as unknown as EegState
 
 const meter = (meteringPoint: string, tariff_id: string) => ({meteringPoint, tariff_id, direction: "CONSUMPTION",

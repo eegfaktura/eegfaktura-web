@@ -42,7 +42,7 @@ export const filterActiveParticipantAndMeter = (participants: EegParticipant[], 
           : true) || (m.status !== 'ACTIVE' && m.status !== 'INACTIVE')
       )
     } as EegParticipant
-  })/*.filter(p => p.meters.length > 0)*/
+  })
 }
 
 export const filterActiveMeter = <T extends Record<string, EnergyMeta>>(meta: T, m: Metering, start: moment.Moment, end: moment.Moment) => {

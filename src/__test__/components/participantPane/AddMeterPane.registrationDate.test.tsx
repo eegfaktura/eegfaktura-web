@@ -12,7 +12,7 @@ vi.mock("../../../store/hook/Eeg.provider", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../store/hook/Eeg.provider")>()),
   useTenant: () => ({tenant: "RC100100"}),
   useOnlineState: () => online.value,
-  useAccessGroups: () => ({isAdmin: () => true}),
+  useAccessGroups: () => ({isAdmin: true}),
   useEegArea: () => "LOCAL",
   useEegAllocation: () => "DYNAMIC",
 }))

@@ -50,7 +50,6 @@ const AllowParticipantDialog: FC<AllowParticipantDialogProps> = ({trigger, parti
   const select = (idx: number, enabled: boolean) =>
     setConfirmMeters(ms => ms.map((m, i) => i === idx ? {...m, enabled} : m))
 
-  // const formData = new FormData();
   function confirm() {
     const formData = new FormData();
     files.forEach(f => {

@@ -8,9 +8,9 @@ import {
   IonItem,
   IonLabel,
   IonToolbar,
-  useIonAlert,
-  useIonToast
+  useIonAlert
 } from "@ionic/react";
+import {useToasts} from "../store/hook/useToasts";
 import {trashBin} from "ionicons/icons";
 import RateComponent from "./Rate.component";
 import {useAppDispatch, useAppSelector} from "../store";
@@ -56,7 +56,7 @@ const RateDetailPaneForm: FC<RateDetailPaneComponentProps> = ({onSubmit, submitI
   const {tenant} = useTenant()
 
   const [presentAlert] = useIonAlert();
-  const [showToast] = useIonToast();
+  const toasts = useToasts();
   const confirm = useConfirm();
   const {t: errorT} = useLocale("error");
   const {t} = useLocale("common");
@@ -100,17 +100,9 @@ const RateDetailPaneForm: FC<RateDetailPaneComponentProps> = ({onSubmit, submitI
             // backend code 4002 (backend#106, still used) or 4003 (bulk change running): handleErrors translated it already
             const expected = [errorT(TARIFF_IN_USE), errorT(TARIFF_LOCKED)]
             if (expected.includes(e?.message)) {
-              showToast({
-                message: e.message,
-                duration: 4500,
-                color: "warning"
-              })
+              toasts.warning(e.message, 4500)
             } else {
-              showToast({
-                message: 'Tarif konnte nicht gelöscht werden. Bitte kontaktieren Sie Ihren Administrator. Grund: ' + e.message,
-                duration: 4500,
-                color: "danger"
-              })
+              toasts.error('Tarif konnte nicht gelöscht werden. Bitte kontaktieren Sie Ihren Administrator. Grund: ' + e.message, 4500)
             }
           }
         ))

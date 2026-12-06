@@ -1,5 +1,6 @@
-import React, {FC, useEffect, useRef, useState} from "react";
-import {IonButton, IonContent, IonItem, useIonToast} from "@ionic/react";
+import React, {FC, useMemo, useRef, useState} from "react";
+import {IonButton, IonContent, IonItem} from "@ionic/react";
+import {useToasts} from "../../store/hook/useToasts";
 import InputForm from "../form/InputForm.component";
 import SelectForm from "../form/SelectForm.component";
 import DatePicker from "react-datepicker";
@@ -49,43 +50,21 @@ const ProcessRevokeMeteringpointComponent: FC<ProcessRevokeMeteringpointComponen
   const {handleSubmit, reset,
     control, watch,
     setValue, formState} = useForm<ProcessValues>({defaultValues: processValues})
-  const [useableMeters, setUsableMeters] = useState<Metering[]>([])
   const [consentEndDate, setConsentEndDate] = useState<Date|null>(null);
   const picker = useRef<DatePicker<never, false>>(null)
   const [meteringPoints, participantId, reasonInput] = watch(['meteringPoints', 'participantId', 'reason'])
   const reasonLength = revokeReasonLength(reasonInput)
 
-  const [toaster] = useIonToast();
+  const toasts = useToasts();
   const confirm = useConfirm()
 
-  const infoToast = (message: string) => {
-    toaster({
-      message: message,
-      duration: 3500,
-      position: "bottom",
-    });
-  };
+  const infoToast = (message: string) => toasts.info(message, 3500)
 
-  const errorToast = (message: string) => {
-    toaster({
-      message: message,
-      duration: 25500,
-      position: "bottom",
-      color: "danger",
-      buttons: [{text: "OK"}],
-    });
-  };
+  const errorToast = (message: string) => toasts.error(message, 25500, {buttons: [{text: "OK"}]})
 
-  useEffect(() => {
-    if (participantId) {
-      const p = participants.find(p=> p.id === participantId)
-      if (p) {
-        setUsableMeters(p.meters)
-      }
-    } else {
-      setUsableMeters([])
-    }
-  }, [participantId])
+  const useableMeters = useMemo(
+    () => (participantId ? participants.find(p => p.id === participantId)?.meters : undefined) ?? [],
+    [participantId, participants])
 
   const onRequest = async (data: ProcessValues) => {
     if (data.participantId && data.meteringPoints && consentEndDate) {

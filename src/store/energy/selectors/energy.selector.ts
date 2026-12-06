@@ -1,6 +1,5 @@
 import {createSelector} from "@reduxjs/toolkit";
 
-// import { EnergyState, adapter, featureKey } from '../states';
 import {featureKey, EnergyEntitieState, metaAdapter, participantReportAdapter} from "../states";
 import {
   ConsumerReport, EnergyMeta,
@@ -24,12 +23,7 @@ const nowTimeString = () => {
 
 const featureStateSelector = (state: { [featureKey]: EnergyEntitieState }) => state[featureKey];
 
-// const intermediateReportEntitiesSelector = (state: { [featureKey]: EnergyEntitieState }) => state[featureKey].intermediateReportResults;
 
-// export const rateSelector = createSelector(
-//   featureStateSelector,
-//   selectAll
-// );
 
 const selectAllMeta = createSelector(
   featureStateSelector,
@@ -54,27 +48,6 @@ const selectTotalNumbers = createSelector(
   featureStateSelector,
   (state) => [state.totalConsumption, state.totalProduction]
 )
-// export const meteringReportSelector = (meterId: string, reportId: string) => createSelector(
-//   selectMeta(meterId),
-//   selectReport,
-//   (meta, report): ConsumerReport | ProducerReport | undefined => {
-//     if (meta && report) {
-//       if (meta.dir === "CONSUMPTION") {
-//         return {
-//           consumed: report.consumed[meta.sourceIdx],
-//           allocated: report.allocated[meta.sourceIdx],
-//           total_production: report.total_produced
-//         } as ConsumerReport
-//       } else {
-//         return {
-//           produced: report.produced[meta.sourceIdx],
-//           allocated: report.distributed[meta.sourceIdx],
-//           total_production: report.distributed.reduce((s, d) => s + d, 0)
-//         } as ProducerReport
-//       }
-//     }
-//   }
-// )
 
 export const meteringReportSelectorV2 = (participantId: string, meterId: string) => createSelector(
   selectTotalNumbers,
@@ -107,26 +80,6 @@ export const meteringInterReportSelectorV2 = (participantId: string | undefined,
   selectParticipantReport(participantId),
   (period, report): MeterEnergySeries | undefined => {
     if (report) {
-      // const r = report.meters.filter(m => m.meterId === meterId).map(m => {
-      //   if (m.meterDir === 'CONSUMPTION') {
-      //     return m.report.intermediate.consumption.map((c, i) => {
-      //       return {
-      //         segmentIdx: i,
-      //         allocated: m.report.intermediate.utilization[i],
-      //         consumed: c,
-      //       } as EnergySeries
-      //     })
-      //   } else {
-      //     return m.report.intermediate.production.map((c, i) => {
-      //       return {
-      //         segmentIdx: i,
-      //         allocated: m.report.intermediate.allocation[i],
-      //         consumed: c,
-      //       } as EnergySeries
-      //     })
-      //
-      //   }
-      // })
       const r = report.meters.filter(m => m.meterId === meterId).map(transformMeterReportToEnergySeries)
       return (r.length > 0) ? {period: period, series: r[0]} as MeterEnergySeries : undefined
     }

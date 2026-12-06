@@ -1,16 +1,3 @@
-
-const ReportDateQuery = (tenant: string, ecId: string) => `{
-  lastEnergyDate(tenant:"${tenant}", ecId: "${ecId}")
-}`; // graphQl Query
-
-export const reportDateGraphqlQuery = (tenant: string, ecId: string) => {
-  return {
-    operationName: null,
-    query: `query ReportDate ${ReportDateQuery(tenant.toLowerCase(), ecId)}`,
-    variables: {},
-  }
-};
-
 const UploadEneryMutation = (tenant: string, ecId: string, sheet: string) => `{
   singleUpload(tenant: "${tenant}", ecId: "${ecId}", sheet: "${sheet}", file: $energyData)
 }`; // graphQl Query
@@ -54,9 +41,6 @@ export const loadContractFilesQuery = (tenant: string, participantId: string) =>
 
 export const uploadContractFileMutation = (tenant: string, file: File, participantId: string) => {
 
-  // const fileToBlob = async (file: File) => {
-  //   new Blob([new Uint8Array(await file.arrayBuffer())], {type: file.type });
-  // }
 
   const formData = new FormData();
 

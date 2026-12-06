@@ -32,7 +32,6 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
   const {isAdmin} = useAccessGroups()
   const {tenant} = useTenant()
 
-  // const isEditable = setValue !== undefined
   // a new metering point without a state counts as not yet requested
   const currentMeterProcessState = (watch ? watch("processState") : undefined) ?? "NEW"
 
@@ -104,7 +103,7 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
                  type="text" error={errors?.zip} disabled={disableAddressFields} onChangePartial={_onChange}/>
       <InputForm name={"city"} label={t("address.city")} control={control} rules={{required: t("warnings.city_missing")}} type="text"
                  error={errors?.city} disabled={disableAddressFields} onChangePartial={_onChange}/>
-      {isAdmin() && !isOnline &&
+      {isAdmin && !isOnline &&
           <>
               <SelectForm control={control}
                           name="status"
@@ -118,7 +117,6 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
               />
           </>
       }
-      {/*{currentMeterProcessState === "ACTIVE" &&*/}
       {isOnline && !reported ?
           <DatePickerFormElement key="registeredSince" control={control} name={"registeredSince"} label={activeSinceLabel}
                                  placeholder={t("date")} error={errors?.registeredSince} onChangeDate={_onChange}
@@ -132,7 +130,6 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
                                  placeholder={t("date")} error={errors?.participantState?.activeSince} onChangeDate={_onChange}
                                  disabled={reported}/>
       }
-      {/*}*/}
     </IonList>
   )
 }

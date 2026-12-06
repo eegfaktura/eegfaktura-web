@@ -22,7 +22,7 @@ const item = (key: string, name: string) => ({
 
 // the list waits for the community's type (platform#229); null: the community is not loaded
 const page = (tenant: string, area: string | null = "LOCAL") => (
-  <EegContext.Provider value={{tenant, eeg: area === null ? undefined : {area}, isAdmin: () => true,
+  <EegContext.Provider value={{tenant, eeg: area === null ? undefined : {area}, isAdmin: true,
     refresh: () => {}} as unknown as EegState}>
     <MailTemplatesPage/>
   </EegContext.Provider>

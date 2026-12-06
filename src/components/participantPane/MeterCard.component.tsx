@@ -1,4 +1,4 @@
-import React, {FC} from "react";
+import React, {FC, useMemo} from "react";
 import {IonCard, IonCol, IonGrid, IonIcon, IonLabel, IonRow} from "@ionic/react";
 import {eegExclamation, eegPlug, eegSolar} from "../../eegIcons";
 import {EegParticipant} from "../../models/members.model";
@@ -35,9 +35,9 @@ const MeterCardComponent: FC<MeterCardComponentProps> = ({participant, meter, hi
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth() + 1;
 
-  const report = useAppSelector(meteringReportSelectorV2(participant.id, meter.meteringPoint))
-  const tariff = useAppSelector(selectRateById(meter.tariff_id))
-  const bill = useAppSelector(selectBillByMeter(participant.id, meter.meteringPoint))
+  const report = useAppSelector(useMemo(() => meteringReportSelectorV2(participant.id, meter.meteringPoint), [participant.id, meter.meteringPoint]))
+  const tariff = useAppSelector(useMemo(() => selectRateById(meter.tariff_id), [meter.tariff_id]))
+  const bill = useAppSelector(useMemo(() => selectBillByMeter(participant.id, meter.meteringPoint), [participant.id, meter.meteringPoint]))
 
   const ratio = (own: number, total: number) => {
     return 100 - Math.round((own / total) * 100);
@@ -53,9 +53,6 @@ const MeterCardComponent: FC<MeterCardComponentProps> = ({participant, meter, hi
         if (report.produced === 0) return 0
         if (isNaN(report.produced) || isNaN(report.allocated)) return 0
         return Math.round((Math.max(report.produced - report.allocated, 0) / report.produced) * 100)
-        // if (isNaN(report.total_production) || report.total_production === 0) return 0
-        // return Math.round((report.allocated / report.total_production) * 100)
-        // return Math.round((report.allocated / report.produced) * 100)
       }
     }
     return 0
@@ -76,13 +73,11 @@ const MeterCardComponent: FC<MeterCardComponentProps> = ({participant, meter, hi
       if (showCash && tariff) {
         return (<><span>{formatDecimal2(bill)}</span><span style={{fontSize:"12px"}}> €</span></>);
       }
-      // return (<><span>{(Math.round(report?.allocated! * 10) / 10)}</span><span style={{fontSize:"10px"}}> kWh</span></>);
 
       let value = formatDecimal2(report.allocated);
       if ('produced' in report && !isNaN(report.produced)) {
         value = formatDecimal2(report.produced - report.allocated)
       }
-      // return (<><span>{report ? report?.allocated!.toFixed(2) : 0}</span><span style={{fontSize:"10px"}}> kWh</span></>);
       return (<><span>{value}</span><span style={{fontSize:"10px"}}> kWh</span></>);
     }
     return (<></>);
@@ -112,7 +107,6 @@ const MeterCardComponent: FC<MeterCardComponentProps> = ({participant, meter, hi
     }
   }
 
-  // /*history.push(`/participant/${participant.id}/meter/${meter.meteringPoint}`*/
   return (
     <IonCard style={cardStyle} onClick={(e) => onSelect && onSelect(e, participant.id, meter)}>
       <IonGrid fixed={true} style={{paddingTop: "12px"}}>
@@ -122,8 +116,6 @@ const MeterCardComponent: FC<MeterCardComponentProps> = ({participant, meter, hi
                      style={isMeterInactive() && hasLeft() ? {color: "#dc1e1e"} : undefined}></IonIcon>
           </IonCol>
           <IonCol size={isMeterPending() ? "11" : "7"}>
-            {/*<IonLabel style={{textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap"}}>{participant.participant.meters[0].meteringPoint}</IonLabel>*/}
-            {/*<div style={{fontSize: "15px", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", cursor: "pointer"}}>{renderMeterName(meter)}</div>*/}
             <div style={{fontSize: "15px", overflow: "hidden", cursor: "pointer"}}>{renderMeterName(meter)}</div>
           </IonCol>
           {isMeterPending() || (

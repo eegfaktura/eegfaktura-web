@@ -63,7 +63,6 @@ const DatepickerPopover: FC<{
                   onChange={(update) => {
                     setDateRange(update);
                   }}
-                  // isClearable={true}
                   customInput={<DateTextInput label="Zeitraum" style={{"--padding-start": "16px"}} onRange={setDateRange}/>}
                   placeholderText="Zeitraum wählen"
                   ref={picker}

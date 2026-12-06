@@ -1,4 +1,4 @@
-import React, {FC, useEffect, useState} from "react";
+import React, {FC, useEffect, useMemo, useState} from "react";
 import {useAppSelector} from "../../store";
 import {ratesSelector} from "../../store/rate";
 import {selectBillById} from "../../store/billing";
@@ -18,7 +18,7 @@ const ParticipantInvoiceDetailsComponent: FC = () => {
   const rates = useAppSelector(ratesSelector);
   const selectedParticipant = useAppSelector(selectedParticipantSelector);
 
-  const memberBill = useAppSelector(selectBillById(selectedParticipant?.id))
+  const memberBill = useAppSelector(useMemo(() => selectBillById(selectedParticipant?.id), [selectedParticipant?.id]))
   const [rateGroups, setRateGroups] = useState<RateModelGroup>({});
   const [participantRate, setParticipantRate] = useState<{ tariff_id: string, fee: number } | undefined>(undefined);
 

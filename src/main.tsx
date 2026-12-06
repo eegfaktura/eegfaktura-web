@@ -20,7 +20,6 @@ import {registerDatePickerLocale} from "./util/DateFormat.util";
 
 registerDatePickerLocale();
 
-// import './util/I18n';
 
 const initApiServices = async (config: AppConfig): Promise<AuthService> => {
 
@@ -29,12 +28,7 @@ const initApiServices = async (config: AppConfig): Promise<AuthService> => {
     client_id: config.resource,
     redirect_uri: window.location.origin,
     automaticSilentRenew: false,
-    // userStore: new WebStorageStateStore({
-    //   store: sessionStorage
-    // }),
-    // revokeTokensOnSignout: true,
     post_logout_redirect_uri: window.location.origin,
-    // includeIdTokenInSilentSignout: true,
   } as UserManagerSettings;
 
   const authService = new AuthService(userManagerConfig)

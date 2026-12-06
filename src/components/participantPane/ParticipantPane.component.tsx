@@ -15,10 +15,11 @@ import {
   IonToolbar,
   SearchbarInputEventDetail,
   useIonAlert,
-  useIonLoading, useIonModal,
-  useIonPopover,
-  useIonToast,
+  useIonLoading,
+  useIonModal,
+  useIonPopover
 } from "@ionic/react";
+import {useToasts} from "../../store/hook/useToasts";
 import {createPeriodIdentifier, SelectedPeriod,} from "../../models/energy.model";
 import ParticipantPeriodHeaderComponent from "./ParticipantPeriodHeader.component";
 import MemberComponent from "./Member.component";
@@ -146,7 +147,7 @@ const ParticipantPaneComponent: FC = () => {
 
   const {refresh} = useRefresh();
 
-  const [toaster] = useIonToast();
+  const toasts = useToasts();
 
   const {
     participants,
@@ -347,22 +348,9 @@ const ParticipantPaneComponent: FC = () => {
     writeActionFirst(first)
   }
 
-  const infoToast = (message: string) => {
-    toaster({
-      message: message,
-      duration: 3500,
-      position: "bottom",
-    })
-  }
+  const infoToast = (message: string) => toasts.info(message, 3500)
 
-  const errorToast = (message: string) => {
-    toaster({
-      message: message,
-      duration: 4500,
-      position: "bottom",
-      color: "danger",
-    });
-  };
+  const errorToast = (message: string) => toasts.error(message, 4500)
 
   const activateBilling = (c: boolean) => {
     if (c) {
@@ -536,7 +524,7 @@ const ParticipantPaneComponent: FC = () => {
         return exportMasterdataWithJoiningFees(
           () => Api.eegService.fetchJoiningFeeState(tenant),
           (state) => Api.eegService.exportMasterdata(tenant, state),
-          () => toaster({message: JOINING_FEE_EXPORT_WITHOUT_BILLING, duration: 6000, position: "bottom", color: "warning"}));
+          () => toasts.warning(JOINING_FEE_EXPORT_WITHOUT_BILLING, 6000));
       }
     }
   };
@@ -686,19 +674,6 @@ const ParticipantPaneComponent: FC = () => {
     onSearchInput(e.detail.value)
   };
 
-  // // const handleSearchClear = (e:  IonSearchbarCustomEvent<void>) => {
-  // //   if (selectedParticipant) {
-  // //     const p_idx = findIndexInParticipantList(viewEntities, selectedParticipant.id)
-  // //     console.log("Handle Search Clear", selectedParticipant, p_idx, viewEntities)
-  // //     if (p_idx < 0) {
-  // //       listRef.current?.scrollToIndex({index: 0, offset: p_idx})
-  // //     }
-  // //   }
-  // // }
-  //
-  // const findIndexInParticipantList = (viewEntities: EegParticipant[], participantId: string) => {
-  //   return viewEntities.findIndex(v => v.id === participantId)
-  // }
 
   // energy sort (platform#259): on the shown list, by the kWh of the metering point cards; a chosen energy sort waits
   // while it is not available (see energySortState). In the billing view a member's € sum is shown once per entry, so
@@ -771,7 +746,6 @@ const ParticipantPaneComponent: FC = () => {
   return (
     <div className={"participant-pane"}>
       <div className={"pane-body"}>
-        {/*<DatepickerComponent range={dismiss} trigger="open-datepicker-dialog" />*/}
         <div className={"pane-content"}>
           <IonToolbar
             color="eeglight"
@@ -784,7 +758,6 @@ const ParticipantPaneComponent: FC = () => {
             </IonButtons>
             <IonButtons slot="end">
               <HeaderFavButtonComponent icon={search} onClick={toggleSearch}/>
-              {/*{eeg && !eeg.online && (*/}
               <HeaderFavButtonComponent icon={cloudUploadOutline} onClick={(e: any) =>
                 uploadPopover({
                   event: e,
@@ -795,7 +768,6 @@ const ParticipantPaneComponent: FC = () => {
                   onDidDismiss: (e: CustomEvent) => onImport(e.detail.data),
                 })
               }/>
-              {/*)}*/}
               <HeaderFavButtonComponent icon={downloadOutline} onClick={(e: any) =>
                 reportPopover({
                   event: e,
@@ -804,7 +776,6 @@ const ParticipantPaneComponent: FC = () => {
                   alignment: "start",
                   // the calendar opens in a portal outside the popover, the focus trap would take the focus from its year and month
                   cssClass: "upload-popover ion-disable-focus-trap",
-                  // onDidDismiss: (e: CustomEvent) => onExport(e.detail.data),
                 })}/>
               <HeaderFavButtonComponent icon={add} routerLink="/page/addParticipant" routerDirection="root"/>
             </IonButtons>
@@ -815,7 +786,6 @@ const ParticipantPaneComponent: FC = () => {
                 style={{"--box-shadow": "undefined"}}
                 debounce={500}
                 onIonInput={handleSearchInput}
-                // onIonClear={handleSearchClear}
               ></IonSearchbar>
             </IonToolbar>
           )}
@@ -835,29 +805,14 @@ const ParticipantPaneComponent: FC = () => {
                       const index = parseInt(el.getAttribute("data-index") ?? "0");
                       if (viewPortItems[index]) {
                         const mp = /*hideMeter || hideMember ? 0 : */viewPortItems[index].meters.length
-                        // console.log("ItemSize", el.scrollHeight, el.offsetHeight, h, el.getBoundingClientRect().height, el, field, hideMeter, hideMember, hideConsumers, hideProducers)
                         return el.offsetHeight === 0
                           ? (hideMeter ? 0 : mp * 65) + (hideMember ? 0 : 55)
                           : el.offsetHeight
                       }
                       return 200
                     }}
-            // data={viewPortItems}
-            // initialPrerender={10}
-            // initialIndex={9}
-            // initialOffset={100}
-            // itemSize={viewPortItems.length}
-            // initialAlignToTop={false}
-            // overscan={10}
-            // withCache={false}
-            // itemMargin={8}
                     itemContent={(index, _, {isScrolling}) => {
                       const command = viewPortItems[index];
-                      // if (isScrolling) {
-                      //   return (
-                      //     <div style={{height: "200px", width: "100%"}}></div>
-                      //   )
-                      // }
                       if (command.meters.length > 0) {
                         return (
                           <div

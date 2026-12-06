@@ -14,7 +14,7 @@ import "../../../util/I18n";
 
 const ctx = {
   eeg: {area: "LOCAL", allocationMode: "DYNAMIC"} as unknown as Eeg,
-  isAdmin: () => true, isOwner: () => false, isUser: () => false,
+  isAdmin: true, isOwner: false, isUser: false,
 } as unknown as EegState
 
 const Form = () => {

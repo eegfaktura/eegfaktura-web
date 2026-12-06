@@ -8,9 +8,9 @@ import {
   IonMenuButton,
   IonPage,
   IonTitle,
-  IonToolbar,
-  useIonToast
+  IonToolbar
 } from "@ionic/react";
+import {useToasts} from "../store/hook/useToasts";
 
 
 import "./ParticipantRegister.page.scss"
@@ -27,7 +27,7 @@ import {FormProvider, useForm} from "react-hook-form";
 import {Metering} from "../models/meteringpoint.model";
 import {RouteComponentProps} from "react-router";
 import {useOnlineState, useTenant} from "../store/hook/Eeg.provider";
-import moment from "moment/moment";
+import {toDayString} from "../util/DateFormat.util";
 import UnsavedChangesGuard from "../components/core/UnsavedChangesGuard.component";
 
 export const METER_NOT_ADDED_MESSAGE = "Der Zählpunkt ist noch nicht hinzugefügt. Bitte zuerst „Hinzufügen“ (bzw. "
@@ -72,7 +72,7 @@ const ParticipantRegisterPage: FC<RouteComponentProps> = ({history}) => {
     participantNumber: nextParticipantNumber,
     // today as "YYYY-MM-DD": a Date goes out as UTC, between 00:00 and 01:00/02:00 that is the day before, and the
     // backend keeps the date part (web 261128-mm5)
-    participantSince: moment().format("YYYY-MM-DD") as unknown as EegParticipant["participantSince"],
+    participantSince: toDayString(new Date()) as unknown as EegParticipant["participantSince"],
     firstname: '',
     lastname: '',
     status: 'NEW',
@@ -90,7 +90,7 @@ const ParticipantRegisterPage: FC<RouteComponentProps> = ({history}) => {
     tariffId: '',
     meters: []} as EegParticipant
 
-  const [toaster] = useIonToast()
+  const toasts = useToasts()
   const formMethods = useForm<EegParticipant>({defaultValues: selectedParticipant, mode: "onBlur", reValidateMode: 'onChange'})
   const {reset, handleSubmit, setValue, formState: {dirtyFields, isDirty, isSubmitting}} = formMethods
   // set right before the navigation after a successful save, so the leave guard does not ask (261024-ca18)
@@ -98,7 +98,6 @@ const ParticipantRegisterPage: FC<RouteComponentProps> = ({history}) => {
   const allowLeave = useCallback(() => saved.current, [])
   // the open metering point form has its own form: its input counts as unsaved too (platform#228 step 4)
   const [meterPaneDirty, setMeterPaneDirty] = useState(false)
-  // const {append} = useFieldArray<EegParticipant>({control, name: 'meters'})
 
   // Async-Race: useForm({defaultValues}) erfasst die Nummer beim ersten Render,
   // bevor die Mitgliederliste geladen ist. Sobald nextParticipantNumber steht,
@@ -118,22 +117,17 @@ const ParticipantRegisterPage: FC<RouteComponentProps> = ({history}) => {
         reset()
         history.replace("/page/participants")
       })
-      .catch((e) => toaster({
-        message: "Das Mitglied konnte nicht angelegt werden. Deine Eingaben bleiben erhalten."
-          + (e?.message ? ` (${e.message})` : ""),
-        color: "danger", position: "bottom", buttons: [{text: "OK"}],
-      }))
+      .catch((e) => toasts.error("Das Mitglied konnte nicht angelegt werden. Deine Eingaben bleiben erhalten."
+          + (e?.message ? ` (${e.message})` : ""), undefined, {buttons: [{text: "OK"}]}))
 
   const onAddMeter = (meter: Metering) => {
-    // append(meter)
   }
 
   const onSubmit = (data: EegParticipant) => {
     // the open metering point form holds input that is not in the member yet: registering would leave it out; and
     // every member needs at least one metering point, as the page says (platform#278)
     if (meterPaneDirty || data.meters.length === 0) {
-      toaster({message: meterPaneDirty ? METER_NOT_ADDED_MESSAGE : NO_METER_MESSAGE, duration: 6000,
-        position: "bottom", color: "warning"})
+      toasts.warning(meterPaneDirty ? METER_NOT_ADDED_MESSAGE : NO_METER_MESSAGE, 6000)
       return
     }
     data.residentAddress.type = "RESIDENCE"

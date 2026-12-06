@@ -7,43 +7,12 @@ import {Api} from "../../../service";
 
 export const fetchParticipantModel = createAsyncThunk(
   `${featureKey}/fetchParticipants`,
-  async (arg: { token?: string, tenant: string, period?: SelectedPeriod }) => {
-    const { token, tenant, period } = arg;
-    const result = await Api.participantService.fetchParicipants(tenant, token, period);
+  async (arg: { tenant: string, period?: SelectedPeriod }) => {
+    const { tenant, period } = arg;
+    const result = await Api.participantService.fetchParicipants(tenant, period);
     return { participants: result };
   }
 )
-
-// export const newParticipant = createAsyncThunk(
-//   `${featureKey}/new`,
-//   async (arg: {participant: EegParticipant}) => {
-//     return arg
-//   }
-// )
-export const newParticipant = createAction<EegParticipant>(`${featureKey}/new`);
-
-export const saveNewParticipant = createAsyncThunk(
-  `${featureKey}/save`,
-  async (arg: {participant: EegParticipant}) => {
-    return arg
-  }
-)
-
-export const chancelNewParticipant = createAsyncThunk(
-  `${featureKey}/chancel`,
-  async () => {
-    return undefined
-  }
-)
-
-// export const addMeteringPoint = createAsyncThunk(
-//   `${featureKey}/addMeter`,
-//   async (arg: {meter: Metering}) => {
-//     return arg
-//   }
-// )
-
-export const addMeteringPoint = createAction<Metering>(`${featureKey}/meter/add`)
 
 export const selectParticipant = createAction<string>(`${featureKey}/select/participant`);
 

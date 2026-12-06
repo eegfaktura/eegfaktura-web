@@ -25,7 +25,6 @@ import EegLoadStateComponent from "../components/EegLoadState.component";
 const ProcessesPage: FC = () => {
 
   const activePeriod = useAppSelector(selectedPeriodSelector);
-  // const participants = useAppSelector(activeParticipantsSelector1)
   const participants = useAppSelector(allParticipantsSelector)
   const meters = useAppSelector(meterSelector)
   const {eeg} = useContext(EegContext)

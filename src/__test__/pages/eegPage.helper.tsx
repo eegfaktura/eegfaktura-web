@@ -18,8 +18,8 @@ export const TENANT = "RC100100"
 
 /** The EEG page with this community loaded, for an admin or a user who can only read. */
 export const renderEegPage = (eeg: Eeg, admin = true) => {
-  const ctx = {tenant: TENANT, eeg, getTenants: () => [], isAdmin: () => admin, isOwner: () => false,
-    isUser: () => !admin, setTenant: () => {}, refresh: () => {}} as unknown as EegState
+  const ctx = {tenant: TENANT, eeg, getTenants: () => [], isAdmin: admin, isOwner: false,
+    isUser: !admin, setTenant: () => {}, refresh: () => {}} as unknown as EegState
   const r = renderWithProviders(<MemoryRouter><EegContext.Provider value={ctx}><EegPage/></EegContext.Provider></MemoryRouter>)
   act(() => {
     r.store.dispatch(selectTenant(TENANT))

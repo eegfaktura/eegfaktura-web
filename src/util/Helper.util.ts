@@ -107,10 +107,8 @@ export const calcXAxisName = (i: number, period: SelectedPeriod) => {
     case 'YH':
       if (period.segment === 1 && i === 0) offset = 52
       else if (period.segment === 2) offset = GetWeek(new Date(period.year, 6,1,0,0,1))
-      // return i > 0 && i <= 12 ? `${MONTHNAME[i].substring(0, 3)}` : `${i}`
       return `${i+offset} KWo`
     case 'YQ':
-      // return i > 0 && i <= 12 ? `${MONTHNAME[i].substring(0, 3)}` : `${i}`
       if (period.segment === 1 && i === 0) {
         offset = 52
       } else if (period.segment === 2) {

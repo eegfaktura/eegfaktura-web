@@ -1,6 +1,6 @@
 import React, {ClipboardEvent} from "react";
-import {InputChangeEventDetail, IonInput} from "@ionic/react";
-import {Control, Controller, ControllerRenderProps, FieldError, RefCallBack} from "react-hook-form";
+import {InputChangeEventDetail} from "@ionic/react";
+import {Control, Controller, ControllerRenderProps, FieldError} from "react-hook-form";
 import {TextFieldTypes} from "@ionic/core";
 
 import "./form-element.css";
@@ -39,11 +39,6 @@ interface InputFormProps {
 const InputForm: (React.FC<InputFormProps>) =
   ({ control, name,rules, error, placeholder, onTransform, onChangePartial, type, protectedControl,...rest}) => {
 
-  const handleOnChange = (onChange: PartialChangeFunction | undefined, fieldState: ControllerFieldState) => (e:IonInputCustomEvent<InputChangeEventDetail>) => {
-    if (onChange === undefined) return undefined
-    if (!fieldState.invalid && fieldState.isDirty) onChange(name, e.target.value, e)
-  }
-
   const handleOnChange1 = <TValue extends string|number>(onChange: PartialChangeFunction | undefined, fieldState: ControllerFieldState) => (value: TValue, e:IonInputCustomEvent<InputChangeEventDetail>) => {
     if (onChange === undefined) return undefined
     // an invalid value is not saved and stays visible with its error; it used to reset the whole form
@@ -64,32 +59,7 @@ const InputForm: (React.FC<InputFormProps>) =
       )
     }
 
-    // const inputRef = (controlRef: RefCallBack) => async (input: any) => {
-    //   if (input) {
-    //     if (rest.mask) {
-    //       const m = await input.getInputElement();
-    //       rest.mask(m);
-    //     }
-    //     controlRef(input)
-    //   }
-    // }
 
-    // return (<IonInput
-    //   onIonChange={handleOnChange(onChangePartial, fieldState)}
-    //   onIonInput={(e) => {
-    //     let value: string | number = e.detail.value || ""
-    //     if (onTransform) {
-    //       value = onTransform(e)
-    //     }
-    //     onChange((type === 'number' ? Number(value) : value))
-    //   }}
-    //   placeholder={placeholder ? placeholder : "Enter Text"}
-    //   fill="outline"
-    //   labelPlacement={"floating"}
-    //   value={value}
-    //   name={name}
-    //   ref={inputRef(ref)}
-    //   {...rest}></IonInput>)
 
     return (<Input
       onChange={onChange}
@@ -98,7 +68,6 @@ const InputForm: (React.FC<InputFormProps>) =
       defaultValue={value}
       value={value}
       name={name}
-      // ref={inputRef(ref)}
       controlRef={ref}
       helperText={fieldState.error?.message}
       {...rest}></Input>)

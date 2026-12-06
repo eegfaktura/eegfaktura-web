@@ -26,7 +26,6 @@ interface LoadSharingComponentProps {
 }
 const DashboardLayoutComponent: FC<LoadSharingComponentProps> = ({consumed, produced, allocated, participants, activePeriod}) => {
   const rates = useAppSelector(ratesMapSelector)
-  // const activePeriod = useAppSelector(selectedPeriodSelector);
   const periods = useAppSelector(periodsSelector);
   const tenant = useTenant()
   const {t} = useLocale("common")
@@ -51,16 +50,13 @@ const DashboardLayoutComponent: FC<LoadSharingComponentProps> = ({consumed, prod
     if (tenant.ecId && activePeriod) {
       setReportFailed(false)
       setReportLoaded(false)
-      // dismissLoading(true)
       Api.energyService.fetchCombinedReportV2(tenant, ["intraday", "loadcurve"], activePeriod).then((d) => {
-        // dismissLoading(false)
         if (ignore) return
         setCombinedReport((d ?? []).reduce((r, d) => {
           return {...r, [d.reportName]: d.reportData}
         }, {} as Record<string, ReportNamedData[] | undefined>))
         setReportLoaded(true)
       }).catch(() => {
-        // dismissLoading(false)
         if (ignore) return
         setCombinedReport({intraday: undefined, loadcurve: undefined})
         setReportFailed(true)

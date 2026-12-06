@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import moment from "moment";
 import {Api} from "../../service";
-import {isSameDay} from "../../util/DateFormat.util";
+import {isSameDay, toDayString} from "../../util/DateFormat.util";
 import {useLocale} from "../../store/hook/useLocale";
 
 // The days on which the registration of a metering point may start (platform#272, market rule EC_REQ_ONL): from
@@ -13,7 +13,7 @@ export interface RegistrationWindow {
 
 export const tomorrow = () => moment().add(1, "day").startOf("day").toDate()
 // as the form holds a day: "YYYY-MM-DD" goes out as that day, a Date of local midnight as the day before
-export const tomorrowDay = () => moment().add(1, "day").format("YYYY-MM-DD")
+export const tomorrowDay = () => toDayString(moment().add(1, "day"))
 
 type Day = Date | string | null | undefined
 

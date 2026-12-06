@@ -23,12 +23,8 @@ const EnergyOverviewComponent: FC<OverviewComponentProps> = ({consumed, produced
 
   const meterGroup = useAppSelector(activeMeterEnergyArray)
   const activePeriod = useAppSelector(selectedPeriodSelector)
-  // const tenant = useAppSelector(activeTenant)
   const tenant = useTenant()
 
-  // const [producedEnergy, setProducedEnergy] = useState<number>(0)
-  // const [consumedEnergy, setConsumedEnergy] = useState<number>(0)
-  // const [distributedEnergy, setDistributedEnergy] = useState<number>(0)
   const [preProducedEnergy, setPreProducedEnergy] = useState<number>(0)
   const [preConsumedEnergy, setPreConsumedEnergy] = useState<number>(0)
   const [preDistributedEnergy, setPreDistributedEnergy] = useState<number>(0)
@@ -36,12 +32,6 @@ const EnergyOverviewComponent: FC<OverviewComponentProps> = ({consumed, produced
 
   const [producedEnergy, consumedEnergy, distributedEnergy] = [produced.value, consumed.value, allocated.value]
 
-  // useEffect(() => {
-  //   setProducedEnergy(produced.value)
-  //   setConsumedEnergy(consumed.value)
-  //   setDistributedEnergy(allocated.value)
-  // }, [consumed, produced, allocated]);
-  //
   useEffect(() => {
     meterGroup && rates && calculateSummary()
   }, [meterGroup, rates]);

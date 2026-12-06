@@ -1,15 +1,11 @@
 import {createReducer, isAnyOf} from "@reduxjs/toolkit";
 import {
-  addMeteringPoint,
   archiveParticipant,
-  chancelNewParticipant,
   confirmParticipant,
   createParticipant,
   fetchParticipantModel, moveMeteringPoint,
-  newParticipant,
   registerMeteringpoint,
   removeMeteringPoint,
-  saveNewParticipant,
   selectMetering,
   selectParticipant,
   updateMeteringPoint, updateMeteringPointPartFact,
@@ -18,47 +14,23 @@ import {
 } from "../actions/participant.action";
 import {adapter, initialState} from "../states";
 import {EegParticipant} from "../../../models/members.model";
-import {v4} from 'uuid';
-import {Address} from "../../../models/eeg.model";
 import {participantApi} from "../api";
 
 export const reducer = createReducer(initialState, builder =>
   builder
     .addCase(fetchParticipantModel.fulfilled, (state, action) => {
       const {participants} = action.payload
-      return adapter.setAll({...state, selectedParticipant: undefined, selectedMeter: undefined, isFetching: false}, participants)
+      return adapter.setAll({...state, selectedParticipant: undefined, selectedMeter: undefined}, participants)
     })
     .addCase(fetchParticipantModel.pending, (state, action) => {
       state.selectedParticipant = undefined
       state.selectedMeter = undefined
     })
-    .addCase(fetchParticipantModel.rejected, (state, action) => {
-      return {...state, isFetching: false}  // the loading state stayed on after a failed load
-    })
-    .addCase(newParticipant, (state, action) => {
-      return {...state, isFetching: false,
-        selectedParticipant: {...action.payload, status: "NEW", id: v4(), role: "EEG_USER",
-          billingAddress: {...action.payload.residentAddress, type: "BILLING"} as Address,
-          residentAddress: {...action.payload.residentAddress, type: "RESIDENCE"} as Address}};
-    })
-    .addCase(saveNewParticipant.fulfilled, (state, action) => {
-      const {participant} = action.payload;
-      return adapter.addOne({...state, selectedParticipant: participant}, participant);
-    })
-    .addCase(chancelNewParticipant.fulfilled, (state, action) => {
-      return {...state, selectedParticipant: {} as EegParticipant};
-    })
-    .addCase(addMeteringPoint, (state, action) => {
-      return {...state,
-        selectedParticipant: state.selectedParticipant ?
-          {...state.selectedParticipant, meters: [...(state.selectedParticipant?.meters || []), action.payload]} :
-          undefined};
-    })
     .addCase(createParticipant.fulfilled, (state, action) => {
-      return adapter.addOne({...state, selectedParticipant: action.payload, isFetching: false}, action.payload);
+      return adapter.addOne({...state, selectedParticipant: action.payload}, action.payload);
     })
     .addCase(createParticipant.rejected, (state, action) => {
-      return {...state, selectedParticipant: {} as EegParticipant, isFetching: false}
+      return {...state, selectedParticipant: {} as EegParticipant}
     })
     .addCase(selectParticipant, (state, action) => {
       return {...state, selectedParticipant: {...state.entities[action.payload]!}}
@@ -134,9 +106,6 @@ export const reducer = createReducer(initialState, builder =>
     .addCase(archiveParticipant.fulfilled, (state, action) => {
       return adapter.removeOne({...state, selectedParticipant: undefined, selectedMeter: undefined}, action.payload)
     })
-    // .addCase(updateParticipantPartial.fulfilled, (state, action) => {
-    //   return adapter.updateOne(state, {id: action.payload.id, changes: action.payload})
-    // })
     .addMatcher(isAnyOf(participantApi.endpoints.persistBusinessType.matchFulfilled, updateParticipantPartial.fulfilled), (state, action) => {
       return adapter.updateOne({...state, selectedParticipant: action.payload}, {id: action.payload.id, changes: action.payload})
     })

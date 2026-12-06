@@ -20,9 +20,9 @@ const ctx = (allocationMode: string) => ({
   eeg: {area: "LOCAL", allocationMode} as unknown as Eeg,
   isFetching: false,
   getTenants: () => [],
-  isAdmin: () => true,
-  isOwner: () => false,
-  isUser: () => false,
+  isAdmin: true,
+  isOwner: false,
+  isUser: false,
   setTenant: () => {},
   refresh: async () => 1
 } as unknown as EegState)

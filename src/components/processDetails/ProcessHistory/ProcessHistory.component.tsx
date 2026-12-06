@@ -52,7 +52,6 @@ const ProcessHistoryComponent: FC<ProcessHistoryComponentProps> = ({eeg, edaProc
       </ProcessHeaderComponent>
       <ProcessContentComponent>
         <CorePageTemplate>
-          {/*style={{position: "absolute", top: "0", bottom: "0", left: "0", right: "0"}}*/}
           <div style={{margin: "16px"}}>
 
             {historyItems.map((p, i) => (

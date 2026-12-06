@@ -1,4 +1,4 @@
-import React, {FC, useEffect, useState} from "react";
+import React, {FC, useEffect, useMemo} from "react";
 import {IonButton, IonItem} from "@ionic/react";
 import moment from "moment";
 import InputForm from "../form/InputForm.component";
@@ -12,6 +12,7 @@ import ProcessContentComponent from "./ProcessContent.component";
 import {Api} from "../../service";
 import {BasicSelectComponent} from "../form/BasicSelect.component";
 import {JoinStrings} from "../../util/Helper.util";
+import {toDayString} from "../../util/DateFormat.util";
 import {memberLabel, memberOptions, meteringDisplayName} from "../../util/FilterHelper";
 import {TFunction} from "i18next";
 import {useLocale} from "../../store/hook/useLocale";
@@ -59,7 +60,6 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
     control, watch,
     setValue, formState, trigger
   } = useForm<ProcessValues>({defaultValues: processValues, mode: "onChange"})
-  const [useableMeters, setUsableMeters] = useState<Metering[]>(meters)
   const [meteringPoint, participantId] = watch(['meteringPoint', 'participantId'])
 
   // After an owner change one metering point number is at two members (the old one inactive): the request goes to the
@@ -88,7 +88,7 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
     }
     const stored = chosenMeter.registeredSince ? moment(chosenMeter.registeredSince) : undefined
     const day = stored && (requested || !stored.isBefore(tomorrow(), "day")) ? stored : moment(tomorrow())
-    setValue('registrationDate', day.format("YYYY-MM-DD"), {shouldValidate: true})
+    setValue('registrationDate', toDayString(day), {shouldValidate: true})
   }, [participantId, meteringPoint])
 
   useEffect(() => {
@@ -100,18 +100,15 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
     }
   }, [meteringPoint])
 
+  const useableMeters = useMemo(
+    () => (participantId ? participants.find(p => p.id === participantId)?.meters : undefined) ?? meters,
+    [participantId, participants, meters])
+
   useEffect(() => {
-    if (participantId) {
-      const p = participants.find(p => p.id === participantId)
-      if (p) {
-        setUsableMeters(p.meters)
-        // another member: a metering point it does not hold no longer counts
-        if (meteringPoint && !p.meters.some(m => m.meteringPoint === meteringPoint)) {
-          setValue('meteringPoint', undefined, {shouldValidate: true})
-        }
-      }
-    } else {
-      setUsableMeters(meters)
+    const p = participantId ? participants.find(p => p.id === participantId) : undefined
+    // another member: a metering point it does not hold no longer counts
+    if (p && meteringPoint && !p.meters.some(m => m.meteringPoint === meteringPoint)) {
+      setValue('meteringPoint', undefined, {shouldValidate: true})
     }
   }, [participantId])
 
@@ -142,17 +139,11 @@ const ProcessRegisterMeterComponent: FC<ProcessRegisterMeterComponentProps> = ({
         <CorePageTemplate>
           <>
             <InputForm name="communityId" label={t("common-info.community-id")} control={control} protectedControl={true}/>
-            {/*<SelectForm control={control} name={"participantId"} options={participants.map((p) => {*/}
-            {/*  return {key: p.id, value: p.firstname + " " + p.lastname}*/}
-            {/*})} label={"Mitglied"} selectInterface={"popover"} rules={{required: true}}/>*/}
-            {/*<SelectForm control={control} name={"meteringPoint"} options={useableMeters.map((p) => {*/}
-            {/*  return {key: p.meteringPoint, value: p.meteringPoint + " (" + p.equipmentName + ")"}*/}
-            {/*})} label={"Zählpunkt"} selectInterface={"popover"}  rules={{required: true}}/>*/}
 
             <BasicSelectComponent control={control} name={"participantId"}
                                   options={memberOptions(participants)} label={t("participant")} rules={{required: true}}/>
             <BasicSelectComponent control={control} name={"meteringPoint"}
-                                  options={useableMeters.filter(p => p.processState !== 'ACTIVE' /*&& p.status !== 'APPROVED' && p.status !== 'PENDING'*/)
+                                  options={useableMeters.filter(p => p.processState !== 'ACTIVE')
                                     // without a chosen member a moved metering point is listed once
                                     .filter((m, i, all) => all.findIndex(o => o.meteringPoint === m.meteringPoint) === i)
                                     .map((p) => {

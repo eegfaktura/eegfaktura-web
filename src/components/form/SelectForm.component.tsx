@@ -48,7 +48,6 @@ const SelectForm: React.FC<SelectFormProps> = (
   }
 
   const onSelection = (onChange: (...event: any[]) => void) => (event: any) => {
-    // console.log(event)
   }
 
   const findOption = (v: any) => {
@@ -75,17 +74,8 @@ const SelectForm: React.FC<SelectFormProps> = (
             {...rest}>
             {options.map((o, i) => (<IonSelectOption key={o.key} value={o.key} disabled={disabled}>{o.value}</IonSelectOption>))}
           </IonSelect>)
-          // return (
-          //   <Select
-          //     onChange={onChange}
-          //     options={options.map(o => {
-          //       return {label: o.key, value: o.value};
-          //     })}
-          //     value={findOption(value)} ref={ref}/>
-          //   )
           }}
         />
-      {/*</IonItem>*/}
       {error && <span className={"error-line"}>{error.message}</span>}
     </div>
   );

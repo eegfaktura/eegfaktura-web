@@ -7,24 +7,11 @@ import {selectedPeriodSelector} from "../../energy";
 import {filterActiveParticipantAndMeter} from "../../../util/FilterHelper.unit";
 import {periodRange} from "../../../util/Helper.util";
 
-const {selectAll, selectById, selectEntities} = adapter.getSelectors();
+const {selectAll, selectById} = adapter.getSelectors();
 
 const featureStateSelector = (state: { [featureKey]: ParticipantState }) => state[featureKey];
 
-export const entitiesSelector = createSelector(
-  featureStateSelector,
-  selectEntities
-);
 
-export const isFetchingSelector = createSelector(
-  featureStateSelector,
-  state => state.isFetching
-);
-
-// export const rateSelector = createSelector(
-//   featureStateSelector,
-//   selectAll
-// );
 
 export const allParticipantsSelector = createSelector(
   featureStateSelector,
@@ -45,7 +32,6 @@ export const activeParticipantsSelector1 = createSelector(
       return filterActiveParticipantAndMeter(participants, start, end)
     }
     return [...participants]
-    // return []
   }
 )
 

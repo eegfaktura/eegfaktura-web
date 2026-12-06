@@ -8,9 +8,9 @@ import {
     IonIcon,
     IonImg,
     IonLabel,
-    useIonPopover,
-    useIonToast
+    useIonPopover
 } from "@ionic/react";
+import {useToasts} from "../store/hook/useToasts";
 import {closeCircleOutline, imageOutline} from "ionicons/icons";
 import {useAppDispatch, useAppSelector} from "../store";
 import {billingConfigErrorSelector, billingConfigSelector} from "../store/billingConfig";
@@ -30,7 +30,6 @@ import {useConfirm} from "./core/useConfirm";
 
 const EegBillingConfigCardComponent: FC = () => {
 
-    // const BILLING_API_SERVER = import.meta.env.VITA_BILLING_SERVER_URL;
 
     const {isAdmin} = useAccessGroups()
     const {tenant} = useTenant()
@@ -75,26 +74,11 @@ const EegBillingConfigCardComponent: FC = () => {
         }
     }
 
-    const [toaster] = useIonToast()
+    const toasts = useToasts()
     const confirm = useConfirm()
 
-    const errorToast = (message: string) => {
-        toaster({
-            message: message,
-            duration: 3500,
-            position: 'bottom',
-            color: "danger"
-        });
-    };
-
-    const succesToast = (message: string) => {
-        toaster({
-            message: message,
-            duration: 3500,
-            position: 'bottom',
-            color: "success"
-        });
-    };
+    const errorToast = (message: string) => toasts.error(message, 3500)
+    const succesToast = (message: string) => toasts.success(message, 3500)
 
     useEffect( () => {
         if (billingConfigErrorMessage) {
@@ -149,70 +133,70 @@ const EegBillingConfigCardComponent: FC = () => {
                             <InputForm name={"beforeItemsTextInvoice"}
                                                 label="Rechnungen: Text vor Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"afterItemsTextInvoice"}
                                                 label="Rechnungen: Text nach Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"termsTextInvoice"}
                                                 label="Rechnungen: Abschlusstext (z. B. für Bedingungen)"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"invoiceNumberPrefix"}
                                                 label="Präfix für Rechnungsnummern"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"invoiceNumberStart"}
                                                 label="Startwert für Rechnungsnummern"
                                                 control={control}
                                                 rules={{min: 0}}
-                                                type="number" readonly={!isAdmin()}/>
+                                                type="number" readonly={!isAdmin}/>
 
                             <InputForm name={"beforeItemsTextCreditNote"}
                                                 label="Gutschriften für Mitgliedstyp Privat: Text vor Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"afterItemsTextCreditNote"}
                                                 label="Gutschriften für Mitgliedstyp Privat: Text nach Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"termsTextCreditNote"}
                                                 label="Gutschriften für Mitgliedstyp Privat: Abschlusstext"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"creditNoteNumberPrefix"}
                                                 label="Präfix für Gutschriftennummern"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"creditNoteNumberStart"}
                                                 label="Startwert für Gutschriftennummern"
                                                 rules={{min: 0}}
                                                 control={control}
-                                                type="number" readonly={!isAdmin()}/>
+                                                type="number" readonly={!isAdmin}/>
 
                             <InputForm name={"beforeItemsTextInfo"}
                                                 label="Gutschriften für Mitgliedstyp Firma: Text vor Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"afterItemsTextInfo"}
                                                 label="Gutschriften für Mitgliedstyp Firma: Text nach Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
                             <InputForm name={"termsTextInfo"}
                                                 label="Gutschriften für Mitgliedstyp Firma: Abschlusstext"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
 
                             <InputForm name={"footerText"}
                                                 label="Text für Fußzeile"
                                                 control={control}
-                                                type="text" readonly={!isAdmin()}/>
+                                                type="text" readonly={!isAdmin}/>
 
                             <InputForm name={"documentNumberSequenceLength"}
                                                 label="Dokumentennummer: Anzahl Stellen (wird mit führenden Nullen aufgefüllt)"
                                                 rules={{min: 1, max: 6}}
                                                 control={control}
-                                                type="number" readonly={!isAdmin()}/>
+                                                type="number" readonly={!isAdmin}/>
                         </form>
                     }
 

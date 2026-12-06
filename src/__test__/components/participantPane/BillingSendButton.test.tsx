@@ -97,8 +97,8 @@ describe("BillingSendButton", () => {
     click()
     await dismiss("confirm")
     await flush()
-    expect(Api.eegService.billingRunSendmail).toHaveBeenCalledWith("TE100200", "run-1", undefined)
-    expect(Api.eegService.fetchBillingRunById).toHaveBeenCalledWith("TE100200", "run-1", undefined)
+    expect(Api.eegService.billingRunSendmail).toHaveBeenCalledWith("TE100200", "run-1")
+    expect(Api.eegService.fetchBillingRunById).toHaveBeenCalledWith("TE100200", "run-1")
     expect(toaster).not.toHaveBeenCalled()
   })
 

@@ -21,13 +21,9 @@ const AddMeterPaneComponent =
   React.lazy(() => import("../components/participantPane/AddMeterPane.component"))
 
 const Participants: FC = () => {
-  // const periods = useAppSelector(periodsSelector);
-  // const activePeriod = useAppSelector(selectedPeriodSelector);
-  // const participants = useAppSelector(activeParticipantsSelector1);
 
   const selectedParticipant = useAppSelector(selectedParticipantSelector);
 
-  // console.log("PARTICIPANTS:", participants, activePeriod)
   const {
     billingEnabled,
     showAddMeterPane,
@@ -57,12 +53,8 @@ const Participants: FC = () => {
           </Suspense>
         )
       } else {
-        // const ParticipantDetailsPaneComponent =
-        //   React.lazy(() => import("../components/participantPane/ParticipantDetailsPane.component"))
         return (
-          // <Suspense fallback = { <div></div> }>
             <ParticipantDetailsPaneComponent />
-          // </Suspense>
         )
       }
     } else {
@@ -82,10 +74,6 @@ const Participants: FC = () => {
         <div style={{display:"flex", flexDirection:"row"}}>
           <div style={{height: "100%", overflow: "hidden"}}>
             <ParticipantPaneComponent
-              // participants={participants}
-              // activePeriod={activePeriod}
-              // onUpdatePeriod={(e: SelectCustomEvent<number>) => console.log("Update Period", e)}
-              // periods={periods}
             />
           </div>
           <div style={{flexGrow:"1", background: "#EAE7D9", height: "100vh", overflow: "hidden"}}>

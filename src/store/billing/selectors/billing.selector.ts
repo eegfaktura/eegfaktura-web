@@ -1,6 +1,5 @@
 import {createSelector} from "@reduxjs/toolkit";
 
-// import { EnergyState, adapter, featureKey } from '../states';
 import {adapter, featureKey, BillingState} from "../states";
 import {ParticipantBillType} from "../../../models/meteringpoint.model";
 

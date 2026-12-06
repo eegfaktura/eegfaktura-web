@@ -63,7 +63,6 @@ const UploadContractFilesDialog: FC<UploadContractFilesDialogProps> = ({particip
     }
   }, [])
 
-  // const formData = new FormData();
   function confirm() {
     const formData = new FormData();
     files.forEach(f => {

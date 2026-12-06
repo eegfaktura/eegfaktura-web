@@ -4,20 +4,20 @@ import {InvoiceDocumentResponse} from "../../models/meteringpoint.model";
 import {EegParticipant} from "../../models/members.model";
 import {eegPdfDoc} from "../../eegIcons";
 import {Api} from "../../service";
+import {withReason} from "../../service/error.text";
+import {openBlob} from "../../util/Blob.util";
+import {useToasts} from "../../store/hook/useToasts";
 import cn from "classnames";
 
 import "./InvoiceDocument.component.scss"
 
 const InvoiceDocumentItem: FC<{tenant: string, item: InvoiceDocumentResponse}> = ({tenant, item}) => {
+  const toasts = useToasts()
   async function downloadBillingDocument(fileDataId: string) {
     try {
-      Api.eegService.downloadBillingDocument(tenant, fileDataId).then(b => {
-        const fileURL = URL.createObjectURL(b);
-        // //Open the URL on new Window
-        window.open(fileURL, '_blank');
-      })
+      openBlob(await Api.eegService.downloadBillingDocument(tenant, fileDataId))
     } catch (e) {
-      console.log(e as string)
+      toasts.error(withReason(`Die Datei ${item.name} konnte nicht geöffnet werden.`, e instanceof Error ? e.message : undefined), 4500)
     }
   }
 

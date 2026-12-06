@@ -88,19 +88,6 @@ const NotificationPage: FC = () => {
         </IonToolbar>
       </IonHeader>
       <IonContent color="eeg">
-        {/*<div className="">*/}
-        {/*{notifictions.map((n,i) => (*/}
-        {/*  <IonItem key={n.id*i} style={{justifyItems: "space-between"}}>*/}
-        {/*    /!*<div key={n.id*i} style={{display: "flex", width: "100%", justifyContent:"space-between"}}>*!/*/}
-        {/*    <div key={n.id*i} style={{display: "grid", width: "100%", gridTemplateColumns: "20% auto 30% 20%"}}>*/}
-        {/*      <div>{n.date}</div>*/}
-        {/*      <div>{n.message.meteringPoint}</div>*/}
-        {/*      <div>{n.message.responseCode}</div>*/}
-        {/*      <div>{n.message.type}</div>*/}
-        {/*    </div>*/}
-        {/*  </IonItem>*/}
-        {/*))}*/}
-        {/*</div>*/}
         <NotificationLayoutComponent notifications={notifictions}/>
       </IonContent>
     </IonPage>

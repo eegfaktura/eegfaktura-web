@@ -34,7 +34,6 @@ import ProfilesPage from "./pages/Profiles.page";
 import ProcessesPage from "./pages/Processes.page";
 import NotificationPage from "./pages/Notification.page";
 import NotFoundPage from "./pages/NotFound.page";
-import {hasAuthParams, useAuth} from "react-oidc-context";
 
 /* Theme variables */
 import './theme/variables.css';
@@ -46,14 +45,6 @@ setupIonicReact();
 const DashboardPage = React.lazy(() => import("./pages/Dashboard.page"))
 const MailTemplatesPage = React.lazy(() => import("./pages/MailTemplates.page"))
 
-// const PublicSection: React.FC = () => {
-//   return (
-//     <IonRouterOutlet id="public">
-//       <Route path="/login" component={Login} exact={true}/>
-//       <Route path="/" render={() => <Redirect to="/login"/>} exact={true}/>
-//     </IonRouterOutlet>
-//   )
-// }
 
 // Members and tariffs share one outlet view (MemberViewProvider, RateProvider). The view has its own paths: the
 // outlet keeps a left view mounted (hidden), so a not-found route in here would render for every other page.
@@ -118,15 +109,6 @@ const SecureSection: React.FC = () => {
 }
 
 const App: React.FC = () => {
-  const auth = useAuth()
-  React.useEffect(() => {
-    const authP = hasAuthParams()
-
-    if (!hasAuthParams() && !auth.isAuthenticated && !auth.activeNavigator && !auth.isLoading) {
-      auth.signinRedirect();
-    }
-  }, [auth.isAuthenticated, auth.activeNavigator, auth.isLoading, auth.signinRedirect]);
-
   return (
     <ErrorBoundary fallback={<AppErrorFallback/>}>
       <IonApp>

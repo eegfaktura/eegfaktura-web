@@ -12,13 +12,6 @@ interface MemberViewContextState {
   toggleShowAmount: (state: boolean) => void
 }
 
- // const initialState: MemberViewContextState = {
- //   hideMember: false,
- //   hideMeter: false,
- //   hideConsumers: false,
- //   hideProducers: false,
- //   showAmount: false,
- // }
 
 export const MemberViewContext = createContext({} as MemberViewContextState)
 

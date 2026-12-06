@@ -9,7 +9,6 @@ const API_API_SERVER = import.meta.env.VITE_API_SERVER_URL;
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: `${API_API_SERVER}/participant`,
   prepareHeaders: async (headers, { getState }) => {
-    // const token = (getState() as RootState).user.token;
     const token = await Api.authService.lookupToken()
     const tenant = (getState() as RootState).eeg.selectedTenant
     // If we have a token, set it in the header
@@ -39,13 +38,15 @@ export const participantApi = createApi({
   baseQuery,
   tagTypes: ["participants"],
   endpoints: (builder) => ({
+    // the same call as the service's partial update, only the result goes through RTK Query (the reducer matches it)
     persistBusinessType: builder.mutation<EegParticipant, { tenant: string, participantId: string, value: { path: string, value: any } }>({
-      query: (p) => ({
-        url: `/v2/${p.participantId}`,
-        method: 'PUT',
-        headers: {tenant: p.tenant},
-        body: JSON.stringify(p.value),
-      }),
+      queryFn: async (p) => {
+        try {
+          return {data: await Api.participantService.updateParticipantPartial(p.tenant, p.participantId, p.value)}
+        } catch (e) {
+          return {error: {status: "CUSTOM_ERROR", error: e instanceof Error ? e.message : String(e)}}
+        }
+      },
     }),
     deleteParticipant: builder.mutation<EegParticipant, { tenant: string, participantId: string }>({
       query: (p) => ({

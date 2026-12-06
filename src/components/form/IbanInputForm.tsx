@@ -32,19 +32,6 @@ export function IbanInputForm<T extends object>({required = true, ...props} : Ib
       ...Array(4).fill(/\d/),
       ' ',
       ...Array(4).fill(/\d/),
-    // ],
-    // preprocessors: [
-    //   ({elementState, data}, actionType) => {
-    //     const {value, selection} = elementState;
-    //
-    //     return {
-    //       elementState: {
-    //         selection,
-    //         value,
-    //       },
-    //       data
-    //     };
-    //   },
     ]
   }
 

@@ -4,9 +4,9 @@ import {
   IonCard,
   IonInput,
   IonText,
-  useIonAlert,
-  useIonToast
+  useIonAlert
 } from "@ionic/react";
+import {useToasts} from "../../store/hook/useToasts";
 import {EditorContent, useEditor, useEditorState} from "@tiptap/react";
 import {Api} from "../../service";
 import {MailTemplateError} from "../../service/mailtemplate.service";
@@ -59,7 +59,7 @@ const MailTemplateEditor: FC<MailTemplateEditorProps> = ({tenant, source, templa
   const {t} = useLocale("common")
   const service = Api.mailTemplateService
   const [presentAlert] = useIonAlert()
-  const [toaster] = useIonToast()
+  const toasts = useToasts()
 
   const [template, setTemplate] = useState<MailTemplate>()
   const [subject, setSubject] = useState("")
@@ -116,7 +116,7 @@ const MailTemplateEditor: FC<MailTemplateEditorProps> = ({tenant, source, templa
   })
 
   const toast = (message: string, color: "success" | "danger") =>
-    toaster({message, duration: 3500, position: "bottom", color})
+    color === "success" ? toasts.success(message, 3500) : toasts.error(message, 3500)
 
   // shows the saved own version, or the standard text (switch off) when there is none
   const show = (tpl: MailTemplate) => {

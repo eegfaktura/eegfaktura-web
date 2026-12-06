@@ -4,6 +4,7 @@ import {reducer} from "../../store/store";
 import {selectTenant} from "../../store/eeg";
 import {participantApi} from "../../store/participant/api";
 import {stubApi} from "../test-utils";
+import {ParticipantService} from "../../service/participant.service";
 
 // the API base URL is read when the module loads
 vi.hoisted(() => { vi.stubEnv("VITE_API_SERVER_URL", "http://api.test") })
@@ -15,8 +16,9 @@ describe("participantApi tenant header (261024-ca13)", () => {
 
   it("sends the community of the call, not the one selected after the token lookup", async () => {
     let releaseToken: (t: string) => void = () => {}
-    stubApi({authService: {lookupToken: () => new Promise<string>(r => { releaseToken = r })}} as any)
-    const fetchMock = vi.fn().mockImplementation(async (req: Request) =>
+    const authService = {lookupToken: () => new Promise<string>(r => { releaseToken = r })} as any
+    stubApi({authService, participantService: new ParticipantService(authService)})
+    const fetchMock = vi.fn().mockImplementation(async () =>
       new Response(JSON.stringify({id: "p1", meters: []}), {status: 200, headers: {"Content-Type": "application/json"}}))
     vi.stubGlobal("fetch", fetchMock)
 
@@ -29,8 +31,8 @@ describe("participantApi tenant header (261024-ca13)", () => {
     releaseToken("token")
     await call
 
-    const sent: Request = fetchMock.mock.calls[0][0]
-    expect(sent.headers.get("tenant")).toBe("RC100100")
+    const sent: RequestInit = fetchMock.mock.calls[0][1]
+    expect((sent.headers as Record<string, string>).tenant).toBe("RC100100")
     // the answer belongs to the previous community: it does not become the selected member of the new one
     expect(store.getState().participant.selectedParticipant?.id).toBeUndefined()
   })

@@ -5,14 +5,6 @@ import {ParticipantReport, SelectedPeriod} from "../../../models/energy.model";
 import {Api} from "../../../service";
 import {ActiveTenant} from "../../../models/eeg.model";
 
-// export const fetchEnergyReport = createAsyncThunk(
-//   `${featureKey}/fetch`,
-//   async (arg: { tenant: string, year: number, segment: number, type: string, token?: string }) => {
-//     const { token, tenant, year, segment, type } = arg;
-//     const result = await Api.energyService.fetchReport(tenant, year, segment, type, token);
-//     return { report: result };
-//   }
-// )
 
 export const fetchEnergyReportV2 = createAsyncThunk(
   `${featureKey}/fetch/v2`,

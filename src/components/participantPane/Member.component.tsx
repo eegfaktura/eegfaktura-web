@@ -1,4 +1,4 @@
-import React, {FC, ReactNode} from "react";
+import React, {FC, ReactNode, useMemo} from "react";
 import {EegParticipant} from "../../models/members.model";
 import {
   IonCol,
@@ -34,7 +34,7 @@ const MemberComponent: FC<MemberProps> = ( {participant,
                                              showDetailsPage,
                                              onShowAddMeterPage}) => {
 
-  const memberBill = useAppSelector(selectBillById(participant.id))
+  const memberBill = useAppSelector(useMemo(() => selectBillById(participant.id), [participant.id]))
 
   const ratio = (own: number, total: number) => {
     return 100 - Math.round((own / total) * 100);

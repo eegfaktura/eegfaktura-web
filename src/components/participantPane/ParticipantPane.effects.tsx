@@ -28,7 +28,7 @@ export const filterParticipant = (options: FilterParticipantProps) => {
   const {selectedFilter, sortedParticipants, participants, hideConsumers, hideProducers, hideMeter, memberSort: {sort, reversed}, actionFirst} = options
   return useMemo(() => {
     if (selectedFilter === 'period') {
-      return filterMeters(sortedParticipants, hideProducers, hideConsumers, hideMeter /*!(hideProducers || hideConsumers)*/)
+      return filterMeters(sortedParticipants, hideProducers, hideConsumers, hideMeter)
     }
     // sorted with all metering points of a member, then filtered: the order does not depend on the filter
     return filterMembers(sortMembers(participants, {sort, reversed}, actionFirst), toMemberFilter(selectedFilter),

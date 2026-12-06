@@ -13,13 +13,6 @@ export const REQUESTED_STATES: string[] = ["INIT", "PENDING", "APPROVED"]
 export const REGISTERING_STATES: string[] = ["NEW", ...REQUESTED_STATES]
 export type MeterDirectionType = "GENERATION" | "CONSUMPTION"
 
-// type MapMeterType<PropType> =
-//   PropType extends Metering ? Metering & ActivationProps : PropType;
-//
-// type MapParticipantObject<T> = {
-//   [PropertyKey in keyof T]:
-//   MapMeterType<T[PropertyKey]>;
-// }
 
 export interface Metering {
   meteringPoint: string;
@@ -56,13 +49,6 @@ export interface Metering {
   fuelCode?: string | null
 }
 
-/*
-export interface ActivationProps {
-  enabled: boolean
-  activationCode: string
-  activationMode: 'ONLINE' | 'OFFLINE'
-}
-*/
 
 //@TODO: Refactor diesen Type --> billing.model.ts (o.ä.)
 export interface ClearingPreviewRequest {
@@ -74,12 +60,6 @@ export interface ClearingPreviewRequest {
   clearingDocumentDate: String;
 }
 
-//@TODO: Refactor diesen Type --> billing.model.ts (o.ä.)
-export interface ClearingPreviewResponse {
-  abstractText : string;
-  billingRunId : string;
-  participantAmounts: ParticipantBillType[];
-}
 
 // Antwort des asynchronen Abrechnungsstarts (POST /api/billing):
 // 202 = gestartet, 409 = läuft bereits (billingRunId des laufenden Laufs),

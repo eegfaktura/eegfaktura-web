@@ -14,7 +14,7 @@ vi.mock("@ionic/react", async (importOriginal) => ({
 vi.mock("../../../store/hook/Eeg.provider", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../store/hook/Eeg.provider")>()),
   useTenant: () => ({tenant: "RC100100"}),
-  useAccessGroups: () => ({isAdmin: () => false, isOwner: () => false, isUser: () => true}),
+  useAccessGroups: () => ({isAdmin: false, isOwner: false, isUser: true}),
 }))
 // the forms and lists behind the tabs are not part of this test
 vi.mock("../../../components/core/MemberForm.component", () => ({default: () => <div>Mitgliedsformular</div>}))

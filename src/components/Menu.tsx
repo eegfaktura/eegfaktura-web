@@ -44,7 +44,6 @@ export const UserGuideMenuItem: FC = () => {
   )
 }
 
-// const UserDetailPopover = (logout: () => Promise<void>, user: User) =>
 export const UserDetailPopover:FC<{authSvc: AuthService | undefined, onPickTenant: () => void}> = ({authSvc, onPickTenant}) => {
   const {t} = useLocale("common")
   const [user, setUser] = useState<User|null>()
@@ -114,9 +113,6 @@ const Menu: FC = () => {
   const {t} = useLocale("common")
   const authSvr = useUser()
 
-  // const [userDetail, dismissUserDetail] = useIonPopover(<UserDetailPopover authSvc={authSvr} />, {
-  //   onDismiss: (data: any, role: string) => dismissUserDetail(data, role),
-  // });
 
   const popover = useRef<HTMLIonPopoverElement>(null);
   const [popoverOpen, setPopoverOpen] = useState(false);
@@ -151,12 +147,6 @@ const Menu: FC = () => {
       iosIcon: wallet,
       mdIcon: walletSharp
     },
-    // {
-    //   title: 'Profil',
-    //   url: '/page/profiles',
-    //   iosIcon: person,
-    //   mdIcon: person
-    // },
   ];
 
   const adminPages: AppPage[] = [
@@ -210,7 +200,6 @@ const Menu: FC = () => {
           <IonChip slot="end" onClick={openPopover}>
             <IonAvatar>
               <img alt="Silhouette of a person's head" src="/assets/icon/avatar.svg" />
-              {/*<IonIcon icon={eegAvatar} size="large"/>*/}
             </IonAvatar>
             <IonLabel style={{color: "white"}}>...</IonLabel>
           </IonChip>
@@ -222,7 +211,7 @@ const Menu: FC = () => {
       <TenantPicker isOpen={tenantPickerOpen} onClose={() => setTenantPickerOpen(false)}/>
       <IonContent>
         {/* the notifications come from an admin-only backend call (261024-ca19) */}
-        {isAdmin() && <IonItem button lines="full" routerLink={"/page/notifications"} routerDirection="none">
+        {isAdmin && <IonItem button lines="full" routerLink={"/page/notifications"} routerDirection="none">
           <IonIcon aria-hidden="true" slot="start" ios={eegChartBubble} md={eegChartBubble}/>
           <IonLabel>Nachrichten</IonLabel>
         </IonItem>}
@@ -238,7 +227,7 @@ const Menu: FC = () => {
               </IonMenuToggle>
             );
           })}
-          {isAdmin() && adminPages.filter(p => !(p.forOnline && p.forOnline !== eeg?.online)).map((adminPage, adminIdx) => {
+          {isAdmin && adminPages.filter(p => !(p.forOnline && p.forOnline !== eeg?.online)).map((adminPage, adminIdx) => {
             return (
               <IonMenuToggle key={appPages.length + adminIdx} autoHide={false}>
                 <IonItem className={location.pathname === adminPage.url ? 'selected' : ''} routerLink={adminPage.url}
@@ -251,15 +240,6 @@ const Menu: FC = () => {
           })}
         </IonList>
 
-        {/*<IonList id="labels-list">*/}
-        {/*  <IonListHeader>Labels</IonListHeader>*/}
-        {/*  {labels.map((label, index) => (*/}
-        {/*    <IonItem lines="none" key={index}>*/}
-        {/*      <IonIcon aria-hidden="true" slot="start" icon={bookmarkOutline} />*/}
-        {/*      <IonLabel>{label}</IonLabel>*/}
-        {/*    </IonItem>*/}
-        {/*  ))}*/}
-        {/*</IonList>*/}
       </IonContent>
       <IonFooter>
         <UserGuideMenuItem/>

@@ -1,5 +1,6 @@
 import {AuthService} from "./auth.service";
 import {determineErrTxt, ErrorResponse, IErrorResponse} from "./error.text";
+import {downloadBlob} from "../util/Blob.util";
 
 export const API_API_SERVER = import.meta.env.VITE_API_SERVER_URL;
 export const FILESTORE_API_SERVER = import.meta.env.VITE_FILESTORE_SERVER_URL;
@@ -50,6 +51,11 @@ class EegBaseService {
     return {'Authorization': `Bearer ${token}`, "X-Tenant": tenant}
   }
 
+  // The JSON request every service call shares: send, turn an error answer into an Error, read the body.
+  protected requestJson<T = any>(url: string, init: RequestInit): Promise<T> {
+    return fetch(url, init).then(this.handleErrors).then(res => res.json())
+  }
+
   // arrow property: most callers pass it unbound (`.then(this.handleErrors)`), and the 401 branch needs `this`
   protected handleErrors = async (response: Response): Promise<Response> => {
 
@@ -95,9 +101,6 @@ class EegBaseService {
 
   protected async handleDownload (response : Response, defaultFilename : string, tenant?: string) : Promise<boolean> {
     return response.blob().then(file => {
-      //Build a URL from the file
-      const fileURL = URL.createObjectURL(file);
-
       let filename = response.headers.get('Filename')
       if (!filename) {
         const disposition = response.headers.get('Content-Disposition');
@@ -112,16 +115,7 @@ class EegBaseService {
         filename = `${tenant}_${filename}`
       }
 
-      const link = document.createElement('a');
-      link.href = fileURL
-      link.setAttribute('download', filename)
-
-      // 3. Append to html page
-      document.body.appendChild(link);
-      // 4. Force download
-      link.click();
-      // 5. Clean up and remove the link
-      link.parentNode?.removeChild(link);
+      downloadBlob(file, filename)
 
       return true;
     });

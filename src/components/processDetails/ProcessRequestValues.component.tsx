@@ -1,4 +1,4 @@
-import React, {FC, useEffect, useRef, useState} from "react";
+import React, {FC, useMemo, useRef, useState} from "react";
 import {IonButton, IonContent, IonItem, useIonAlert} from "@ionic/react";
 import InputForm from "../form/InputForm.component";
 import SelectForm from "../form/SelectForm.component";
@@ -67,7 +67,6 @@ const ProcessRequestValuesComponent: FC<ProcessRequestValuesComponentProps> = ({
   const {handleSubmit, reset,
     control, watch,
     setValue, formState} = useForm<ProcessValues>({defaultValues: processValues})
-  const [useableMeters, setUsableMeters] = useState<Metering[]>([])
   const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([null, null]);
   const [startDate, endDate] = dateRange;
   const picker = useRef<DatePicker<never, true>>(null)
@@ -76,27 +75,10 @@ const ProcessRequestValuesComponent: FC<ProcessRequestValuesComponentProps> = ({
   const [checking, setChecking] = useState(false)
   const [meteringPoints, participantId] = watch(['meteringPoints', 'participantId'])
 
-  // useEffect(() => {
-  //   if (!participantId) {
-  //     if (meteringPoint) {
-  //       const p = participants.find(p => p.meters.find(m => m.meteringPoint === meteringPoint))
-  //       if (p) {
-  //         setValue('participantId', p.id)
-  //       }
-  //     }
-  //   }
-  // }, [meteringPoints])
 
-  useEffect(() => {
-    if (participantId) {
-      const p = participants.find(p=> p.id === participantId)
-      if (p) {
-        setUsableMeters(p.meters)
-      }
-    } else {
-      setUsableMeters(meters)
-    }
-  }, [participantId])
+  const useableMeters = useMemo(
+    () => (participantId ? participants.find(p => p.id === participantId)?.meters : undefined) ?? meters,
+    [participantId, participants, meters])
 
   // resolves with the role of the chosen button; the submit stays running (button disabled) until then
   const ask = (message: string, buttons: { text: string, role: string }[]) => new Promise<string | undefined>(resolve =>

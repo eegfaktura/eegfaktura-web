@@ -4,14 +4,20 @@ import cn from "classnames";
 
 import "./ParticipantDetailsPane.compoenent.css"
 import {
-  IonButton, IonButtons, IonCard, IonChip,
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonChip,
   IonIcon,
   IonItem,
   IonLabel,
   IonTitle,
   IonToggle,
-  IonToolbar, useIonAlert, useIonModal, useIonToast
+  IonToolbar,
+  useIonAlert,
+  useIonModal
 } from "@ionic/react";
+import {useToasts} from "../../store/hook/useToasts";
 import {
   caretForwardOutline,
   documentTextOutline,
@@ -54,41 +60,7 @@ import {useLeaveUnsaved} from "../../store/hook/ParticipantProvider";
 
 type DynamicComponentKey = "memberForm" | "meterForm" | "documentForm" | "invoiceForm" | "participantDocumentForm"
 
-// interface ParticipantDetailsPaneProps {
-//   activePeriod: SelectedPeriod | undefined;
-// }
-//
-// type NonNullable<T> = Exclude<T, null | undefined>;
 
-// const MoveParticipantModel: FC<{meter: Metering, participants: EegParticipant[]}> = ({meter, participants}) => {
-//   const {control} = useForm<Metering>({defaultValues: meter})
-//   return (
-//     <IonPage>
-//       {/*<IonCard>*/}
-//         <IonCardHeader>Zählpunkt verschieben</IonCardHeader>
-//         <IonCardContent>
-//           <BasicSelectComponent control={control} name="participantId"
-//                                 options={participants.sort((a,b) => a.lastname.localeCompare(b.lastname)).map((p) => {
-//             return {value: p.id, label: JoinStrings(" ", "-", p.participantNumber, p.lastname, p.firstname)}
-//           })} label={"Verschieben zu"} />
-//           <div style={{padding: "25px"}}>
-//           <p style={{paddingBottom: "20px"}}>
-//             Wenn ein Zählpunkt innerhalb Ihrer Gemeinschaft auf ein anderes Mitglied übertragen wird,
-//             ändert sich ab diesem Zeitpunkt die Zuordnung für die Abrechnung. Bitte beachten Sie,
-//             dass eine Übertragung innerhalb eines Abrechnungszeitraums Auswirkungen auf spätere Abrechnungen haben kann.
-//             Der gesamte Verbrauch des Zählpunkts wird dem Mitglied in Rechnung gestellt, dem er zu diesem Zeitpunkt zugeordnet ist.
-//           </p>
-//           <p>Alle bisher ausgestellten Rechnungen werden nicht verschoben.</p>
-//           </div>
-//         </IonCardContent>
-//       {/*</IonCard>*/}
-//       <IonFooter>
-//         <IonButton onClick={() => dism}>Abbrechen</IonButton>
-//         <IonButton>Verschieben</IonButton>
-//       </IonFooter>
-//     </IonPage>
-//   )
-// }
 
 const ParticipantDetailsPaneComponent: FC = () => {
 
@@ -114,13 +86,12 @@ const ParticipantDetailsPaneComponent: FC = () => {
   }
 
   const {isAdmin} = useAccessGroups()
-  // const [moveMeterModal] = useIonModal(MoveParticipantModel, {meter: selectedMeter, participants: participantsSelector1(store.getState())});
   const {showMoveMeteringModal} = useMoveMeteringPointHook(selectedMeter!,
     allParticipantsSelector(store.getState()), (name: string, value: string, event?: any) => {
       dispatcher(moveMeteringPoint({tenant: tenant.tenant, sParticipantId: selectedParticipant!.id, dParticipantId: value, meter: selectedMeter!}))
     });
 
-  const [toaster] = useIonToast();
+  const toasts = useToasts();
   const [participantAlert] = useIonAlert();
   const confirm = useConfirm()
 
@@ -177,13 +148,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
     }
   }
 
-  const presentToast = (message: string) => {
-    toaster({
-      message: message,
-      duration: 3500,
-      position: 'bottom'
-    });
-  };
+  const presentToast = (message: string) => toasts.info(message, 3500)
 
   function onWillDismiss(participant: EegParticipant, meters: Metering[], ev: CustomEvent<OverlayEventDetail<FormData>>) {
 
@@ -192,7 +157,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
       uploadActivationDocuments(f => Api.fileService.uploadContractDocuments(tenant!.tenant, participant.id, f), files)
         .then((uploadWarning) => {
           if (uploadWarning) {
-            toaster({message: uploadWarning, duration: 8000, position: 'top', color: "warning"})
+            toasts.warning(uploadWarning, 8000, {position: 'top'})
           }
           return dispatcher(confirmParticipant(
             {tenant: tenant!.tenant,
@@ -231,15 +196,12 @@ const ParticipantDetailsPaneComponent: FC = () => {
 
     return (
       <div>
-        {/*<p>*/}
-        {/*  <span>{t(`meter.status_text_${meter.status}`)}</span>*/}
-        {/*</p>*/}
         <p>{inaktiveMsg()}</p>
       </div>
     )
   }
 
-  const failedToast = (message: string) => toaster({message, duration: 4500, color: "danger"})
+  const failedToast = (message: string) => toasts.error(message, 4500)
 
   const onRemoveMeteringPoint = () => {
     if (selectedMeter && selectedParticipant) {
@@ -277,11 +239,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
           dispatcher(archiveParticipant({participant: sp, tenant: tenant!.tenant}))
             .unwrap()
             .catch(() => {
-              toaster({
-                message: 'Mitglied konnte nicht gelöscht werden. Bitte kontaktieren Sie Ihren Administrator.',
-                duration: 4500,
-                color: "danger"
-              })
+              toasts.error('Mitglied konnte nicht gelöscht werden. Bitte kontaktieren Sie Ihren Administrator.', 4500)
             })
         }
       },
@@ -332,15 +290,6 @@ const ParticipantDetailsPaneComponent: FC = () => {
           {!isValidEmailList(selectedParticipant.contact?.email) &&
             <IonChip color="danger">E-Mail ungültig</IonChip>
           }
-          {/*<div style={{minWidth: "240px"}}>*/}
-          {/*  <IonItem button lines="none" style={{fontSize: "12px", marginRight: "60px"}}*/}
-          {/*           className={"participant-header"}*/}
-          {/*           onClick={() => archive(selectedParticipant)}>*/}
-          {/*    <IonIcon icon={trashBin} slot="start"*/}
-          {/*             style={{marginRight: "10px", fontSize: "16px"}}></IonIcon>*/}
-          {/*    <IonLabel>Benutzer archivieren</IonLabel>*/}
-          {/*  </IonItem>*/}
-          {/*</div>*/}
         </div>
         <div style={{display: "flex", flexDirection: "row", height: "100%"}}>
           <div style={{display: "flex", flexDirection: "column", width: "50%"}}>
@@ -415,7 +364,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
                   <div className="ion-padding" slot="content" key={selectedMeter.meteringPoint}>
                     <IonToolbar color="primary">
                       <IonTitle>{formatMeteringPointString(selectedMeter.meteringPoint)}</IonTitle>
-                      {isAdmin() && <IonButtons slot="end">
+                      {isAdmin && <IonButtons slot="end">
                         <IonButton fill="clear" onClick={() => showMoveMeteringModal()}>
                           <IonIcon icon={moveOutline} size="small"/>
                         </IonButton>

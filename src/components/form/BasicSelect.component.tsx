@@ -47,7 +47,6 @@ const getDefaultOption = (options: SelectOptions[], defaultValue?: string) => {
 export const BasicSelectComponent: FC<BasicSelectFormProps> = ({control, name, label, options, error, rules, multiple, defaultValue, ...rest}) => {
   const [isClearable, setIsClearable] = useState(true);
   const [isSearchable, setIsSearchable] = useState(true);
-  // const [selectedValue, setSelectedValue] = useState<IsMulti extends boolean ? SelectOptions[] | null : SelectOptions | null>(null)
   const [selectedValue, setSelectedValue] = useState<OnChangeValue<SelectOptions, IsMulti>>(getDefaultOption(options, defaultValue))
   const controlValue = useWatch({control, name: name, defaultValue: undefined})
 
@@ -101,7 +100,6 @@ export const BasicSelectComponent: FC<BasicSelectFormProps> = ({control, name, l
                       primary: '#2B6860',
                     },
                   })}
-                  // components={{ Control }}
                   isSearchable={isSearchable}
                   name={name}
                   options={options}
@@ -114,7 +112,6 @@ export const BasicSelectComponent: FC<BasicSelectFormProps> = ({control, name, l
             )
           }}
         />
-        {/*</IonItem>*/}
         {error && <span className={"error-line"}>{error.message}</span>}
       </div>
     </>

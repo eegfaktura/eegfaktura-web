@@ -5,9 +5,9 @@ import {Eeg} from "../../../models/eeg.model";
 
 export const fetchEegModel = createAsyncThunk(
   `${featureKey}/fetchEeg`,
-  async (arg: { token?: string, tenant: string }) => {
-    const { token, tenant } = arg;
-    const result = await Api.eegService.fetchEeg(tenant, token);
+  async (arg: { tenant: string }) => {
+    const { tenant } = arg;
+    const result = await Api.eegService.fetchEeg(tenant);
     return { eeg: result };
   }
 )

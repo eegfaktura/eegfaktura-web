@@ -21,9 +21,7 @@ i18n
       convertDetectedLanguage: (lng) => lng.replace('-', '_')
     },
     lng: "de",
-    // debug: true,
     fallbackLng: 'de',
-    // nonExplicitSupportedLngs: false,
     ns: ['common', 'error'],
     fallbackNS: 'common',
     defaultNS: 'common'

@@ -32,9 +32,6 @@ const MeterChartNavbarComponent: FC<MeterChartNavbarComponentProps> = ({selected
   const isPeriodSelected = (periodType: string) => selectedPeriod?.type === periodType
 
   const updateSeries = (meterId: string, selectedPeriod: SelectedPeriod) => {
-    // eegService.fetchReport(tenant, selectedPeriod.year, selectedPeriod.segment, selectedPeriod.type)
-    //   .then((r) => calcSelectedEnergySeries(selectedPeriod.type, meterId, r))
-    //   .then((r) => setEnergySeries({period: selectedPeriod, series:r}))
 
     onSelectionChanged(selectedPeriod)
   }

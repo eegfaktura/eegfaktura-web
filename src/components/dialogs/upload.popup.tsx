@@ -66,7 +66,6 @@ const UploadPopup: FC<{
   const onChange = (evt: ChangeEvent<HTMLInputElement>) => {
     setDropHint(undefined);
     setFile(evt.target.files);
-    // onUpdate(evt.target.files)
   }
 
   // the sheet name of the selected import type: slot 0 master data, slot 1 energy data (261028-mm2)

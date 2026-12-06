@@ -19,6 +19,7 @@ import {SelectedPeriod} from "../../models/energy.model";
 import {Eeg} from "../../models/eeg.model";
 import {downloadOutline, settingsSharp} from "ionicons/icons";
 import {useLocale} from "../../store/hook/useLocale";
+import {downloadBlob} from "../../util/Blob.util";
 
 const TRANSFER_DAYS_AFTER_DEBIT = 5
 // debit date + 5 days, moved from a weekend to the following Monday (banks execute on business days)
@@ -97,20 +98,7 @@ export const DownloadBillingDialog:FC<{billingRunId: string, tenant: string, eeg
 
   const onDownload = (blob: Blob, filename: string) => {
     try {
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename; // Suggested filename for the downloaded file
-
-      // Append to body and click it programmatically
-      document.body.appendChild(a);
-      a.click();
-
-      // Clean up the temporary URL and element
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url); // Release the object URL
-
+      downloadBlob(blob, filename)
     } catch (err: any) {
       setError("Failed to download XML file. " + err.message);
     }
@@ -179,12 +167,6 @@ export const DownloadBillingDialog:FC<{billingRunId: string, tenant: string, eeg
                 <IonButton fill="clear" onClick={() => onDownload(file.blob, `${file.name}.xml`)}>Herunterladen</IonButton>
               </IonCard>
             </div>
-          // <IonItem key={i}>
-          //   <IonLabel>{file.name}</IonLabel>
-          //   <IonButton fill="clear" size="small" onClick={() => onDownload(file.blob, `${file.name}.xml`)}>
-          //     <IonIcon slot="icon-only" md={downloadOutline}></IonIcon>
-          //   </IonButton>
-          // </IonItem>
         )}
       </IonContent>
       <IonFooter>

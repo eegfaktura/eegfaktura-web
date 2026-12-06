@@ -118,24 +118,14 @@ const ParticipantRegisterCommonPaneComponent: FC<ParticipantRegisterCommonPaneCo
 
             <DebitExtensionComponent />
 
-            {/*<InputForm name={"accountInfo.bankName"} label={t("account.name")} control={control} type="text"*/}
-            {/*           rules={{required: t("warnings.account-name_missing")}} error={errors.accountInfo?.bankName}/>*/}
-            {/*<InputForm name={"accountInfo.mandateReference"} label={t("account.mandate-reference")} control={control} type="text"*/}
-            {/*           rules={{required: t("warnings.account-mandate_reference_missing")}} error={errors.accountInfo?.mandateReference}/>*/}
-            {/*<DatePickerFormElement name={"accountInfo.mandateDate"} label={t("account.mandate-date")}*/}
-            {/*                       control={control} error={errors.accountInfo?.mandateDate}/>*/}
-            {/*<SelectForm name={"accountInfo.sepaDirectDebit"} label={t("account.sepaDirectDebit")}*/}
-            {/*            control={control} options={getDebitOptions()}/>*/}
 
 
           </IonList>
           <IonList>
-            {/*<IonListHeader style={{margin: "5px 0 2px 0"}}>Steuer Angaben</IonListHeader>*/}
             <div style={{padding: "6px 0 0 14px", fontSize: "14px"}}>Steuer Angaben</div>
             <InputForm name={"vatNumber"} label={t("uid")} control={control} type="text"/>
           </IonList>
           <IonList>
-            {/*<IonListHeader style={{margin: "5px 0 5px 0"}}>Optional</IonListHeader>*/}
             <div style={{padding: "6px 0 0 14px", fontSize: "14px"}}>Optional</div>
             <InputForm name={"optionals.website"} label={t("website")} control={control} type="text"/>
             <DatePickerFormElement control={control} name={"participantSince"} label={t("participant_active-for")}

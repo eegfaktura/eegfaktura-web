@@ -1,4 +1,4 @@
-import React, {FC, useContext} from "react";
+import React, {FC, useContext, useMemo} from "react";
 import {memberActivity} from "../../util/MemberActivity.util";
 import {selectParticipantById} from "../../store/participant";
 import {IonButton, IonCol, IonIcon, IonItem, IonLabel,} from "@ionic/react";
@@ -22,9 +22,9 @@ interface MemberNameComponentProps {
 const MemberNameComponent: FC<MemberNameComponentProps> =
   ({participant, showAmount, tariff, onSelect, onAdd}) => {
 
-  const bill = useAppSelector(selectBillByParticipant(participant.id))
+  const bill = useAppSelector(useMemo(() => selectBillByParticipant(participant.id), [participant.id]))
   // the list entry can hold only some metering points (filters, period): the status needs all of them
-  const fullParticipant = useAppSelector(selectParticipantById(participant.id))
+  const fullParticipant = useAppSelector(useMemo(() => selectParticipantById(participant.id), [participant.id]))
   const {
     setShowAddMeterPane,
   } = useContext(ParticipantContext);
@@ -32,7 +32,7 @@ const MemberNameComponent: FC<MemberNameComponentProps> =
 
   const euroAmount = () => {
     if (bill) {
-      return "" /*+ bill.toFixed(2) + " €"*/
+      return ""
     }
     return ""
   }

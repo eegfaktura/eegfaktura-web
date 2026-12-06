@@ -124,10 +124,6 @@ export interface RawDataResponse {
   [meterId: string]: RawDataResult
 }
 
-export type EnergyPeriodType = {
-  begin: string;
-  end: string;
-}
 
 export interface SelectedPeriod {
   type: ReportType

@@ -23,9 +23,9 @@ const ctxValue = {
   eeg: {area: 'LOCAL', allocationMode: 'DYNAMIC'} as unknown as Eeg,
   isFetching: false,
   getTenants: () => [{tenant: "TE100100", name: "TEST EEG"}],
-  isAdmin: () => true,
-  isOwner: () => false,
-  isUser: () => false,
+  isAdmin: true,
+  isOwner: false,
+  isUser: false,
   setTenant: () => {},
   refresh: async () => 1
 } as unknown as EegState

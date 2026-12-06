@@ -12,6 +12,18 @@ interface DateComponentProps {
   range: (range: [Date|null, Date|null]) => void
 }
 
+// at module level: a component defined in a render is new on every render and loses its state and focus
+const DateInputComponent = forwardRef<HTMLIonButtonElement, any>(function CustomInput({startDate, endDate, ...p}, ref) {
+  return (
+    <IonRow ref={ref} {...p} style={{alignItems:"center"}}>
+      <div><span>{startDate && formatDate(startDate)}</span> - <span>{endDate && formatDate(endDate)}</span></div>
+      <IonButton fill="clear" size="small">
+        <IonIcon slot="icon-only" icon={calendar}/>
+      </IonButton>
+    </IonRow>
+  );
+});
+
 const DateComponent: FC<DateComponentProps> = ({range, initialDate}) => {
   const [dateRange, setDateRange] = useState<[Date|null, Date|null]>(initialDate);
   const [startDate, endDate] = dateRange;
@@ -20,17 +32,6 @@ const DateComponent: FC<DateComponentProps> = ({range, initialDate}) => {
     setDateRange(newRange)
     range(newRange)
   }
-
-  const DateInputComponent = forwardRef<HTMLIonButtonElement, any>(function CustomInput(p, ref) {
-    return (
-      <IonRow ref={ref} {...p} style={{alignItems:"center"}}>
-        <div><span>{startDate && formatDate(startDate)}</span> - <span>{endDate && formatDate(endDate)}</span></div>
-        <IonButton fill="clear" size="small">
-          <IonIcon slot="icon-only" icon={calendar}/>
-        </IonButton>
-      </IonRow>
-    );
-  });
 
   return (
       <DatePicker
@@ -43,7 +44,7 @@ const DateComponent: FC<DateComponentProps> = ({range, initialDate}) => {
           setRange(update);
         }}
         customInput={
-          <DateInputComponent/>
+          <DateInputComponent startDate={startDate} endDate={endDate}/>
         }
         {...DATE_PICKER_PROPS}
         portalId="root-portal"

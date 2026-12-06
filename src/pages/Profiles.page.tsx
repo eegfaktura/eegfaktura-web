@@ -44,7 +44,6 @@ const ProfilesPage: FC = () => {
   const [profileState, setProfileState] = useState()
 
   const {eeg} = useContext(EegContext);
-  // const {tenants, roles, claims} = useContext(OidcAuthContext)
   const tenants = useTenants()
   const user = useUser()
 

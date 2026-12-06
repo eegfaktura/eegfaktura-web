@@ -39,7 +39,6 @@ export const OidcHandler: FC<PropsWithChildren & {hasTried: () => boolean}> = ({
   }
 
   if (auth.error) {
-    // user && user.logout()
     return (
       <div className="full-screen-center">
         <div style={{margin: "auto"}}>

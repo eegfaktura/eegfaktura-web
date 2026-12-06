@@ -42,7 +42,7 @@ const TENANT = "PP100100"
 const eegOf = (area: string) => ({id: TENANT, name: "Test", rcNumber: TENANT, area, allocationMode: "DYNAMIC",
   settlementInterval: "MONTHLY", online: true, address: {}, contact: {}, accountInfo: {}, optionals: {}} as unknown as Eeg)
 const ctx = (area: string) => ({tenant: TENANT, eeg: eegOf(area), getTenants: () => [],
-  isAdmin: () => true, isOwner: () => false, isUser: () => false, setTenant: () => {}, refresh: () => {}} as unknown as EegState)
+  isAdmin: true, isOwner: false, isUser: false, setTenant: () => {}, refresh: () => {}} as unknown as EegState)
 
 const member = {id: "001", firstname: "Anna", lastname: "Muster", businessRole: "EEG_PRIVATE", status: "ACTIVE",
   participantNumber: "001", meters: [{meteringPoint: "AT0030000000000000000000000000001", direction: "CONSUMPTION",
