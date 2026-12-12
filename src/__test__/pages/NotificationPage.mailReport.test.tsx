@@ -1,9 +1,10 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
+import {act} from "@testing-library/react";
 import {renderWithProviders, stubApi, flush} from "../test-utils";
 
 vi.mock("../../store/hook/Eeg.provider", () => ({useTenant: () => ({tenant: "TE100100"})}))
 
-import NotificationPage from "../../pages/Notification.page";
+import NotificationPage, {LIVE_REFRESH_MS} from "../../pages/Notification.page";
 import {Api} from "../../service";
 
 const mailNotification = {
@@ -59,7 +60,7 @@ describe("Messages page: send report of the billing (platform#252 stage 1)", () 
     expect(text).toContain("… und 5 weitere")
   })
 
-  it("keeps the backend notifications when billing fails, and reports the error once", async () => {
+  it("keeps the backend notifications when billing fails", async () => {
     stub(() => Promise.reject(new Error("Bad Gateway")))
     const page = renderWithProviders(<NotificationPage/>)
     await flush()
@@ -67,5 +68,32 @@ describe("Messages page: send report of the billing (platform#252 stage 1)", () 
     expect(page.container.textContent).not.toContain("Versandbericht Abrechnung")
     expect((page.store.getState() as any).eeg.error.message)
       .toBe("Der Versandbericht konnte nicht geladen werden. (Bad Gateway)")
+  })
+
+  it("reports a failing billing once, not again on the next load", async () => {
+    vi.useFakeTimers()
+    try {
+      // a live entry makes the page load again every minute
+      const live = {...mailNotification, message: {type: "ZUSAMMENFASSUNG_PT", runId: "r", from: 0, to: 0, requested: 2,
+        accepted: [], rejected: [], noAnswer: ["AT1"], skipped: [], superseded: [], live: true}}
+      const reports = vi.fn().mockRejectedValue(new Error("Bad Gateway"))
+      stubApi({eegService: {
+        getNotifications: vi.fn().mockImplementation(async () => [JSON.parse(JSON.stringify(live))]),
+        fetchMailReports: reports,
+      } as unknown as typeof Api.eegService})
+      const page = renderWithProviders(<NotificationPage/>)
+      const tick = () => act(async () => { await Promise.resolve() })
+      await tick()
+      const error = () => (page.store.getState() as any).eeg.error
+      expect(error().message).toBe("Der Versandbericht konnte nicht geladen werden. (Bad Gateway)")
+
+      page.store.dispatch({type: "eeg/setErrorState", payload: {message: "andere"}})  // a later error elsewhere
+      await act(async () => { vi.advanceTimersByTime(LIVE_REFRESH_MS) })
+      await tick()
+      expect(reports).toHaveBeenCalledTimes(2)
+      expect(error().message).toBe("andere")  // the second failure is not reported again
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
