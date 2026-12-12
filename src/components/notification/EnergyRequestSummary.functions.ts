@@ -4,7 +4,7 @@ import {formatDate, formatDateTime} from "../../util/DateFormat.util";
 import {Metering} from "../../models/meteringpoint.model";
 import {EegNotification} from "../../models/eeg.model";
 import {EegParticipant} from "../../models/members.model";
-import {CheckedMeter} from "../participantPane/BillingCheck.functions";
+import {CheckedMeter, localGaps} from "../participantPane/BillingCheck.functions";
 
 // Summary of an energy data request (backend energyrequest.Summary, platform#173)
 export interface RequestedMeter {
@@ -125,6 +125,7 @@ export const acceptedMetersToCheck = (s: EnergyRequestSummary, participants: Eeg
       direction: e.meter.direction,
       activeSince: moment(a.from).startOf('day').valueOf(),
       inactiveSince: moment(a.to).startOf('day').valueOf(),
+      gaps: localGaps(e.meter.participantState?.gaps),
     })
   }
   return {toCheck, notCheckable}

@@ -2,8 +2,8 @@ import moment from "moment";
 import {formatNumber} from "../../util/Number.util";
 import {EegParticipant} from "../../models/members.model";
 import {EegTariff} from "../../models/eeg.model";
-import {MeterDirectionType, Metering} from "../../models/meteringpoint.model";
-import {BillingCheckRequest, BillingCheckResponse, BillingCheckTotals} from "../../models/billingCheck.model";
+import {MeterDirectionType, Metering, SupplyGap} from "../../models/meteringpoint.model";
+import {BillingCheckRequest, BillingCheckResponse, BillingCheckTotals, GapRange} from "../../models/billingCheck.model";
 
 // Checks before a billing run (platform#148). Their results only warn; a check that is still running delays the run.
 
@@ -17,6 +17,7 @@ export interface CheckedMeter {
   tariffId?: string
   activeSince: number
   inactiveSince: number
+  gaps?: GapRange[]
 }
 
 export interface L3Finding {
@@ -56,6 +57,10 @@ export const kWhDiff = (v: number) =>
 // day in local time. energystore expects the local start of the day.
 const localDay = (d: Date | string) => moment(d).startOf('day').valueOf()
 
+/** Supply gaps of a participant state as local-day ms (like activeSince of the billing check); undefined without gaps (older backend). */
+export const localGaps = (gaps?: SupplyGap[]): GapRange[] | undefined =>
+  gaps?.length ? gaps.map(g => ({from: localDay(g.from), to: localDay(g.to)})) : undefined
+
 const participantName = (p: EegParticipant) => [p.firstname, p.lastname].filter(n => !!n).join(" ")
 
 /**
@@ -80,6 +85,7 @@ export const metersActiveInPeriod = (meters: Metering[], name: string, start: Da
       // no activation date: treat as active from the start, so the meter is still checked
       activeSince: m.participantState.activeSince ? localDay(m.participantState.activeSince) : 0,
       inactiveSince: m.participantState.inactiveSince ? localDay(m.participantState.inactiveSince) : 0,
+      gaps: localGaps(m.participantState.gaps),
     }))
     .filter(m => m.activeSince <= localDay(end) && (m.inactiveSince === 0 || m.inactiveSince >= localDay(start)))
 
@@ -91,6 +97,7 @@ export const buildBillingCheckRequest = (meters: CheckedMeter[], start: Date, en
     direction: m.direction,
     activeSince: m.activeSince,
     inactiveSince: m.inactiveSince,
+    gaps: m.gaps,
   })),
 })
 
@@ -144,7 +151,8 @@ export const evaluateBillingChecks = (
 
   // Every metering point needs values for its active part of the period: from the period start or its activation
   // day to the period end or its inactive day (23:45). energystore counts the quarter hours without a value, also
-  // gaps in between; an older energystore without that count is checked by the first and the last value only.
+  // gaps in between (none for a meter whose whole active part lies in a supply gap); an older energystore without
+  // that count is checked by the first and the last value only.
   const incomplete = energy.meters
     .map((r, i): IncompleteMeter => ({
       meter: meters[i],
@@ -157,9 +165,9 @@ export const evaluateBillingChecks = (
       missingCount: r.missingCount ?? 0,
       missingDays: r.missingDays ?? [],
     }))
-    .filter((m, i) => m.meter && (m.firstData === null || m.lastData === null || (energy.meters[i].missingCount !== undefined
+    .filter((m, i) => m.meter && (energy.meters[i].missingCount !== undefined
       ? m.missingCount > 0
-      : m.firstData > m.expectedStart || m.lastData < m.expectedEnd)))
+      : m.firstData === null || m.lastData === null || m.firstData > m.expectedStart || m.lastData < m.expectedEnd))
 
   return {
     tariff,
