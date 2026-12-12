@@ -32,6 +32,10 @@ this changelog highlights the changes relevant for overview and operations.
   commits still build no image (`rolling-release.yml`). The scan results kept for the CI report now carry the line numbers
   of misconfigurations (W-261207-mm2) and no scan metadata; the secrets summary names the range step's outcome.
 
+### Fixed
+- **Send report: the address appears once in a not-sent line** (platform#306 point 6). For "Domain nimmt keine Mails an" billing's
+  detail repeats the addresses in brackets; web now drops that bracket part when the line already shows them.
+
 ## [1.37.0] – 2026-12-06
 
 ### Changed

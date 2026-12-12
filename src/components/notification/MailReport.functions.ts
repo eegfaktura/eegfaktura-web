@@ -28,13 +28,21 @@ export const moreLine = (total: number) => total > MAX_LISTED ? `… und ${count
 
 export const hasMailProblems = (r: MailReport) => notSentProblems(r).length > 0 || partialProblems(r).length > 0
 
+// billing's detail may end with the refused addresses in brackets: drop them when the line already shows them all
+const withoutShownAddress = (detail: string, email?: string) => {
+  const m = /^(.*\S)\s*\(([^()]*)\)$/.exec(detail)
+  if (!m || !email) return detail
+  const shown = m[2].split(",").map(a => a.trim())
+  return shown.every(a => a && email.includes(a)) ? m[1] : detail
+}
+
 // "Mitgliedsnr Name, Adresse – Grund"
 export const problemLine = (p: MailProblem) => {
   const who = [p.participantNumber, p.name].filter(x => !!x).join(" ")
   const head = [who, p.email].filter(x => !!x).join(", ")
   const reason = p.outcome === "HANDED_OVER" ? undefined : (REASONS[p.outcome] ?? p.outcome)
   // billing's detail already carries the reason (and the refused addresses): it replaces web's reason
-  const why = p.detail || reason
+  const why = p.detail ? withoutShownAddress(p.detail, p.email) : reason
   return why ? `${head} – ${why}` : head
 }
 
