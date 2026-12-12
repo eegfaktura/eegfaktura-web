@@ -63,7 +63,10 @@ export const reportNotes = (r: MailReport) =>
 
 export const ALL_HANDED_OVER = "Alle Mails wurden an den Mailserver übergeben."
 
-export const reportDate = (r: MailReport, now = new Date()) => r.sentAt ? new Date(r.sentAt) : now
+// billing's sentAt is LocalDateTime.now() of a UTC container: a wall clock without offset, read as UTC
+// (same rule as reformatDateTimeStamp)
+export const reportDate = (r: MailReport, now = new Date()) =>
+  r.sentAt ? new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(r.sentAt) ? r.sentAt : r.sentAt + "Z") : now
 
 export interface NotificationEntry {
   type: string

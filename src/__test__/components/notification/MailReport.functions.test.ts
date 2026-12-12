@@ -5,6 +5,7 @@ import {
   hasRunningReport,
   mergeEntries,
   MailReport,
+  reportDate,
   notSentProblems,
   partialProblems,
   problemLine,
@@ -71,20 +72,29 @@ describe("mail report text (platform#252 stage 1)", () => {
 describe("merge of backend notifications and mail reports", () => {
   it("sorts by date, newest first", () => {
     const merged = mergeEntries(
-      [backend(1, "2026-11-12T10:00:00"), backend(2, "2026-11-01T10:00:00")],
+      [backend(1, "2026-11-12T10:00:00Z"), backend(2, "2026-11-01T10:00:00Z")],
       [report({billingRunId: "a", sentAt: "2026-11-10T14:05:12"})])
     expect(merged.map(e => e.key ?? (e.notification as {id: number}).id)).toEqual([1, "mailreport-a", 2])
   })
 
+  it("reads billing's sentAt without offset as UTC, so it lands between backend entries by its real time", () => {
+    expect(reportDate(report({sentAt: "2026-11-10T14:05:12"})).toISOString()).toBe("2026-11-10T14:05:12.000Z")
+    expect(reportDate(report({sentAt: "2026-11-10T14:05:12.345"})).toISOString()).toBe("2026-11-10T14:05:12.345Z")
+    expect(reportDate(report({sentAt: "2026-11-10T14:05:12+01:00"})).toISOString()).toBe("2026-11-10T13:05:12.000Z")
+    // 14:05 UTC is after a backend entry of 13:30Z, read as local time (UTC+1) it would be before it
+    const merged = mergeEntries([backend(1, "2026-11-10T13:30:00Z")], [report({billingRunId: "a", sentAt: "2026-11-10T14:05:12"})])
+    expect(merged.map(e => e.key ?? (e.notification as {id: number}).id)).toEqual(["mailreport-a", 1])
+  })
+
   it("takes the date of backend entries that arrive as text", () => {
-    const merged = mergeEntries([{...backend(1, "2026-11-01T10:00:00"), date: "2026-11-12T10:00:00" as unknown as Date}],
+    const merged = mergeEntries([{...backend(1, "2026-11-01T10:00:00Z"), date: "2026-11-12T10:00:00Z" as unknown as Date}],
       [report({sentAt: "2026-11-10T14:05:12"})])
     expect(merged[0].process).toBe("EDA_PROCESS")
   })
 
   it("keeps the order of equal dates and puts a running report without time on top", () => {
     const now = new Date("2026-12-01T00:00:00")
-    const merged = mergeEntries([backend(1, "2026-11-01T10:00:00"), backend(2, "2026-11-01T10:00:00")],
+    const merged = mergeEntries([backend(1, "2026-11-01T10:00:00Z"), backend(2, "2026-11-01T10:00:00Z")],
       [report({billingRunId: "run", mailStatus: "IN PROGRESS", sentAt: undefined})], now)
     expect(merged.map(e => e.key ?? (e.notification as {id: number}).id)).toEqual(["mailreport-run", 1, 2])
   })
