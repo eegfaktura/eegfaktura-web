@@ -13,8 +13,8 @@ this changelog highlights the changes relevant for overview and operations.
   "Bereits versendet (date)" it shows "Versandbericht (date)"; with problems "Versandbericht · N nicht versendet" in red.
   A click opens the report (the same component as under Messages) in a window; the hint "Den Versandbericht findest du
   unter Nachrichten." is gone. After a failed send "Erneut senden" stays and a small report icon sits next to it. Runs
-  without a report keep the grey button. Needs billing with `GET /api/billingRuns/{billingRunId}/mailReport`; against an
-  older billing the button stays as before.
+  without a report keep the grey button. Needs billing with `GET /api/billingRuns/{billingRunId}/mailReport`: roll
+  billing out before this web version, otherwise the hint under the button is gone without a replacement.
 
 ## [1.38.0] – 2026-12-12
 
