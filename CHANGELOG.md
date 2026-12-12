@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.38.0] – 2026-12-12
+
 ### Added
 - **Send report of the billing under Messages, and two billing settings** (platform#252 stage 1, #305). Messages
   lists the send reports of the latest 20 billing runs (only runs sent after the billing release with the report)
