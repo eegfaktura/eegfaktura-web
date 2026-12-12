@@ -1,0 +1,102 @@
+import {describe, expect, it} from "vitest";
+import {
+  ALL_HANDED_OVER,
+  hasMailProblems,
+  hasRunningReport,
+  mergeEntries,
+  MailReport,
+  notSentProblems,
+  partialProblems,
+  problemLine,
+  reportCounts,
+  reportNotes,
+  reportTitle
+} from "../../../components/notification/MailReport.functions";
+
+const report = (extra: Partial<MailReport> = {}): MailReport => ({
+  billingRunId: "run-1", clearingPeriodType: "MONTHLY", clearingPeriodIdentifier: "2026-10", mailStatus: "SENT",
+  sentAt: "2026-11-10T14:05:12", domainCheck: "CHECKED", documents: 12, handedOver: 11, notSent: 1, problems: [], ...extra,
+})
+
+const backend = (id: number, date: string) => ({type: "NOTIFICATION", process: "EDA_PROCESS", date: new Date(date), notification: {id}})
+
+describe("mail report text (platform#252 stage 1)", () => {
+  it("titles a finished run with its period and a running one as running", () => {
+    expect(reportTitle(report())).toBe("Versandbericht Abrechnung 2026-10")
+    expect(reportTitle(report({mailStatus: "IN PROGRESS"}))).toBe("Versand Abrechnung läuft …")
+  })
+
+  it("builds the number line", () => {
+    expect(reportCounts(report())).toBe("Belege 12 · an den Mailserver übergeben 11 · nicht versendet 1")
+    expect(reportCounts(report({documents: 2380, handedOver: 2380, notSent: 0})))
+      .toBe("Belege 2.380 · an den Mailserver übergeben 2.380 · nicht versendet 0")
+  })
+
+  it("splits the problems into not sent and partly sent", () => {
+    const r = report({problems: [
+      {participantNumber: "88", name: "Franz Huber", email: "franz.huber@", outcome: "INVALID_ADDRESS"},
+      {participantNumber: "64", name: "Lisa Hofer", email: "lisa@gmx.att", outcome: "NO_MAIL_DOMAIN"},
+      {participantNumber: "7", name: "Eva Beispiel", email: "eva@beispiel.at", outcome: "FAILED", detail: "421 busy"},
+      {participantNumber: "9", name: "Karl Gruber", email: "k@beispiel.at", outcome: "HANDED_OVER", detail: "zweite Adresse abgelehnt"},
+      {participantNumber: "10", name: "Ohne Detail", email: "o@beispiel.at", outcome: "HANDED_OVER"},
+    ]})
+    expect(notSentProblems(r).map(problemLine)).toEqual([
+      "88 Franz Huber, franz.huber@ – Adresse fehlt oder ungültig",
+      "64 Lisa Hofer, lisa@gmx.att – Domain nimmt keine Mails an – Tippfehler?",
+      "7 Eva Beispiel, eva@beispiel.at – Übergabe an den Mailserver fehlgeschlagen: 421 busy",
+    ])
+    expect(partialProblems(r).map(problemLine)).toEqual(["9 Karl Gruber, k@beispiel.at – zweite Adresse abgelehnt"])
+    expect(hasMailProblems(r)).toBe(true)
+  })
+
+  it("leaves out a missing address", () => {
+    expect(problemLine({participantNumber: "93", name: "Anna Berger", outcome: "INVALID_ADDRESS"}))
+      .toBe("93 Anna Berger – Adresse fehlt oder ungültig")
+  })
+
+  it("has no problems without entries", () => {
+    expect(hasMailProblems(report())).toBe(false)
+    expect(hasMailProblems(report({problems: undefined as unknown as []}))).toBe(false)
+    expect(ALL_HANDED_OVER).toBe("Alle Mails wurden an den Mailserver übergeben.")
+  })
+
+  it("says that no delivery status exists, and when the domain check was not possible", () => {
+    expect(reportNotes(report())).toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11.")
+    expect(reportNotes(report({domainCheck: "OFF"}))).toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11.")
+    expect(reportNotes(report({domainCheck: "UNAVAILABLE"})))
+      .toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11. Domain-Prüfung nicht möglich.")
+  })
+})
+
+describe("merge of backend notifications and mail reports", () => {
+  it("sorts by date, newest first", () => {
+    const merged = mergeEntries(
+      [backend(1, "2026-11-12T10:00:00"), backend(2, "2026-11-01T10:00:00")],
+      [report({billingRunId: "a", sentAt: "2026-11-10T14:05:12"})])
+    expect(merged.map(e => e.key ?? (e.notification as {id: number}).id)).toEqual([1, "mailreport-a", 2])
+  })
+
+  it("takes the date of backend entries that arrive as text", () => {
+    const merged = mergeEntries([{...backend(1, "2026-11-01T10:00:00"), date: "2026-11-12T10:00:00" as unknown as Date}],
+      [report({sentAt: "2026-11-10T14:05:12"})])
+    expect(merged[0].process).toBe("EDA_PROCESS")
+  })
+
+  it("keeps the order of equal dates and puts a running report without time on top", () => {
+    const now = new Date("2026-12-01T00:00:00")
+    const merged = mergeEntries([backend(1, "2026-11-01T10:00:00"), backend(2, "2026-11-01T10:00:00")],
+      [report({billingRunId: "run", mailStatus: "IN PROGRESS", sentAt: undefined})], now)
+    expect(merged.map(e => e.key ?? (e.notification as {id: number}).id)).toEqual(["mailreport-run", 1, 2])
+  })
+
+  it("types the entry by its problems: green without, red with", () => {
+    const ok = mergeEntries([], [report()])[0]
+    const bad = mergeEntries([], [report({problems: [{participantNumber: "1", name: "A", outcome: "FAILED"}]})])[0]
+    expect([ok.process, ok.type, bad.type]).toEqual(["BILLING_MAIL_REPORT", "MESSAGE", "ERROR"])
+  })
+
+  it("knows a running report", () => {
+    expect(hasRunningReport([report(), report({mailStatus: "IN PROGRESS"})])).toBe(true)
+    expect(hasRunningReport([report()])).toBe(false)
+  })
+})
