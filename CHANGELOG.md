@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.39.0] – 2026-12-12
+
 ### Changed
 - **The send button of a billing run opens the send report after the send** (platform#309). Instead of the grey
   "Bereits versendet (date)" it shows "Versandbericht (date)"; with problems "Versandbericht · N nicht versendet" in red.
