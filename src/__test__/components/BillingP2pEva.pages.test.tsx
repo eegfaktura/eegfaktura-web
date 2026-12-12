@@ -162,5 +162,4 @@ describe("P2P and EVA have the billing functions (platform#255): pages", () => {
       expect(!!screen.queryByText("Verkauft")).toBe(true)
       expect(!!screen.queryByText(/2 Zählpunkte ohne gültigen Tarif sind hier nicht enthalten/)).toBe(true)
     })
-
 })
