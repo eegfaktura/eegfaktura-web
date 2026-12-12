@@ -12,8 +12,10 @@ import {
 
 // platform#252 stage 1: send report of a billing run, built from the same blocks as the energy request summary
 const MailReportComponent: FC<{ report: MailReport }> = ({report}) => {
-  const notSent = notSentProblems(report)
-  const partial = partialProblems(report)
+  const groups = [
+    {title: "Nicht versendet", items: notSentProblems(report)},
+    {title: "Teilweise versendet", items: partialProblems(report)},
+  ]
   const statusLine = reportStatusLine(report)
   return (
     <div>
@@ -23,22 +25,14 @@ const MailReportComponent: FC<{ report: MailReport }> = ({report}) => {
         {reportCounts(report)}
       </p>
       {statusLine && <p>{statusLine}</p>}
-      {notSent.length > 0 && (
-        <details open>
-          <summary>Nicht versendet ({notSent.length})</summary>
+      {groups.filter(g => g.items.length > 0).map(g => (
+        <details open key={g.title}>
+          <summary>{g.title} ({g.items.length})</summary>
           <ul style={{margin: "4px 0"}}>
-            {notSent.map((p, i) => <li key={`${p.participantNumber}-${i}`}>{problemLine(p)}</li>)}
+            {g.items.map((p, i) => <li key={`${p.participantNumber}-${i}`}>{problemLine(p)}</li>)}
           </ul>
         </details>
-      )}
-      {partial.length > 0 && (
-        <details open>
-          <summary>Teilweise versendet ({partial.length})</summary>
-          <ul style={{margin: "4px 0"}}>
-            {partial.map((p, i) => <li key={`${p.participantNumber}-${i}`}>{problemLine(p)}</li>)}
-          </ul>
-        </details>
-      )}
+      ))}
       <p><small>{reportNotes(report)}</small></p>
     </div>
   )
