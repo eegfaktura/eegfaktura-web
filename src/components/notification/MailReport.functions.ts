@@ -34,7 +34,7 @@ const REASONS: Record<string, string> = {
 }
 
 export const reportTitle = (r: MailReport) => r.mailStatus === "IN PROGRESS"
-  ? "Versand Abrechnung läuft …"
+  ? `Versand Abrechnung ${r.clearingPeriodIdentifier} läuft …`
   : `Versandbericht Abrechnung ${r.clearingPeriodIdentifier}`
 
 export const reportCounts = (r: MailReport) =>

@@ -25,7 +25,7 @@ const backend = (id: number, date: string) => ({type: "NOTIFICATION", process: "
 describe("mail report text (platform#252 stage 1)", () => {
   it("titles a finished run with its period and a running one as running", () => {
     expect(reportTitle(report())).toBe("Versandbericht Abrechnung 2026-10")
-    expect(reportTitle(report({mailStatus: "IN PROGRESS"}))).toBe("Versand Abrechnung läuft …")
+    expect(reportTitle(report({mailStatus: "IN PROGRESS"}))).toBe("Versand Abrechnung 2026-10 läuft …")
   })
 
   it("builds the number line", () => {
