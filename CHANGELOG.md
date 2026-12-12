@@ -18,6 +18,9 @@ this changelog highlights the changes relevant for overview and operations.
 - **Supply gaps are shown read only below the energy chart of a metering point** (platform#310): label
   "Nicht in der Gemeinschaft (Versorgungslücken)" and the gaps in one line, separated by " ; "; nothing without gaps. An info icon (popover on click) explains that gaps are recorded from December 2026
   and older interruptions still show L0.
+- **Info icons open a small bubble on click or tap.** The hint at the greyed-out sort "Energiemenge" no longer
+  expands below the list. The help texts next to "Produziert", "Verteilt" and "EVU" on the dashboard opened only on
+  mouse hover, so they did not work on phones and tablets; they now open on click, like the balance help next to them.
 
 ## [1.39.0] – 2026-12-12
 
