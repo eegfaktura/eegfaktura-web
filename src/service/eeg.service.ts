@@ -339,7 +339,11 @@ export class EegService extends EegBaseService {
       },
     })
     if (response.status === 404) return undefined
-    return await this.handleErrors(response).then(res => res.json())
+    const report: MailReport = await this.handleErrors(response).then(res => res.json())
+    if (!report || !Array.isArray(report.problems) || typeof report.notSent !== "number") {
+      throw new Error("unvollständige Antwort von billing")
+    }
+    return report
   }
 
   // extension 2026-10-27: request the fee for the next final run or record a payment made outside eegfaktura (PUT),
