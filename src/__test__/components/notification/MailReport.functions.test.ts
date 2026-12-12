@@ -12,6 +12,7 @@ import {
   reportCounts,
   reportNotes,
   reportStatusLine,
+  DELAY_NOTE,
   reportTitle
 } from "../../../components/notification/MailReport.functions";
 import {MailReport} from "../../../models/eeg.model";
@@ -105,10 +106,10 @@ describe("mail report text (platform#252 stage 1)", () => {
   })
 
   it("says that no delivery status exists, and when the domain check was not possible", () => {
-    expect(reportNotes(report())).toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11.")
-    expect(reportNotes(report({domainCheck: "OFF"}))).toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11.")
+    expect(reportNotes(report())).toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11." + DELAY_NOTE)
+    expect(reportNotes(report({domainCheck: "OFF"}))).toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11." + DELAY_NOTE)
     expect(reportNotes(report({domainCheck: "UNAVAILABLE"})))
-      .toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11. Domain-Prüfung nicht möglich.")
+      .toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11. Domain-Prüfung nicht möglich." + DELAY_NOTE)
   })
 })
 

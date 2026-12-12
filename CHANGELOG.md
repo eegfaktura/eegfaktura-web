@@ -14,7 +14,8 @@ this changelog highlights the changes relevant for overview and operations.
   next to the backend notifications, newest first: "Versandbericht
   Abrechnung <period>" (while sending: "Versand Abrechnung <period> läuft …") with the numbers of documents, mails handed over to
   the mail server and mails not sent, the groups "Nicht versendet" / "Teilweise versendet" with member, address and
-  reason, and the note that no delivery status is available (stage 2). A failing billing leaves the other messages
+  reason, the note that no delivery status is available (stage 2) and that the mail server sends throttled, so the
+  last mails of a large billing reach the members some hours later. A failing billing leaves the other messages
   untouched and shows its error once. After a send the billing run points to the report. The card "Abrechnungseinstellungen"
   gets two switches: copy of every invoice/credit note mail to the EEG (`ccToEeg`, default off) and the EEG's phone number
   on documents (`printIssuerPhone`, default on); a missing field of an older billing counts as the default. **Contract

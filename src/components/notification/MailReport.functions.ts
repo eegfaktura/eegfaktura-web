@@ -38,9 +38,14 @@ export const problemLine = (p: MailProblem) => {
   return why ? `${head} – ${why}` : head
 }
 
+// the outgoing mail server sends throttled; when a mail really leaves is stage 2 of platform#252
+export const DELAY_NOTE =
+  " Die Mails werden gedrosselt verschickt: Bei großen Abrechnungen erreichen die letzten Mails die Mitglieder erst einige Stunden nach dem Versand."
+
 export const reportNotes = (r: MailReport) =>
   `Zustellstatus nicht verfügbar. An den Mailserver übergeben: ${count(r.handedOver)}.`
   + (r.domainCheck === "UNAVAILABLE" ? " Domain-Prüfung nicht möglich." : "")
+  + DELAY_NOTE
 
 export const ALL_HANDED_OVER = "Alle Mails wurden an den Mailserver übergeben."
 
