@@ -77,4 +77,19 @@ describe("EegBillingConfigCard (261024-ca15)", () => {
     await act(async () => alert.mock.lastCall![0].onDidDismiss({detail: {role: "confirm"}}))
     expect(Api.eegService.deleteImageBillingConfig).toHaveBeenCalledTimes(1)
   })
+
+  it("shows the switches with the defaults of an older billing and saves a click at once (platform#252, #305)", async () => {
+    vi.mocked(Api.eegService.updateBillingConfig).mockImplementation(async (_t: string, c: any) => c)
+    const {container} = await render()
+    const cc = container.querySelector('ion-toggle[data-testid="ccToEeg"]') as HTMLIonToggleElement
+    const phone = container.querySelector('ion-toggle[data-testid="printIssuerPhone"]') as HTMLIonToggleElement
+    expect(cc.checked).toBe(false)
+    expect(phone.checked).toBe(true)
+    expect(container.textContent).toContain("Kopie jeder Rechnungs-/Gutschrift-Mail an die EEG senden")
+    expect(container.textContent).toContain("Telefonnummer der EEG auf Belegen")
+
+    await act(async () => { cc.dispatchEvent(new CustomEvent("ionChange", {detail: {checked: true}})) })
+    await waitFor(() => expect(Api.eegService.updateBillingConfig).toHaveBeenCalledWith("TE100200", {...config, ccToEeg: true}))
+    await waitFor(() => expect(toasts().map(t => t.message)).toContain("Änderung gespeichert"))
+  })
 })

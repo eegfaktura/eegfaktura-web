@@ -95,6 +95,9 @@ export interface BillingConfig {
   invoiceNumberStart : number;
   creditNoteNumberPrefix : string;
   creditNoteNumberStart : number;
+  // platform#252/#305: optional, an older billing does not send them (see EegBillingConfig.functions)
+  ccToEeg? : boolean;
+  printIssuerPhone? : boolean;
 }
 
 
