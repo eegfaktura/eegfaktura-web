@@ -996,7 +996,7 @@ const ParticipantPaneComponent: FC = () => {
                   )}
                   {!billingRunIsFetching && billingRunStatus === "DONE" && (
                     <>
-                      {/* the send state is shown on the send button („Bereits versendet (…)“) */}
+                      {/* the send state is shown on the send button („Versandbericht (…)“ or „Bereits versendet (…)“) */}
                       <div>
                         {"Abgerechnet (" +
                           reformatDateTimeStamp(
