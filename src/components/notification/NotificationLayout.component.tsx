@@ -1,11 +1,11 @@
 import {FC} from "react";
 import NotificationItemComponent from "./NotificationItem.component";
-import {EegNotification} from "../../models/eeg.model";
+import {EegNotification, NotificationEntry} from "../../models/eeg.model";
 
 import "./NotificationLayout.component.scss"
 
 interface NotificationLayoutComponentProps {
-  notifications: Array<{type: string, process: string, date: Date, notification: object}>
+  notifications: NotificationEntry[]
 }
 
 const NotificationLayoutComponent: FC<NotificationLayoutComponentProps> = ({notifications}) => {
@@ -14,7 +14,7 @@ const NotificationLayoutComponent: FC<NotificationLayoutComponentProps> = ({noti
     <div className={"notification-main"}>
       {/* the id keeps the state of a card (e.g. a data check) with its notification when the list is reloaded */}
       {notifications.map(n => (
-        <NotificationItemComponent key={(n.notification as EegNotification).id} type={n.type} process={n.process} date={n.date} notification={n.notification}/>
+        <NotificationItemComponent key={n.key ?? (n.notification as EegNotification).id} type={n.type} process={n.process} date={n.date} notification={n.notification}/>
       ))}
     </div>
   )

@@ -77,4 +77,43 @@ describe("EegBillingConfigCard (261024-ca15)", () => {
     await act(async () => alert.mock.lastCall![0].onDidDismiss({detail: {role: "confirm"}}))
     expect(Api.eegService.deleteImageBillingConfig).toHaveBeenCalledTimes(1)
   })
+
+  it("shows the switches with the defaults of an older billing and saves a click at once (platform#252, #305)", async () => {
+    vi.mocked(Api.eegService.updateBillingConfig).mockImplementation(async (_t: string, c: any) => c)
+    const {container} = await render()
+    const cc = container.querySelector('ion-toggle[data-testid="ccToEeg"]') as HTMLIonToggleElement
+    const phone = container.querySelector('ion-toggle[data-testid="printIssuerPhone"]') as HTMLIonToggleElement
+    expect(cc.checked).toBe(false)
+    expect(phone.checked).toBe(true)
+    expect(container.textContent).toContain("Kopie jeder Rechnungs-/Gutschrift-Mail an die EEG senden")
+    expect(container.textContent).toContain("Telefonnummer der EEG auf Belegen")
+
+    await act(async () => { cc.dispatchEvent(new CustomEvent("ionChange", {detail: {checked: true}})) })
+    await waitFor(() => expect(Api.eegService.updateBillingConfig).toHaveBeenCalledWith("TE100200", {...config, ccToEeg: true}))
+    await waitFor(() => expect(toasts().map(t => t.message)).toContain("Änderung gespeichert"))
+  })
+
+  it("a switch never sends an invalid, unsaved form value (platform#252 review)", async () => {
+    vi.mocked(Api.eegService.updateBillingConfig).mockImplementation(async (_t: string, c: any) => c)
+    const {container} = await render()
+    const length = container.querySelector('ion-input[name="documentNumberSequenceLength"]') as HTMLIonInputElement
+    await act(async () => {
+      length.value = "9"
+      length.dispatchEvent(new CustomEvent("ionInput", {detail: {value: "9"}}))
+    })
+    const cc = container.querySelector('ion-toggle[data-testid="ccToEeg"]') as HTMLIonToggleElement
+    await act(async () => { cc.dispatchEvent(new CustomEvent("ionChange", {detail: {checked: true}})) })
+    await waitFor(() => expect(Api.eegService.updateBillingConfig).toHaveBeenCalledWith("TE100200", {...config, ccToEeg: true}))
+  })
+
+  it("a failed save of a switch puts the switch back to the saved value", async () => {
+    const {container} = await render()
+    const cc = container.querySelector('ion-toggle[data-testid="ccToEeg"]') as HTMLIonToggleElement
+    cc.checked = true  // the click
+    await act(async () => { cc.dispatchEvent(new CustomEvent("ionChange", {detail: {checked: true}})) })
+    await waitFor(() => expect(Api.eegService.updateBillingConfig).toHaveBeenCalled())
+    await waitFor(() => expect(toasts().map(t => t.message)).toContain("Fehler beim Ändern der Abrechnungseinstellungen."))
+    await waitFor(() => expect(cc.checked).toBe(false))
+    expect(toasts().map(t => t.message)).not.toContain("Änderung gespeichert")
+  })
 })

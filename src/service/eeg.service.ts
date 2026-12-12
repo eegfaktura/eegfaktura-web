@@ -17,6 +17,7 @@ import {API_API_SERVER} from "./base.service";
 import {AuthService} from "./auth.service";
 import EegBaseService from "./base.service";
 import moment from "moment";
+import {MailReport} from "../models/eeg.model";
 
 const BILLING_API_SERVER = import.meta.env.VITE_BILLING_SERVER_URL;
 
@@ -309,6 +310,21 @@ export class EegService extends EegBaseService {
         throw new Error("unvollständige Antwort von billing")
       }
       return state
+    })
+  }
+
+  // platform#252 stage 1: the send reports of the billing runs, newest first
+  async fetchMailReports(tenant: string): Promise<MailReport[]> {
+    const token = await this.lookupToken()
+    return await this.requestJson(`${BILLING_API_SERVER}/api/billingRuns/tenant/${tenant.toUpperCase()}/mailReports`, {
+      method: 'GET',
+      headers: {
+        ...this.getSecureHeaders(token, tenant),
+        'Accept': 'application/json',
+      },
+    }).then((reports: MailReport[]) => {
+      if (!Array.isArray(reports)) throw new Error("unvollständige Antwort von billing")
+      return reports
     })
   }
 

@@ -20,7 +20,7 @@ const summary = (live?: boolean) => ({
 
 const mockNotifications = (rows: object[]) => {
   const get = vi.fn().mockImplementation(async () => rows.map(r => JSON.parse(JSON.stringify(r))))
-  stubApi({eegService: {getNotifications: get} as unknown as typeof Api.eegService})
+  stubApi({eegService: {getNotifications: get, fetchMailReports: vi.fn().mockResolvedValue([])} as unknown as typeof Api.eegService})
   return get
 }
 
@@ -62,7 +62,7 @@ describe("Messages page: a running energy request refreshes", () => {
     const get = vi.fn()
       .mockImplementationOnce(() => new Promise(resolve => { first = resolve }))
       .mockImplementation(async () => [JSON.parse(JSON.stringify(summary()))])
-    stubApi({eegService: {getNotifications: get} as unknown as typeof Api.eegService})
+    stubApi({eegService: {getNotifications: get, fetchMailReports: vi.fn().mockResolvedValue([])} as unknown as typeof Api.eegService})
     const page = renderWithProviders(<NotificationPage/>)
     tenant = "TE100200"
     page.rerender(<NotificationPage/>)

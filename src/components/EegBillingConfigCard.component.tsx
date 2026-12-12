@@ -8,6 +8,7 @@ import {
     IonIcon,
     IonImg,
     IonLabel,
+    IonToggle,
     useIonPopover
 } from "@ionic/react";
 import {useToasts} from "../store/hook/useToasts";
@@ -27,6 +28,7 @@ import {
 import InputForm from "./form/InputForm.component";
 import {Api} from "../service";
 import {useConfirm} from "./core/useConfirm";
+import {ccToEegOf, printIssuerPhoneOf} from "./EegBillingConfig.functions";
 
 const EegBillingConfigCardComponent: FC = () => {
 
@@ -38,7 +40,7 @@ const EegBillingConfigCardComponent: FC = () => {
     const billingConfigErrorMessage = useAppSelector(billingConfigErrorSelector);
     const [logoImageSrc, setLogoImageSrc] = useState('');
 
-    const {handleSubmit, control, formState: {isDirty, dirtyFields}} =
+    const {handleSubmit, control, getValues, trigger, formState: {isDirty, dirtyFields}} =
         useForm({
             defaultValues: billingConfig!,
             values: billingConfig!,
@@ -66,6 +68,20 @@ const EegBillingConfigCardComponent: FC = () => {
                 .then(() => succesToast("Änderung gespeichert"))
                 .catch(() => {});
         }
+    }
+
+    // platform#252/#305: a switch saves at once, with the form's current values and the value of the click (the form
+    // saves on blur and only dirty fields). A failed save puts the switch back to the saved value: the saved value
+    // did not change, so the switch would not render again by itself.
+    const onToggle = async (toggle: HTMLIonToggleElement, name: 'ccToEeg' | 'printIssuerPhone', checked: boolean, saved: boolean) => {
+        if (!billingConfig || !tenant) return
+        // the form's current values, so a text edit saved at the same time is not overwritten; an invalid edit
+        // (still marked in the form) is never sent with a switch: then the stored values go out
+        const values = await trigger() ? getValues() : billingConfig
+        dispatcher(updateBillingConfig({tenant, billingConfig: {...values, [name]: checked}}))
+            .unwrap()
+            .then(() => succesToast("Änderung gespeichert"))
+            .catch(() => { toggle.checked = saved });
     }
 
     const onClickCreateBillingConfig = () : void => {
@@ -198,6 +214,24 @@ const EegBillingConfigCardComponent: FC = () => {
                                                 control={control}
                                                 type="number" readonly={!isAdmin}/>
                         </form>
+                    }
+
+                    {
+                        billingConfig &&
+                        <div style={{padding: "0 16px 8px"}}>
+                            <IonToggle checked={ccToEegOf(billingConfig)} disabled={!isAdmin} justify="start" labelPlacement="end"
+                                       data-testid="ccToEeg"
+                                       onIonChange={e => e.detail.checked !== ccToEegOf(billingConfig) && onToggle(e.target as HTMLIonToggleElement, "ccToEeg", e.detail.checked, ccToEegOf(billingConfig))}>
+                                Kopie jeder Rechnungs-/Gutschrift-Mail an die EEG senden
+                            </IonToggle>
+                            <div style={{fontSize: "0.85em"}}>Der Versandbericht unter Nachrichten zeigt, welche Mails nicht versendet wurden.</div>
+                            <IonToggle checked={printIssuerPhoneOf(billingConfig)} disabled={!isAdmin} justify="start" labelPlacement="end"
+                                       data-testid="printIssuerPhone" style={{marginTop: "12px"}}
+                                       onIonChange={e => e.detail.checked !== printIssuerPhoneOf(billingConfig) && onToggle(e.target as HTMLIonToggleElement, "printIssuerPhone", e.detail.checked, printIssuerPhoneOf(billingConfig))}>
+                                Telefonnummer der EEG auf Belegen
+                            </IonToggle>
+                            <div style={{fontSize: "0.85em"}}>Gilt ab dem nächsten Abrechnungslauf, auch für den Kontaktblock der Mail.</div>
+                        </div>
                     }
 
                     {

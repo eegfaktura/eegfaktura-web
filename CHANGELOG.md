@@ -8,6 +8,20 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Added
+- **Send report of the billing under Messages, and two billing settings** (platform#252 stage 1, #305). Messages
+  lists the send reports of the latest 20 billing runs (only runs sent after the billing release with the report)
+  next to the backend notifications, newest first: "Versandbericht
+  Abrechnung <period>" (while sending: "Versand Abrechnung <period> läuft …") with the numbers of documents, mails handed over to
+  the mail server and mails not sent, the groups "Nicht versendet" / "Teilweise versendet" with member, address and
+  reason, the note that no delivery status is available (stage 2) and that the mail server sends throttled, so the
+  last mails of a large billing reach the members some hours later. A failing billing leaves the other messages
+  untouched and shows its error once. After a send the billing run points to the report. The card "Abrechnungseinstellungen"
+  gets two switches: copy of every invoice/credit note mail to the EEG (`ccToEeg`, default off) and the EEG's phone number
+  on documents (`printIssuerPhone`, default on); a missing field of an older billing counts as the default. **Contract
+  dependency:** needs the eegfaktura-billing release with `GET /billingRuns/tenant/{tenant}/mailReports` and the two
+  settings; without it the report is not shown (one error hint) and the switches show their defaults.
+
 ### Changed
 - **CI: the security scan restores the sbt cache** (shared `security-scan.yml`, synced from eegfaktura-testbench). Its
   "Build dependencies" job started sbt without a cache and fetched sbt and the build's plugins from Maven Central on every

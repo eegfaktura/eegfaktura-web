@@ -26,6 +26,9 @@ const FAILED_HINT = "Der Mailserver hat beim letzten Versand keine E-Mail bestä
 export const TEMPLATE_FALLBACK_HINT = "Beim Versand konnte euer eigener Mailtext nicht verwendet werden, die Mails "
   + "gingen mit dem Standardtext hinaus. Bitte den Text „Rechnung / Gutschrift“ unter „E-Mail-Texte“ auf der Seite eurer Gemeinschaft prüfen."
 
+// platform#252: the send report lists what happened to every mail, after a send and after a failed one
+export const REPORT_HINT = "Den Versandbericht findest du unter Nachrichten."
+
 const mailCount = (documentCount: number | undefined) => documentCount === undefined
   ? "alle Abrechnungsdokumente"
   : documentCount === 1 ? "1 Abrechnungsdokument" : `${count(documentCount)} Abrechnungsdokumente`
@@ -97,6 +100,7 @@ const BillingSendButton: FC<BillingSendButtonProps> = ({tenant, run, documentCou
         {state.label}
       </IonButton>
       {state.hint && <div style={{fontSize: "0.85em"}}>{state.hint}</div>}
+      {(run.mailStatus === "SENT" || run.mailStatus === "FAILED") && <div style={{fontSize: "0.85em"}}>{REPORT_HINT}</div>}
       {run.mailStatus === "SENT" && run.mailTemplateFallback &&
         <IonText color="warning"><div style={{fontSize: "0.85em"}}>{TEMPLATE_FALLBACK_HINT}</div></IonText>}
     </>

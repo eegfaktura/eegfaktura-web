@@ -13,6 +13,7 @@ vi.mock("@ionic/react", async (importOriginal) => ({
 
 import BillingSendButton, {
   documentCount,
+  REPORT_HINT,
   sendMailState,
   TEMPLATE_FALLBACK_HINT
 } from "../../../components/participantPane/BillingSendButton.component";
@@ -91,6 +92,17 @@ describe("BillingSendButton", () => {
     fireEvent.click(screen.getByText("Bereits versendet"))
     expect(alert).not.toHaveBeenCalled()
     expect(Api.eegService.billingRunSendmail).not.toHaveBeenCalled()
+  })
+
+  it("a sent or failed run points to the send report under Nachrichten, an unsent one does not (platform#252)", () => {
+    const sent = renderWithProviders(<BillingSendButton tenant="TE100200" run={run({mailStatus: "SENT"})} documentCount={43}/>)
+    expect(sent.container.textContent).toContain(REPORT_HINT)
+    sent.unmount()
+    const failed = renderWithProviders(<BillingSendButton tenant="TE100200" run={run({mailStatus: "FAILED"})} documentCount={43}/>)
+    expect(failed.container.textContent).toContain(REPORT_HINT)
+    failed.unmount()
+    const open = renderWithProviders(<BillingSendButton tenant="TE100200" run={run()} documentCount={43}/>)
+    expect(open.container.textContent).not.toContain(REPORT_HINT)
   })
 
   it("confirm sends the run's mails as before and reloads the run", async () => {
