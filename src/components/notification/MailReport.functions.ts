@@ -46,6 +46,10 @@ export const notSentProblems = (r: MailReport) => (r.problems ?? []).filter(p =>
 export const partialProblems = (r: MailReport) =>
   (r.problems ?? []).filter(p => p.outcome === "HANDED_OVER" && !!p.detail)
 
+// a list shows at most this many entries, the rest as "… und N weitere"
+export const MAX_LISTED = 20
+export const moreLine = (total: number) => total > MAX_LISTED ? `… und ${count(total - MAX_LISTED)} weitere` : undefined
+
 export const hasMailProblems = (r: MailReport) => notSentProblems(r).length > 0 || partialProblems(r).length > 0
 
 // "Mitgliedsnr Name, Adresse – Grund"

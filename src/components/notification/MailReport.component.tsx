@@ -1,6 +1,8 @@
 import React, {FC} from "react";
 import {
   MailReport,
+  MAX_LISTED,
+  moreLine,
   notSentProblems,
   partialProblems,
   problemLine,
@@ -29,7 +31,8 @@ const MailReportComponent: FC<{ report: MailReport }> = ({report}) => {
         <details open key={g.title}>
           <summary>{g.title} ({g.items.length})</summary>
           <ul style={{margin: "4px 0"}}>
-            {g.items.map((p, i) => <li key={`${p.participantNumber}-${i}`}>{problemLine(p)}</li>)}
+            {g.items.slice(0, MAX_LISTED).map((p, i) => <li key={`${p.participantNumber}-${i}`}>{problemLine(p)}</li>)}
+            {moreLine(g.items.length) && <li>{moreLine(g.items.length)}</li>}
           </ul>
         </details>
       ))}

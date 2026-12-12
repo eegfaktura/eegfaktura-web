@@ -4,6 +4,7 @@ import {
   hasMailProblems,
   hasRunningReport,
   mergeEntries,
+  moreLine,
   MailReport,
   reportDate,
   notSentProblems,
@@ -58,6 +59,12 @@ describe("mail report text (platform#252 stage 1)", () => {
       .toBe("1 A, a@b.at – Keine gültige Empfängeradresse")
     expect(problemLine({participantNumber: "1", name: "A", email: "a@b.at", outcome: "NO_MAIL_DOMAIN"}))
       .toBe("1 A, a@b.at – Domain nimmt keine Mails an – Tippfehler?")
+  })
+
+  it("lists at most 20 entries and names the rest", () => {
+    expect(moreLine(20)).toBeUndefined()
+    expect(moreLine(21)).toBe("… und 1 weitere")
+    expect(moreLine(1250)).toBe("… und 1.230 weitere")
   })
 
   it("leaves out a missing address", () => {

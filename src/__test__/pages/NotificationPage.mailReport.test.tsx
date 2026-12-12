@@ -46,6 +46,19 @@ describe("Messages page: send report of the billing (platform#252 stage 1)", () 
     expect(page.container.textContent).not.toContain("Nicht versendet (")
   })
 
+  it("lists at most 20 problems and names the rest", async () => {
+    const problems = Array.from({length: 25}, (_, i) =>
+      ({participantNumber: `${100 + i}`, name: `Mitglied ${i}`, email: `m${i}@`, outcome: "INVALID_ADDRESS"}))
+    stub(async () => [report({notSent: 25, problems})])
+    const page = renderWithProviders(<NotificationPage/>)
+    await flush()
+    const text = page.container.textContent ?? ""
+    expect(text).toContain("Nicht versendet (25)")
+    expect(text).toContain("119 Mitglied 19")
+    expect(text).not.toContain("120 Mitglied 20")
+    expect(text).toContain("… und 5 weitere")
+  })
+
   it("keeps the backend notifications when billing fails, and reports the error once", async () => {
     stub(() => Promise.reject(new Error("Bad Gateway")))
     const page = renderWithProviders(<NotificationPage/>)
