@@ -2,7 +2,7 @@ import React, {FC, useEffect, useState} from "react";
 import {useFormContext} from "react-hook-form";
 import {Metering, REQUESTED_STATES} from "../../../../models/meteringpoint.model";
 import {EegParticipant} from "../../../../models/members.model";
-import {IonList, IonListHeader} from "@ionic/react";
+import {IonItem, IonLabel, IonList, IonListHeader} from "@ionic/react";
 import CheckboxComponent from "../../../form/Checkbox.component";
 import InputForm from "../../../form/InputForm.component";
 import SelectForm from "../../../form/SelectForm.component";
@@ -11,6 +11,7 @@ import {useAccessGroups, useTenant} from "../../../../store/hook/Eeg.provider";
 import DatePickerFormElement from "../../../form/DatePickerForm.element";
 import {useLocale} from "../../../../store/hook/useLocale";
 import {useRegistrationDateRule} from "../../../form/useRegistrationWindow.hook";
+import {formatDate} from "../../../../util/DateFormat.util";
 
 interface MeterAddressFormElementProps {
   participant?: EegParticipant
@@ -38,6 +39,9 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
   // „Aktiv ab“ of an online community (platform#272): before the activation it is the requested day (registeredSince),
   // fixed while the registration runs; after it the day the grid operator reported, read only. Offline as before.
   const reported = isOnline && currentMeterProcessState === "ACTIVE"
+
+  // days without supply as the backend stored them (platform#310), read only
+  const gaps = (watch ? watch("participantState.gaps") : undefined) ?? []
   const requested = isOnline && REQUESTED_STATES.includes(currentMeterProcessState)
   const choosable = isOnline && !reported && !requested
   const {window: registrationWindow, validate: validateRegistrationDate} =
@@ -129,6 +133,14 @@ const MeterAddressFormElement: FC<MeterAddressFormElementProps> = ({
           <DatePickerFormElement key="activeSince" control={control} name={"participantState.activeSince"} label={activeSinceLabel}
                                  placeholder={t("date")} error={errors?.participantState?.activeSince} onChangeDate={_onChange}
                                  disabled={reported}/>
+      }
+      {gaps.length > 0 &&
+          <IonItem lines="none">
+              <IonLabel>
+                  <p>{t("meteringPoint-supply-gaps")}</p>
+                  {gaps.map(g => <h3 key={g.from}>{formatDate(g.from)} – {formatDate(g.to)}</h3>)}
+              </IonLabel>
+          </IonItem>
       }
     </IonList>
   )
