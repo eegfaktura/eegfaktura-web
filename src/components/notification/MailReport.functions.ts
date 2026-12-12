@@ -28,13 +28,23 @@ export const moreLine = (total: number) => total > MAX_LISTED ? `… und ${count
 
 export const hasMailProblems = (r: MailReport) => notSentProblems(r).length > 0 || partialProblems(r).length > 0
 
+// billing's detail may end with the refused addresses in brackets: drop them only when they are exactly the
+// addresses the line shows (";"-separated); with mixed addresses the bracket says which one was refused
+const withoutShownAddress = (detail: string, email?: string) => {
+  const m = /^(.*\S)\s*\(([^()]*)\)$/.exec(detail)
+  if (!m || !email) return detail
+  const shown = new Set(m[2].split(",").map(a => a.trim()))
+  const parts = new Set(email.split(";").map(a => a.trim()).filter(a => !!a))
+  return shown.size === parts.size && [...parts].every(a => shown.has(a)) ? m[1] : detail
+}
+
 // "Mitgliedsnr Name, Adresse – Grund"
 export const problemLine = (p: MailProblem) => {
   const who = [p.participantNumber, p.name].filter(x => !!x).join(" ")
   const head = [who, p.email].filter(x => !!x).join(", ")
   const reason = p.outcome === "HANDED_OVER" ? undefined : (REASONS[p.outcome] ?? p.outcome)
   // billing's detail already carries the reason (and the refused addresses): it replaces web's reason
-  const why = p.detail || reason
+  const why = p.detail ? withoutShownAddress(p.detail, p.email) : reason
   return why ? `${head} – ${why}` : head
 }
 
@@ -44,7 +54,7 @@ export const DELAY_NOTE =
 
 export const reportNotes = (r: MailReport) =>
   `Zustellstatus nicht verfügbar. An den Mailserver übergeben: ${count(r.handedOver)}.`
-  + (r.domainCheck === "UNAVAILABLE" ? " Domain-Prüfung nicht möglich." : "")
+  + (r.domainCheck === "UNAVAILABLE" ? " Domain-Prüfung nicht oder nur teilweise möglich." : "")
   + DELAY_NOTE
 
 export const ALL_HANDED_OVER = "Alle Mails wurden an den Mailserver übergeben."
