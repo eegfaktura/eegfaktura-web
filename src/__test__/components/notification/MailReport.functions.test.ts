@@ -127,7 +127,7 @@ describe("mail report text (platform#252 stage 1)", () => {
     expect(reportNotes(report())).toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11." + DELAY_NOTE)
     expect(reportNotes(report({domainCheck: "OFF"}))).toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11." + DELAY_NOTE)
     expect(reportNotes(report({domainCheck: "UNAVAILABLE"})))
-      .toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11. Domain-Prüfung nicht möglich." + DELAY_NOTE)
+      .toBe("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11. Domain-Prüfung nicht oder nur teilweise möglich." + DELAY_NOTE)
   })
 })
 

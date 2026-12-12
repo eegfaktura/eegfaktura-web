@@ -54,7 +54,7 @@ export const DELAY_NOTE =
 
 export const reportNotes = (r: MailReport) =>
   `Zustellstatus nicht verfügbar. An den Mailserver übergeben: ${count(r.handedOver)}.`
-  + (r.domainCheck === "UNAVAILABLE" ? " Domain-Prüfung nicht möglich." : "")
+  + (r.domainCheck === "UNAVAILABLE" ? " Domain-Prüfung nicht oder nur teilweise möglich." : "")
   + DELAY_NOTE
 
 export const ALL_HANDED_OVER = "Alle Mails wurden an den Mailserver übergeben."
