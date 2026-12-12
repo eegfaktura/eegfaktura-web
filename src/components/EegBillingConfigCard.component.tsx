@@ -40,7 +40,7 @@ const EegBillingConfigCardComponent: FC = () => {
     const billingConfigErrorMessage = useAppSelector(billingConfigErrorSelector);
     const [logoImageSrc, setLogoImageSrc] = useState('');
 
-    const {handleSubmit, control, getValues, formState: {isDirty, dirtyFields}} =
+    const {handleSubmit, control, getValues, trigger, formState: {isDirty, dirtyFields}} =
         useForm({
             defaultValues: billingConfig!,
             values: billingConfig!,
@@ -73,9 +73,12 @@ const EegBillingConfigCardComponent: FC = () => {
     // platform#252/#305: a switch saves at once, with the form's current values and the value of the click (the form
     // saves on blur and only dirty fields). A failed save puts the switch back to the saved value: the saved value
     // did not change, so the switch would not render again by itself.
-    const onToggle = (toggle: HTMLIonToggleElement, name: 'ccToEeg' | 'printIssuerPhone', checked: boolean, saved: boolean) => {
+    const onToggle = async (toggle: HTMLIonToggleElement, name: 'ccToEeg' | 'printIssuerPhone', checked: boolean, saved: boolean) => {
         if (!billingConfig || !tenant) return
-        dispatcher(updateBillingConfig({tenant, billingConfig: {...getValues(), [name]: checked}}))
+        // the form's current values, so a text edit saved at the same time is not overwritten; an invalid edit
+        // (still marked in the form) is never sent with a switch: then the stored values go out
+        const values = await trigger() ? getValues() : billingConfig
+        dispatcher(updateBillingConfig({tenant, billingConfig: {...values, [name]: checked}}))
             .unwrap()
             .then(() => succesToast("Änderung gespeichert"))
             .catch(() => { toggle.checked = saved });

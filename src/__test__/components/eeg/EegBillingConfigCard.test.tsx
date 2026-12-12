@@ -93,6 +93,19 @@ describe("EegBillingConfigCard (261024-ca15)", () => {
     await waitFor(() => expect(toasts().map(t => t.message)).toContain("Änderung gespeichert"))
   })
 
+  it("a switch never sends an invalid, unsaved form value (platform#252 review)", async () => {
+    vi.mocked(Api.eegService.updateBillingConfig).mockImplementation(async (_t: string, c: any) => c)
+    const {container} = await render()
+    const length = container.querySelector('ion-input[name="documentNumberSequenceLength"]') as HTMLIonInputElement
+    await act(async () => {
+      length.value = "9"
+      length.dispatchEvent(new CustomEvent("ionInput", {detail: {value: "9"}}))
+    })
+    const cc = container.querySelector('ion-toggle[data-testid="ccToEeg"]') as HTMLIonToggleElement
+    await act(async () => { cc.dispatchEvent(new CustomEvent("ionChange", {detail: {checked: true}})) })
+    await waitFor(() => expect(Api.eegService.updateBillingConfig).toHaveBeenCalledWith("TE100200", {...config, ccToEeg: true}))
+  })
+
   it("a failed save of a switch puts the switch back to the saved value", async () => {
     const {container} = await render()
     const cc = container.querySelector('ion-toggle[data-testid="ccToEeg"]') as HTMLIonToggleElement
