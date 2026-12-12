@@ -28,7 +28,7 @@ import {
 import InputForm from "./form/InputForm.component";
 import {Api} from "../service";
 import {useConfirm} from "./core/useConfirm";
-import {billingToggle, ccToEegOf, printIssuerPhoneOf} from "./EegBillingConfig.functions";
+import {ccToEegOf, printIssuerPhoneOf} from "./EegBillingConfig.functions";
 
 const EegBillingConfigCardComponent: FC = () => {
 
@@ -40,7 +40,7 @@ const EegBillingConfigCardComponent: FC = () => {
     const billingConfigErrorMessage = useAppSelector(billingConfigErrorSelector);
     const [logoImageSrc, setLogoImageSrc] = useState('');
 
-    const {handleSubmit, control, formState: {isDirty, dirtyFields}} =
+    const {handleSubmit, control, getValues, formState: {isDirty, dirtyFields}} =
         useForm({
             defaultValues: billingConfig!,
             values: billingConfig!,
@@ -70,13 +70,15 @@ const EegBillingConfigCardComponent: FC = () => {
         }
     }
 
-    // platform#252/#305: a switch saves at once with the value of the click (the form saves on blur and only dirty fields)
-    const onToggle = (name: 'ccToEeg' | 'printIssuerPhone', checked: boolean) => {
+    // platform#252/#305: a switch saves at once, with the form's current values and the value of the click (the form
+    // saves on blur and only dirty fields). A failed save puts the switch back to the saved value: the saved value
+    // did not change, so the switch would not render again by itself.
+    const onToggle = (toggle: HTMLIonToggleElement, name: 'ccToEeg' | 'printIssuerPhone', checked: boolean, saved: boolean) => {
         if (!billingConfig || !tenant) return
-        dispatcher(updateBillingConfig({tenant, billingConfig: billingToggle(billingConfig, name, checked)}))
+        dispatcher(updateBillingConfig({tenant, billingConfig: {...getValues(), [name]: checked}}))
             .unwrap()
             .then(() => succesToast("Änderung gespeichert"))
-            .catch(() => {});
+            .catch(() => { toggle.checked = saved });
     }
 
     const onClickCreateBillingConfig = () : void => {
@@ -216,13 +218,13 @@ const EegBillingConfigCardComponent: FC = () => {
                         <div style={{padding: "0 16px 8px"}}>
                             <IonToggle checked={ccToEegOf(billingConfig)} disabled={!isAdmin} justify="start" labelPlacement="end"
                                        data-testid="ccToEeg"
-                                       onIonChange={e => e.detail.checked !== ccToEegOf(billingConfig) && onToggle("ccToEeg", e.detail.checked)}>
+                                       onIonChange={e => e.detail.checked !== ccToEegOf(billingConfig) && onToggle(e.target as HTMLIonToggleElement, "ccToEeg", e.detail.checked, ccToEegOf(billingConfig))}>
                                 Kopie jeder Rechnungs-/Gutschrift-Mail an die EEG senden
                             </IonToggle>
                             <div style={{fontSize: "0.85em"}}>Der Versandbericht unter Nachrichten zeigt, welche Mails nicht versendet wurden.</div>
                             <IonToggle checked={printIssuerPhoneOf(billingConfig)} disabled={!isAdmin} justify="start" labelPlacement="end"
                                        data-testid="printIssuerPhone" style={{marginTop: "12px"}}
-                                       onIonChange={e => e.detail.checked !== printIssuerPhoneOf(billingConfig) && onToggle("printIssuerPhone", e.detail.checked)}>
+                                       onIonChange={e => e.detail.checked !== printIssuerPhoneOf(billingConfig) && onToggle(e.target as HTMLIonToggleElement, "printIssuerPhone", e.detail.checked, printIssuerPhoneOf(billingConfig))}>
                                 Telefonnummer der EEG auf Belegen
                             </IonToggle>
                             <div style={{fontSize: "0.85em"}}>Gilt ab dem nächsten Abrechnungslauf, auch für den Kontaktblock der Mail.</div>

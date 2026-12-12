@@ -92,4 +92,15 @@ describe("EegBillingConfigCard (261024-ca15)", () => {
     await waitFor(() => expect(Api.eegService.updateBillingConfig).toHaveBeenCalledWith("TE100200", {...config, ccToEeg: true}))
     await waitFor(() => expect(toasts().map(t => t.message)).toContain("Änderung gespeichert"))
   })
+
+  it("a failed save of a switch puts the switch back to the saved value", async () => {
+    const {container} = await render()
+    const cc = container.querySelector('ion-toggle[data-testid="ccToEeg"]') as HTMLIonToggleElement
+    cc.checked = true  // the click
+    await act(async () => { cc.dispatchEvent(new CustomEvent("ionChange", {detail: {checked: true}})) })
+    await waitFor(() => expect(Api.eegService.updateBillingConfig).toHaveBeenCalled())
+    await waitFor(() => expect(toasts().map(t => t.message)).toContain("Fehler beim Ändern der Abrechnungseinstellungen."))
+    await waitFor(() => expect(cc.checked).toBe(false))
+    expect(toasts().map(t => t.message)).not.toContain("Änderung gespeichert")
+  })
 })
