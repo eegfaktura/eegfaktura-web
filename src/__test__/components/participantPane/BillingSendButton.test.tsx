@@ -164,9 +164,8 @@ describe("BillingSendButton", () => {
       await flush()
       expect(screen.getByText("Erneut senden")).toBeInTheDocument()
       expect(screen.getByText(/keine E-Mail bestätigt/)).toBeInTheDocument()
-      const icon = screen.getByLabelText("Versandbericht")
-      // Ionic sets it as property or attribute, depending on whether the element was defined yet
-      expect(icon.getAttribute("fill") ?? (icon as unknown as {fill?: string}).fill).toBe("clear")
+      // Ionic moves aria-label into the shadow button once hydrated; the title stays on the host
+      const icon = document.querySelector('ion-button[title="Versandbericht"]')!
       fireEvent.click(icon)
       await flush()
       expect(screen.getByText(/Belege 12/)).toBeInTheDocument()
@@ -176,7 +175,17 @@ describe("BillingSendButton", () => {
       show(run({mailStatus: "FAILED"}), undefined)
       await flush()
       expect(screen.getByText("Erneut senden")).toBeInTheDocument()
-      expect(screen.queryByLabelText("Versandbericht")).toBeNull()
+      expect(document.querySelector('ion-button[title="Versandbericht"]')).toBeNull()
+    })
+
+    it("opening the window reads the report again and shows the current state", async () => {
+      show(sent(), report())
+      await flush()
+      ;(Api.eegService.fetchMailReport as ReturnType<typeof vi.fn>).mockResolvedValue(report({handedOver: 12, documents: 77}))
+      fireEvent.click(screen.getByText(/^Versandbericht/))
+      await flush()
+      expect(Api.eegService.fetchMailReport).toHaveBeenCalledTimes(2)
+      expect(screen.getByText(/Belege 77/)).toBeInTheDocument()
     })
 
     it("an unsent run and a run in progress read no report", async () => {

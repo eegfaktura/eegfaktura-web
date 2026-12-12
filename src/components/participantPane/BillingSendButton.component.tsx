@@ -75,16 +75,16 @@ const BillingSendButton: FC<BillingSendButtonProps> = ({tenant, run, documentCou
 
   // read when the run is sent or failed, and again after a send (mailStatusDateTime changes); a missing report
   // (runs sent before it existed) or a failed read leaves the button as it was, without a message
-  const reportable = run.mailStatus === "SENT" || run.mailStatus === "FAILED"
   useEffect(() => {
     setReport(undefined)
-    if (!reportable) return
+    setReportOpen(false)
+    if (run.mailStatus !== "SENT" && run.mailStatus !== "FAILED") return
     let current = true
     Api.eegService.fetchMailReport(tenant, run.id)
       .then(r => { if (current) setReport(r) })
       .catch(() => {})
     return () => { current = false }
-  }, [tenant, run.id, run.mailStatus, run.mailStatusDateTime, reportable])
+  }, [tenant, run.id, run.mailStatus, run.mailStatusDateTime])
 
   const ask = async () => {
     if (busy.current || !state.message) return
@@ -114,6 +114,12 @@ const BillingSendButton: FC<BillingSendButtonProps> = ({tenant, run, documentCou
     }
   }
 
+  // the window shows the state of the moment it is opened (delivery status of stage 2 changes after the send)
+  const openReport = () => {
+    setReportOpen(true)
+    Api.eegService.fetchMailReport(tenant, run.id).then(r => { if (r) setReport(r) }).catch(() => {})
+  }
+
   const reportModal = report && (
     <IonModal isOpen={reportOpen} onDidDismiss={() => setReportOpen(false)}>
       <IonHeader>
@@ -133,7 +139,7 @@ const BillingSendButton: FC<BillingSendButtonProps> = ({tenant, run, documentCou
   return (
     <>
       {run.mailStatus === "SENT" && report ? (
-        <IonButton color={report.notSent > 0 ? "danger" : undefined} onClick={() => setReportOpen(true)}>
+        <IonButton color={report.notSent > 0 ? "danger" : undefined} onClick={openReport}>
           <IonIcon slot="end" icon={documentTextOutline}></IonIcon>
           {reportLabel(run, report)}
         </IonButton>
@@ -144,7 +150,7 @@ const BillingSendButton: FC<BillingSendButtonProps> = ({tenant, run, documentCou
         </IonButton>
       )}
       {run.mailStatus === "FAILED" && report &&
-        <IonButton fill="clear" title="Versandbericht" aria-label="Versandbericht" onClick={() => setReportOpen(true)}>
+        <IonButton fill="clear" title="Versandbericht" aria-label="Versandbericht" onClick={openReport}>
           <IonIcon slot="icon-only" icon={documentTextOutline}></IonIcon>
         </IonButton>}
       {state.hint && <div style={{fontSize: "0.85em"}}>{state.hint}</div>}
