@@ -3,7 +3,7 @@ import {formatNumber} from "../../util/Number.util";
 import {EegParticipant} from "../../models/members.model";
 import {EegTariff} from "../../models/eeg.model";
 import {MeterDirectionType, Metering} from "../../models/meteringpoint.model";
-import {BillingCheckRequest, BillingCheckResponse, BillingCheckTotals} from "../../models/billingCheck.model";
+import {BillingCheckRequest, BillingCheckResponse, BillingCheckTotals, GapRange} from "../../models/billingCheck.model";
 
 // Checks before a billing run (platform#148). Their results only warn; a check that is still running delays the run.
 
@@ -17,6 +17,7 @@ export interface CheckedMeter {
   tariffId?: string
   activeSince: number
   inactiveSince: number
+  gaps?: GapRange[]
 }
 
 export interface L3Finding {
@@ -56,6 +57,10 @@ export const kWhDiff = (v: number) =>
 // day in local time. energystore expects the local start of the day.
 const localDay = (d: Date | string) => moment(d).startOf('day').valueOf()
 
+/** Supply gaps of a participant state as local-day ms like activeSince; undefined without gaps (older backend). */
+export const localGaps = (gaps?: {from: string, to: string}[]): GapRange[] | undefined =>
+  gaps?.length ? gaps.map(g => ({from: localDay(g.from), to: localDay(g.to)})) : undefined
+
 const participantName = (p: EegParticipant) => [p.firstname, p.lastname].filter(n => !!n).join(" ")
 
 /**
@@ -80,6 +85,7 @@ export const metersActiveInPeriod = (meters: Metering[], name: string, start: Da
       // no activation date: treat as active from the start, so the meter is still checked
       activeSince: m.participantState.activeSince ? localDay(m.participantState.activeSince) : 0,
       inactiveSince: m.participantState.inactiveSince ? localDay(m.participantState.inactiveSince) : 0,
+      gaps: localGaps(m.participantState.gaps),
     }))
     .filter(m => m.activeSince <= localDay(end) && (m.inactiveSince === 0 || m.inactiveSince >= localDay(start)))
 
@@ -91,6 +97,7 @@ export const buildBillingCheckRequest = (meters: CheckedMeter[], start: Date, en
     direction: m.direction,
     activeSince: m.activeSince,
     inactiveSince: m.inactiveSince,
+    gaps: m.gaps,
   })),
 })
 

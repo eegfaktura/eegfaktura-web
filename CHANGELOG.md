@@ -8,6 +8,12 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Changed
+- **Reports and pre-billing checks pass the supply gaps of a metering point to energystore** (platform#310). The energy
+  report and the billing check send `gaps` (first and last day of each gap, start of the local day) per metering point,
+  taken from `participantState.gaps` of the backend. Works with an older backend (no gaps, nothing is sent) and an older
+  energystore (ignores the field).
+
 ## [1.39.0] – 2026-12-12
 
 ### Changed

@@ -11,6 +11,7 @@ import {
   evaluateBillingChecks,
   formatDayRanges,
   kWhDiff,
+  localGaps,
 } from "../../../components/participantPane/BillingCheck.functions";
 
 const start = new Date(2026, 1, 1)
@@ -77,6 +78,21 @@ describe("BillingCheck functions", () => {
       cps: [{meteringPoint: "AT1", direction: 'CONSUMPTION',
         activeSince: new Date(2026, 1, 5).getTime(), inactiveSince: new Date(2999, 11, 31).getTime()}],
     })
+  })
+
+  it("passes the supply gaps as local-day ms; a missing field means none (platform#310)", () => {
+    const gaps = [{from: "2026-02-10", to: "2026-02-12"}, {from: "2026-02-20", to: "2026-02-20"}]
+    expect(localGaps(gaps)).toEqual([
+      {from: new Date(2026, 1, 10).getTime(), to: new Date(2026, 1, 12).getTime()},
+      {from: new Date(2026, 1, 20).getTime(), to: new Date(2026, 1, 20).getTime()}])
+    expect(localGaps(undefined)).toBeUndefined()
+    expect(localGaps([])).toBeUndefined()
+
+    const withGaps = {...meter("AT1", {}), participantState: {...meter("AT1", {}).participantState, gaps}}
+    const meters = activeMetersInPeriod([participant("A", [withGaps, meter("AT2", {})])], start, end)
+    const cps = buildBillingCheckRequest(meters, start, end).cps
+    expect(cps[0].gaps).toEqual(localGaps(gaps))
+    expect(cps[1].gaps).toBeUndefined()
   })
 
   it("evaluates L3, balance and completeness", () => {

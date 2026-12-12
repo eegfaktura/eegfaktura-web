@@ -6,7 +6,20 @@ import {hasOpenProblem, meterWindow} from "../../util/FilterHelper.unit";
 import {EnergyReportResponse, MeterReport, ParticipantReport} from "../../models/energy.model";
 import {EegTariff} from "../../models/eeg.model";
 import {zvtTimeWindows} from "../../util/Helper.util";
+import moment from "moment";
 import {foldForSearch} from "../../util/Search.util";
+import {ParticipantCp} from "../../models/reports.model";
+import {localGaps} from "./BillingCheck.functions";
+
+/** A metering point of the energy report request, with its supply gaps (platform#310). */
+export const reportCp = (m: Metering, name: string): ParticipantCp => ({
+  meteringPoint: m.meteringPoint,
+  direction: m.direction,
+  name,
+  activeSince: moment(m.participantState.activeSince).valueOf(),
+  inactiveSince: moment(m.participantState.inactiveSince).valueOf(),
+  gaps: localGaps(m.participantState.gaps),
+})
 
 /**
  * A member a billing run includes (platform#194: always the whole community, no selection): active, with a tariff

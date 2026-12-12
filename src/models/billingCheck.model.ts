@@ -3,11 +3,18 @@ import {MeterDirectionType} from "./meteringpoint.model";
 // Request and response of energystore POST /eeg/v2/{ecId}/billing-check (platform#148).
 // All times are epoch ms.
 
+// A run of days without supply: epoch ms of the start of the first and of the last local day (platform#310)
+export interface GapRange {
+  from: number
+  to: number
+}
+
 export interface BillingCheckCp {
   meteringPoint: string
   direction: MeterDirectionType
   activeSince: number
   inactiveSince: number
+  gaps?: GapRange[]
 }
 
 export interface BillingCheckRequest {

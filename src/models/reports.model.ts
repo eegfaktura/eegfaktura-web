@@ -1,3 +1,5 @@
+import {GapRange} from "./billingCheck.model";
+
 
 
 export type InvestigatorCP = {
@@ -26,4 +28,5 @@ export type ParticipantCp = {
   name: string
   activeSince: number
   inactiveSince: number
+  gaps?: GapRange[]
 }

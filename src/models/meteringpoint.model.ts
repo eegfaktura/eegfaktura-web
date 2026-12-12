@@ -3,6 +3,8 @@ import {EnergyBucket, TariffTimeWindow} from "./energy.model";
 export interface ParticipantState {
   activeSince: Date
   inactiveSince: Date
+  // days without supply (inclusive, ascending, YYYY-MM-DD), platform#310; missing from an older backend
+  gaps?: {from: string, to: string}[]
 }
 
 export type MeteringStateType = "INIT" | "ACTIVE" | "INACTIVE"
