@@ -8,6 +8,14 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Changed
+- **The send button of a billing run opens the send report after the send** (platform#309). Instead of the grey
+  "Bereits versendet (date)" it shows "Versandbericht (date)"; with problems "Versandbericht · N nicht versendet" in red.
+  A click opens the report (the same component as under Messages) in a window; the hint "Den Versandbericht findest du
+  unter Nachrichten." is gone. After a failed send "Erneut senden" stays and a small report icon sits next to it. Runs
+  without a report keep the grey button. Needs billing with `GET /api/billingRuns/{billingRunId}/mailReport`; against an
+  older billing the button stays as before.
+
 ## [1.38.0] – 2026-12-12
 
 ### Added

@@ -1,7 +1,7 @@
-import React, {FC, useRef, useState} from "react";
-import {IonButton, IonIcon, IonText} from "@ionic/react";
+import React, {FC, useEffect, useRef, useState} from "react";
+import {IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonModal, IonText, IonTitle, IonToolbar} from "@ionic/react";
 import {useToasts} from "../../store/hook/useToasts";
-import {mailOutline} from "ionicons/icons";
+import {documentTextOutline, mailOutline} from "ionicons/icons";
 import {BillingRun} from "../../models/meteringpoint.model";
 import {reformatDateTimeStamp} from "../../util/Helper.util";
 import {useConfirm} from "../core/useConfirm";
@@ -10,6 +10,9 @@ import {count} from "../notification/EnergyRequestSummary.functions";
 import {useAppDispatch} from "../../store";
 import {billingRunSendmail, fetchBillingRunById} from "../../store/billingRun";
 import {withReason} from "../../service/error.text";
+import {Api} from "../../service";
+import {MailReport} from "../../models/eeg.model";
+import MailReportComponent from "../notification/MailReport.component";
 
 // billing sends one mail per document: every document of the run is counted once in the totals
 export const documentCount = (totals: BillingTotals | undefined) =>
@@ -25,9 +28,6 @@ const FAILED_HINT = "Der Mailserver hat beim letzten Versand keine E-Mail bestä
 // only for a sent run (as billing sets it); the reload after the send shows it at once
 export const TEMPLATE_FALLBACK_HINT = "Beim Versand konnte euer eigener Mailtext nicht verwendet werden, die Mails "
   + "gingen mit dem Standardtext hinaus. Bitte den Text „Rechnung / Gutschrift“ unter „E-Mail-Texte“ auf der Seite eurer Gemeinschaft prüfen."
-
-// platform#252: the send report lists what happened to every mail, after a send and after a failed one
-export const REPORT_HINT = "Den Versandbericht findest du unter Nachrichten."
 
 const mailCount = (documentCount: number | undefined) => documentCount === undefined
   ? "alle Abrechnungsdokumente"
@@ -50,6 +50,12 @@ export const sendMailState = (run: BillingRun, documentCount: number | undefined
   return {disabled: false, label: "SENDEN", message: `Jetzt ${mailCount(documentCount)} per E-Mail an die Mitglieder versenden?`}
 }
 
+// platform#309: after the send the button opens the send report; problems show their number in red
+export const reportLabel = (run: BillingRun, report: MailReport) => {
+  if (report.notSent > 0) return `Versandbericht · ${count(report.notSent)} nicht versendet`
+  return run.mailStatusDateTime ? `Versandbericht (${reformatDateTimeStamp(run.mailStatusDateTime)})` : "Versandbericht"
+}
+
 interface BillingSendButtonProps {
   tenant: string
   run: BillingRun
@@ -64,6 +70,21 @@ const BillingSendButton: FC<BillingSendButtonProps> = ({tenant, run, documentCou
   // from the click until billing answered: a double click opens one dialog and sends once
   const busy = useRef(false)
   const [sending, setSending] = useState(false)
+  const [report, setReport] = useState<MailReport | undefined>()
+  const [reportOpen, setReportOpen] = useState(false)
+
+  // read when the run is sent or failed, and again after a send (mailStatusDateTime changes); a missing report
+  // (runs sent before it existed) or a failed read leaves the button as it was, without a message
+  const reportable = run.mailStatus === "SENT" || run.mailStatus === "FAILED"
+  useEffect(() => {
+    setReport(undefined)
+    if (!reportable) return
+    let current = true
+    Api.eegService.fetchMailReport(tenant, run.id)
+      .then(r => { if (current) setReport(r) })
+      .catch(() => {})
+    return () => { current = false }
+  }, [tenant, run.id, run.mailStatus, run.mailStatusDateTime, reportable])
 
   const ask = async () => {
     if (busy.current || !state.message) return
@@ -93,16 +114,43 @@ const BillingSendButton: FC<BillingSendButtonProps> = ({tenant, run, documentCou
     }
   }
 
+  const reportModal = report && (
+    <IonModal isOpen={reportOpen} onDidDismiss={() => setReportOpen(false)}>
+      <IonHeader>
+        <IonToolbar>
+          <IonTitle>Versandbericht</IonTitle>
+          <IonButtons slot="end">
+            <IonButton onClick={() => setReportOpen(false)}>Schließen</IonButton>
+          </IonButtons>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent className="ion-padding">
+        <MailReportComponent report={report}/>
+      </IonContent>
+    </IonModal>
+  )
+
   return (
     <>
-      <IonButton disabled={state.disabled || sending} onClick={ask}>
-        <IonIcon slot="end" icon={mailOutline}></IonIcon>
-        {state.label}
-      </IonButton>
+      {run.mailStatus === "SENT" && report ? (
+        <IonButton color={report.notSent > 0 ? "danger" : undefined} onClick={() => setReportOpen(true)}>
+          <IonIcon slot="end" icon={documentTextOutline}></IonIcon>
+          {reportLabel(run, report)}
+        </IonButton>
+      ) : (
+        <IonButton disabled={state.disabled || sending} onClick={ask}>
+          <IonIcon slot="end" icon={mailOutline}></IonIcon>
+          {state.label}
+        </IonButton>
+      )}
+      {run.mailStatus === "FAILED" && report &&
+        <IonButton fill="clear" title="Versandbericht" aria-label="Versandbericht" onClick={() => setReportOpen(true)}>
+          <IonIcon slot="icon-only" icon={documentTextOutline}></IonIcon>
+        </IonButton>}
       {state.hint && <div style={{fontSize: "0.85em"}}>{state.hint}</div>}
-      {(run.mailStatus === "SENT" || run.mailStatus === "FAILED") && <div style={{fontSize: "0.85em"}}>{REPORT_HINT}</div>}
       {run.mailStatus === "SENT" && run.mailTemplateFallback &&
         <IonText color="warning"><div style={{fontSize: "0.85em"}}>{TEMPLATE_FALLBACK_HINT}</div></IonText>}
+      {reportModal}
     </>
   )
 }

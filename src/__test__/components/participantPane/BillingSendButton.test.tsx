@@ -13,7 +13,7 @@ vi.mock("@ionic/react", async (importOriginal) => ({
 
 import BillingSendButton, {
   documentCount,
-  REPORT_HINT,
+  reportLabel,
   sendMailState,
   TEMPLATE_FALLBACK_HINT
 } from "../../../components/participantPane/BillingSendButton.component";
@@ -21,6 +21,7 @@ import {Api} from "../../../service";
 import {useAppSelector} from "../../../store";
 import {billingRunSelector, fetchBillingRunById} from "../../../store/billingRun";
 import {sendmailRefusal} from "../../../service/eeg.service";
+import {MailReport} from "../../../models/eeg.model";
 import {BillingRun} from "../../../models/meteringpoint.model";
 import {BillingTotals} from "../../../components/participantPane/BillingTotals.functions";
 import {reformatDateTimeStamp} from "../../../util/Helper.util";
@@ -70,6 +71,7 @@ describe("BillingSendButton", () => {
     alert.mockReset()
     toaster.mockReset()
     stubApi({eegService: {
+      fetchMailReport: vi.fn().mockResolvedValue(undefined),
       billingRunSendmail: vi.fn().mockResolvedValue(true),
       fetchBillingRunById: vi.fn().mockResolvedValue(run({mailStatus: "SENT"})),
     } as unknown as typeof Api.eegService})
@@ -94,15 +96,105 @@ describe("BillingSendButton", () => {
     expect(Api.eegService.billingRunSendmail).not.toHaveBeenCalled()
   })
 
-  it("a sent or failed run points to the send report under Nachrichten, an unsent one does not (platform#252)", () => {
-    const sent = renderWithProviders(<BillingSendButton tenant="TE100200" run={run({mailStatus: "SENT"})} documentCount={43}/>)
-    expect(sent.container.textContent).toContain(REPORT_HINT)
-    sent.unmount()
-    const failed = renderWithProviders(<BillingSendButton tenant="TE100200" run={run({mailStatus: "FAILED"})} documentCount={43}/>)
-    expect(failed.container.textContent).toContain(REPORT_HINT)
-    failed.unmount()
-    const open = renderWithProviders(<BillingSendButton tenant="TE100200" run={run()} documentCount={43}/>)
-    expect(open.container.textContent).not.toContain(REPORT_HINT)
+  // platform#309: the send button becomes the report button
+  describe("send report", () => {
+    const report = (extra: Partial<MailReport> = {}) => ({billingRunId: "run-1", clearingPeriodType: "MONTHLY",
+      clearingPeriodIdentifier: "2026-10", mailStatus: "SENT", sentAt: "2026-12-12T09:21:00", domainCheck: "CHECKED",
+      documents: 12, handedOver: 12, notSent: 0, problems: [], ...extra} as MailReport)
+    const sentAt = "2026-12-12T09:21:00"
+    const sent = (extra: Partial<BillingRun> = {}) => run({mailStatus: "SENT", mailStatusDateTime: sentAt, ...extra})
+    const show = (r: BillingRun, rep?: MailReport | Error) => {
+      const fetch = Api.eegService.fetchMailReport as ReturnType<typeof vi.fn>
+      if (rep instanceof Error) fetch.mockRejectedValue(rep); else fetch.mockResolvedValue(rep)
+      return renderWithProviders(<BillingSendButton tenant="TE100200" run={r} documentCount={43}/>)
+    }
+
+    it("a sent run with a report offers the report instead of the disabled button", async () => {
+      show(sent(), report())
+      await flush()
+      expect(Api.eegService.fetchMailReport).toHaveBeenCalledWith("TE100200", "run-1")
+      const button = screen.getByText(`Versandbericht (${reformatDateTimeStamp(sentAt)})`).closest("ion-button")!
+      expect(button).not.toHaveAttribute("disabled")
+      expect(button).not.toHaveAttribute("color", "danger")
+      expect(screen.queryByText(/Bereits versendet/)).toBeNull()
+      expect(screen.queryByText(/findest du unter Nachrichten/)).toBeNull()
+    })
+
+    it("problems show their number on the button, in red", async () => {
+      show(sent(), report({notSent: 1234}))
+      await flush()
+      expect(screen.getByText("Versandbericht · 1.234 nicht versendet").closest("ion-button"))
+        .toHaveAttribute("color", "danger")
+    })
+
+    it("the label without a send time is just „Versandbericht“", () => {
+      expect(reportLabel(run({mailStatus: "SENT"}), report())).toBe("Versandbericht")
+      expect(reportLabel(sent(), report())).toBe(`Versandbericht (${reformatDateTimeStamp(sentAt)})`)
+    })
+
+    it("a click opens the report with the Nachrichten component, with a close button", async () => {
+      show(sent(), report({notSent: 1, problems: [{participantNumber: "88", name: "Franz Huber",
+        email: "franz.huber@", outcome: "INVALID_ADDRESS"}] as MailReport["problems"]}))
+      await flush()
+      expect(screen.queryByText(/Franz Huber/)).toBeNull()
+      fireEvent.click(screen.getByText(/Versandbericht · 1 nicht versendet/))
+      await flush()
+      expect(screen.getByText(/Belege 12/)).toBeInTheDocument()
+      expect(screen.getByText(/Franz Huber/)).toBeInTheDocument()
+      expect((document.querySelector("ion-modal") as HTMLIonModalElement).isOpen).toBe(true)
+      // closing needs Ionic's overlay runtime, which jsdom does not have: only the close button is checked
+      expect(screen.getByText("Schließen")).toBeInTheDocument()
+    })
+
+    it.each([
+      ["has no report (404)", undefined],
+      ["cannot be read", new Error("boom")],
+    ] as [string, MailReport | Error | undefined][])("a sent run that %s keeps the grey disabled button, without a toast",
+      async (_, answer) => {
+        show(sent(), answer)
+        await flush()
+        const button = screen.getByText(`Bereits versendet (${reformatDateTimeStamp(sentAt)})`).closest("ion-button")!
+        expect(button).toHaveAttribute("disabled")
+        expect(screen.queryByText(/Versandbericht/)).toBeNull()
+        expect(toaster).not.toHaveBeenCalled()
+      })
+
+    it("a failed run keeps „Erneut senden“ and the hint; the report is a small icon button in the row", async () => {
+      show(run({mailStatus: "FAILED", mailStatusDateTime: sentAt}), report({mailStatus: "FAILED", handedOver: 0, notSent: 12}))
+      await flush()
+      expect(screen.getByText("Erneut senden")).toBeInTheDocument()
+      expect(screen.getByText(/keine E-Mail bestätigt/)).toBeInTheDocument()
+      const icon = screen.getByLabelText("Versandbericht")
+      // Ionic sets it as property or attribute, depending on whether the element was defined yet
+      expect(icon.getAttribute("fill") ?? (icon as unknown as {fill?: string}).fill).toBe("clear")
+      fireEvent.click(icon)
+      await flush()
+      expect(screen.getByText(/Belege 12/)).toBeInTheDocument()
+    })
+
+    it("a failed run without a report has no icon button", async () => {
+      show(run({mailStatus: "FAILED"}), undefined)
+      await flush()
+      expect(screen.getByText("Erneut senden")).toBeInTheDocument()
+      expect(screen.queryByLabelText("Versandbericht")).toBeNull()
+    })
+
+    it("an unsent run and a run in progress read no report", async () => {
+      show(run(), report())
+      show(run({mailStatus: "IN PROGRESS"}), report())
+      await flush()
+      expect(Api.eegService.fetchMailReport).not.toHaveBeenCalled()
+      expect(screen.queryByText(/Versandbericht/)).toBeNull()
+    })
+
+    it("reads the report again after a send (mailStatusDateTime changes)", async () => {
+      const first = renderWithProviders(<BillingSendButton tenant="TE100200" run={sent()} documentCount={43}/>)
+      await flush()
+      expect(Api.eegService.fetchMailReport).toHaveBeenCalledTimes(1)
+      first.rerender(<BillingSendButton tenant="TE100200" run={sent({mailStatusDateTime: "2026-12-12T10:00:00"})} documentCount={43}/>)
+      await flush()
+      expect(Api.eegService.fetchMailReport).toHaveBeenCalledTimes(2)
+    })
   })
 
   it("confirm sends the run's mails as before and reloads the run", async () => {
