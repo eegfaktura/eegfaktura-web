@@ -11,6 +11,7 @@ import {
   problemLine,
   reportCounts,
   reportNotes,
+  reportStatusLine,
   reportTitle
 } from "../../../components/notification/MailReport.functions";
 
@@ -59,6 +60,26 @@ describe("mail report text (platform#252 stage 1)", () => {
     expect(hasMailProblems(report())).toBe(false)
     expect(hasMailProblems(report({problems: undefined as unknown as []}))).toBe(false)
     expect(ALL_HANDED_OVER).toBe("Alle Mails wurden an den Mailserver übergeben.")
+  })
+
+  it("says that all mails were handed over only for a finished send without problems", () => {
+    expect(reportStatusLine(report({documents: 12, handedOver: 12, notSent: 0}))).toBe(ALL_HANDED_OVER)
+    expect(reportStatusLine(report({documents: 12, handedOver: 11}))).toBeUndefined()
+    expect(reportStatusLine(report({documents: 12, handedOver: 12, problems: [{participantNumber: "1", name: "A", outcome: "FAILED"}]})))
+      .toBeUndefined()
+  })
+
+  it("shows a running send as running, with the counts so far", () => {
+    const r = report({mailStatus: "IN PROGRESS", documents: 2380, handedOver: 1000, notSent: 0, sentAt: undefined})
+    expect(reportStatusLine(r)).toBe("Der Versand läuft: bisher 1.000 von 2.380 Mails an den Mailserver übergeben.")
+    expect(mergeEntries([], [r])[0].type).toBe("MESSAGE")
+  })
+
+  it("shows a failed send without problems as failed and as error", () => {
+    const r = report({mailStatus: "FAILED", documents: 12, handedOver: 12, notSent: 0, problems: []})
+    expect(reportStatusLine(r)).toContain("fehlgeschlagen")
+    expect(reportStatusLine(r)).not.toBe(ALL_HANDED_OVER)
+    expect(mergeEntries([], [r])[0].type).toBe("ERROR")
   })
 
   it("says that no delivery status exists, and when the domain check was not possible", () => {

@@ -63,6 +63,15 @@ export const reportNotes = (r: MailReport) =>
 
 export const ALL_HANDED_OVER = "Alle Mails wurden an den Mailserver übergeben."
 
+// the status line under the title: only a finished send without problems says that all mails were handed over
+export const reportStatusLine = (r: MailReport): string | undefined => {
+  if (r.mailStatus === "IN PROGRESS")
+    return `Der Versand läuft: bisher ${count(r.handedOver)} von ${count(r.documents)} Mails an den Mailserver übergeben.`
+  if (r.mailStatus === "FAILED")
+    return "Der Versand ist fehlgeschlagen oder wurde abgebrochen. Der Mailserver hat nicht alle Mails bestätigt."
+  return r.handedOver === r.documents && !hasMailProblems(r) ? ALL_HANDED_OVER : undefined
+}
+
 // billing's sentAt is LocalDateTime.now() of a UTC container: a wall clock without offset, read as UTC
 // (same rule as reformatDateTimeStamp)
 export const reportDate = (r: MailReport, now = new Date()) =>
@@ -78,7 +87,7 @@ export interface NotificationEntry {
 }
 
 export const mailReportEntry = (r: MailReport, now = new Date()): NotificationEntry => ({
-  type: hasMailProblems(r) ? "ERROR" : "MESSAGE",
+  type: hasMailProblems(r) || r.mailStatus === "FAILED" ? "ERROR" : "MESSAGE",
   process: MAIL_REPORT_PROCESS,
   date: reportDate(r, now),
   notification: r,

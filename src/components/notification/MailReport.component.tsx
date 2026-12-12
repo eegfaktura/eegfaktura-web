@@ -1,13 +1,12 @@
 import React, {FC} from "react";
 import {
-  ALL_HANDED_OVER,
-  hasMailProblems,
   MailReport,
   notSentProblems,
   partialProblems,
   problemLine,
   reportCounts,
   reportNotes,
+  reportStatusLine,
   reportTitle
 } from "./MailReport.functions";
 
@@ -15,6 +14,7 @@ import {
 const MailReportComponent: FC<{ report: MailReport }> = ({report}) => {
   const notSent = notSentProblems(report)
   const partial = partialProblems(report)
+  const statusLine = reportStatusLine(report)
   return (
     <div>
       <p>
@@ -22,7 +22,7 @@ const MailReportComponent: FC<{ report: MailReport }> = ({report}) => {
         <br/>
         {reportCounts(report)}
       </p>
-      {!hasMailProblems(report) && <p>{ALL_HANDED_OVER}</p>}
+      {statusLine && <p>{statusLine}</p>}
       {notSent.length > 0 && (
         <details open>
           <summary>Nicht versendet ({notSent.length})</summary>
