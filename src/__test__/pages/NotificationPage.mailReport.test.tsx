@@ -35,6 +35,7 @@ describe("Messages page: send report of the billing (platform#252 stage 1)", () 
     expect(text).toContain("Nicht versendet (1)")
     expect(text).toContain("88 Franz Huber, franz.huber@ – Adresse fehlt oder ungültig")
     expect(text).toContain("Zustellstatus nicht verfügbar. An den Mailserver übergeben: 11.")
+    expect(text).toContain("ABRECHNUNG_VERSAND")
     expect(text).toContain("Zählpunkte")  // the backend notification is still there
     expect(text.indexOf("Versandbericht Abrechnung")).toBeLessThan(text.indexOf("Zählpunkte"))
   })

@@ -36,8 +36,9 @@ const NotificationItemComponent: FC<NotificationItemComponentProps> = ({type, pr
       case "EDA_PROCESS":
         const n = notification as EegNotification
         return n.message.type
+      case MAIL_REPORT_PROCESS:
+        return "ABRECHNUNG_VERSAND"
     }
-    if (process === MAIL_REPORT_PROCESS) return "ABRECHNUNG_VERSAND"
     return process
   }
 
