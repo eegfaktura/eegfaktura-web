@@ -20,6 +20,7 @@ import {Api} from "../../service";
 import {ActiveTenant} from "../../models/eeg.model";
 import {useAppSelector} from "../../store";
 import {energyReportLoadingSelector} from "../../store/energy";
+import SupplyGapsComponent from "./SupplyGaps.component";
 
 interface MeterChartComponentProps {
   tenant: ActiveTenant
@@ -229,6 +230,7 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
           )}
         </ResponsiveContainer>
       </div>
+      <SupplyGapsComponent gaps={selectedMeter.participantState?.gaps}/>
     </div>
   )
 }
