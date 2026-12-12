@@ -13,7 +13,8 @@ this changelog highlights the changes relevant for overview and operations.
   lists the send reports of the latest 20 billing runs (only runs sent after the billing release with the report)
   next to the backend notifications, newest first: "Versandbericht
   Abrechnung <period>" (while sending: "Versand Abrechnung <period> läuft …") with the numbers of documents, mails handed over to
-  the mail server and mails not sent, the groups "Nicht versendet" / "Teilweise versendet" with member, address and
+  the mail server and mails not sent, the groups "Nicht versendet" / "Teilweise versendet" with member, address (shown once: billing's bracketed
+  addresses are dropped when they are exactly the shown ones, platform#306) and
   reason, the note that no delivery status is available (stage 2) and that the mail server sends throttled, so the
   last mails of a large billing reach the members some hours later. A failing billing leaves the other messages
   untouched and shows its error once. After a send the billing run points to the report. The card "Abrechnungseinstellungen"
@@ -31,10 +32,6 @@ this changelog highlights the changes relevant for overview and operations.
   Such a commit skipped the whole scan, the secret scan included, and the next push's range starts after it; release
   commits still build no image (`rolling-release.yml`). The scan results kept for the CI report now carry the line numbers
   of misconfigurations (W-261207-mm2) and no scan metadata; the secrets summary names the range step's outcome.
-
-### Fixed
-- **Send report: the address appears once in a not-sent line** (platform#306 point 6). For "Domain nimmt keine Mails an" billing's
-  detail repeats the addresses in brackets; web now drops that bracket part when the line already shows them.
 
 ## [1.37.0] – 2026-12-06
 

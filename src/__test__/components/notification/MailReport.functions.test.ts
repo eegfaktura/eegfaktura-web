@@ -67,8 +67,11 @@ describe("mail report text (platform#252 stage 1)", () => {
       problemLine({participantNumber: "64", name: "Lisa", email, outcome: "NO_MAIL_DOMAIN", detail})
     expect(line("lisa@gmx.att", "Domain nimmt keine Mails an - Tippfehler? (lisa@gmx.att)"))
       .toBe("64 Lisa, lisa@gmx.att – Domain nimmt keine Mails an - Tippfehler?")
-    expect(line("lisa@gmx.att, l2@gmx.att", "Domain nimmt keine Mails an - Tippfehler? (lisa@gmx.att, l2@gmx.att)"))
-      .toBe("64 Lisa, lisa@gmx.att, l2@gmx.att – Domain nimmt keine Mails an - Tippfehler?")
+    expect(line("lisa@gmx.att;l2@gmx.att", "Domain nimmt keine Mails an - Tippfehler? (lisa@gmx.att, l2@gmx.att)"))
+      .toBe("64 Lisa, lisa@gmx.att;l2@gmx.att – Domain nimmt keine Mails an - Tippfehler?")
+    // mixed addresses (an invalid part besides the refused one): the bracket says which one was refused
+    expect(line("franz.huber@;lisa@gmx.att", "Domain nimmt keine Mails an - Tippfehler? (lisa@gmx.att)"))
+      .toBe("64 Lisa, franz.huber@;lisa@gmx.att – Domain nimmt keine Mails an - Tippfehler? (lisa@gmx.att)")
     // an address the line does not show stays
     expect(line("lisa@gmx.at", "Domain nimmt keine Mails an - Tippfehler? (lisa@gmx.att)"))
       .toBe("64 Lisa, lisa@gmx.at – Domain nimmt keine Mails an - Tippfehler? (lisa@gmx.att)")

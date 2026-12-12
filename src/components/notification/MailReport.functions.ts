@@ -28,12 +28,14 @@ export const moreLine = (total: number) => total > MAX_LISTED ? `… und ${count
 
 export const hasMailProblems = (r: MailReport) => notSentProblems(r).length > 0 || partialProblems(r).length > 0
 
-// billing's detail may end with the refused addresses in brackets: drop them when the line already shows them all
+// billing's detail may end with the refused addresses in brackets: drop them only when they are exactly the
+// addresses the line shows (";"-separated); with mixed addresses the bracket says which one was refused
 const withoutShownAddress = (detail: string, email?: string) => {
   const m = /^(.*\S)\s*\(([^()]*)\)$/.exec(detail)
   if (!m || !email) return detail
-  const shown = m[2].split(",").map(a => a.trim())
-  return shown.every(a => a && email.includes(a)) ? m[1] : detail
+  const shown = new Set(m[2].split(",").map(a => a.trim()))
+  const parts = new Set(email.split(";").map(a => a.trim()).filter(a => !!a))
+  return shown.size === parts.size && [...parts].every(a => shown.has(a)) ? m[1] : detail
 }
 
 // "Mitgliedsnr Name, Adresse – Grund"
