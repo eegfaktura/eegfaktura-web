@@ -37,18 +37,27 @@ describe("mail report text (platform#252 stage 1)", () => {
   it("splits the problems into not sent and partly sent", () => {
     const r = report({problems: [
       {participantNumber: "88", name: "Franz Huber", email: "franz.huber@", outcome: "INVALID_ADDRESS"},
-      {participantNumber: "64", name: "Lisa Hofer", email: "lisa@gmx.att", outcome: "NO_MAIL_DOMAIN"},
-      {participantNumber: "7", name: "Eva Beispiel", email: "eva@beispiel.at", outcome: "FAILED", detail: "421 busy"},
-      {participantNumber: "9", name: "Karl Gruber", email: "k@beispiel.at", outcome: "HANDED_OVER", detail: "zweite Adresse abgelehnt"},
+      {participantNumber: "64", name: "Lisa Hofer", email: "lisa@gmx.att", outcome: "NO_MAIL_DOMAIN",
+        detail: "Domain nimmt keine Mails an - Tippfehler? (gmx.att)"},
+      {participantNumber: "7", name: "Eva Beispiel", email: "eva@beispiel.at", outcome: "FAILED",
+        detail: "Übergabe an den Mailserver fehlgeschlagen"},
+      {participantNumber: "9", name: "Karl Gruber", email: "k@beispiel.at", outcome: "HANDED_OVER", detail: "nicht versendet an: k2@beispiel.at"},
       {participantNumber: "10", name: "Ohne Detail", email: "o@beispiel.at", outcome: "HANDED_OVER"},
     ]})
     expect(notSentProblems(r).map(problemLine)).toEqual([
       "88 Franz Huber, franz.huber@ – Adresse fehlt oder ungültig",
-      "64 Lisa Hofer, lisa@gmx.att – Domain nimmt keine Mails an – Tippfehler?",
-      "7 Eva Beispiel, eva@beispiel.at – Übergabe an den Mailserver fehlgeschlagen: 421 busy",
+      "64 Lisa Hofer, lisa@gmx.att – Domain nimmt keine Mails an - Tippfehler? (gmx.att)",
+      "7 Eva Beispiel, eva@beispiel.at – Übergabe an den Mailserver fehlgeschlagen",
     ])
-    expect(partialProblems(r).map(problemLine)).toEqual(["9 Karl Gruber, k@beispiel.at – zweite Adresse abgelehnt"])
+    expect(partialProblems(r).map(problemLine)).toEqual(["9 Karl Gruber, k@beispiel.at – nicht versendet an: k2@beispiel.at"])
     expect(hasMailProblems(r)).toBe(true)
+  })
+
+  it("shows billing's detail instead of web's reason, and web's reason without a detail", () => {
+    expect(problemLine({participantNumber: "1", name: "A", email: "a@b.at", outcome: "INVALID_ADDRESS", detail: "Keine gültige Empfängeradresse"}))
+      .toBe("1 A, a@b.at – Keine gültige Empfängeradresse")
+    expect(problemLine({participantNumber: "1", name: "A", email: "a@b.at", outcome: "NO_MAIL_DOMAIN"}))
+      .toBe("1 A, a@b.at – Domain nimmt keine Mails an – Tippfehler?")
   })
 
   it("leaves out a missing address", () => {

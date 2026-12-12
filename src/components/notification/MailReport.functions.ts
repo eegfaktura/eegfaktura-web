@@ -53,7 +53,8 @@ export const problemLine = (p: MailProblem) => {
   const who = [p.participantNumber, p.name].filter(x => !!x).join(" ")
   const head = [who, p.email].filter(x => !!x).join(", ")
   const reason = p.outcome === "HANDED_OVER" ? undefined : (REASONS[p.outcome] ?? p.outcome)
-  const why = [reason, p.detail].filter(x => !!x).join(": ")
+  // billing's detail already carries the reason (and the refused addresses): it replaces web's reason
+  const why = p.detail || reason
   return why ? `${head} – ${why}` : head
 }
 
