@@ -12,7 +12,10 @@ this changelog highlights the changes relevant for overview and operations.
 - **Reports and pre-billing checks pass the supply gaps of a metering point to energystore** (platform#310). The energy
   report and the billing check send `gaps` (first and last day of each gap, start of the local day) per metering point,
   taken from `participantState.gaps` of the backend. Works with an older backend (no gaps, nothing is sent) and an older
-  energystore (ignores the field).
+  energystore (ignores the field). Smart re-request (via the billing check) no longer requests gap days from the grid
+  operator, and the check after an energy-data request respects gaps too; a metering point whose whole active part lies
+  in a gap is no longer listed as incomplete. The `useFieldArray<EegParticipant,'meters'>` type is now given explicitly.
+
 
 ## [1.39.0] – 2026-12-12
 
