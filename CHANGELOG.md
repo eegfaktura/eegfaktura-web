@@ -10,7 +10,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ### Added
 - **Send report of the billing under Messages, and two billing settings** (platform#252 stage 1, #305). Messages
-  lists the send report of every billing run next to the backend notifications, newest first: "Versandbericht
+  lists the send reports of the latest 20 billing runs (only runs sent after the billing release with the report)
+  next to the backend notifications, newest first: "Versandbericht
   Abrechnung <period>" (while sending: "Versand Abrechnung <period> läuft …") with the numbers of documents, mails handed over to
   the mail server and mails not sent, the groups "Nicht versendet" / "Teilweise versendet" with member, address and
   reason, and the note that no delivery status is available (stage 2). A failing billing leaves the other messages
