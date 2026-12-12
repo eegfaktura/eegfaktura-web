@@ -1,4 +1,4 @@
-import React, {FC, useEffect, useState} from "react";
+import React, {FC, useEffect, useId, useState} from "react";
 import BarComponent from "../core/Bar.component";
 import {activeMeterEnergyArray, useAppSelector} from "../../store";
 import {PieSeriesType} from "../../pages/Dashboard.page";
@@ -21,6 +21,8 @@ interface OverviewComponentProps {
 
 const EnergyOverviewComponent: FC<OverviewComponentProps> = ({consumed, produced, allocated, rates}) => {
 
+  // help popovers open on click/tap (phones have no hover); unique ids like BalanceValue
+  const helpId = `overview-help-${useId().replace(/:/g, "")}`
   const meterGroup = useAppSelector(activeMeterEnergyArray)
   const activePeriod = useAppSelector(selectedPeriodSelector)
   const tenant = useTenant()
@@ -85,8 +87,8 @@ const EnergyOverviewComponent: FC<OverviewComponentProps> = ({consumed, produced
             <div style={{flexBasis: "20%"}}>
               <div style={{display: "flex", gap: "10px", alignItems: "center"}}>
                 <div>Produziert</div>
-                <IonIcon id="hover-help-producer" icon={helpCircleOutline} style={{cursor: "pointer"}}/>
-                <IonPopover trigger="hover-help-producer" triggerAction="click">
+                <IonIcon id={`${helpId}-producer`} icon={helpCircleOutline} style={{cursor: "pointer"}}/>
+                <IonPopover trigger={`${helpId}-producer`} triggerAction="click">
                   <IonContent class="ion-padding">Produktion in der selektierten Periode. Der Balken visualisiert das Verhältnis von "Verteilung in der EEG / Gesamtproduktion"</IonContent>
                 </IonPopover>
               </div>
@@ -106,8 +108,8 @@ const EnergyOverviewComponent: FC<OverviewComponentProps> = ({consumed, produced
             <div style={{flexBasis: "20%"}}>
               <div style={{display: "flex", gap: "10px", alignItems: "center"}}>
                 <div>Verteilt</div>
-                <IonIcon id="hover-help-consumer" icon={helpCircleOutline} style={{cursor: "pointer"}}/>
-                <IonPopover trigger="hover-help-consumer" triggerAction="click">
+                <IonIcon id={`${helpId}-consumer`} icon={helpCircleOutline} style={{cursor: "pointer"}}/>
+                <IonPopover trigger={`${helpId}-consumer`} triggerAction="click">
                   <IonContent class="ion-padding">Verteilung in der EEG in der selektierten Periode. Der Balken visualisiert
                     das Verhältnis von "Verteilung in der EEG / Gesamtverbrauch"</IonContent>
                 </IonPopover>
@@ -129,8 +131,8 @@ const EnergyOverviewComponent: FC<OverviewComponentProps> = ({consumed, produced
             <div style={{flexBasis: "20%"}}>
               <div style={{display: "flex", gap: "10px", alignItems: "center"}}>
                 <div>EVU</div>
-                <IonIcon id="hover-help-evu" icon={helpCircleOutline} style={{cursor: "pointer"}}/>
-                <IonPopover trigger="hover-help-evu" triggerAction="click">
+                <IonIcon id={`${helpId}-evu`} icon={helpCircleOutline} style={{cursor: "pointer"}}/>
+                <IonPopover trigger={`${helpId}-evu`} triggerAction="click">
                   <IonContent class="ion-padding">Nicht verbrauchte Energie, welche an die EVU weitergegeben wird.
                     Der Balken visualisiert
                     das Verhältnis von "Gesamtverbrauch - Verteilung in der EEG / Gesamtverbrauch"</IonContent>

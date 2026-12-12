@@ -56,10 +56,14 @@ const MemberSortPopover: FC<MemberSortPopoverProps> = ({memberSort, actionFirst,
           return (
             <IonItem key={o}>
               <IonRadio value={o} labelPlacement="end" justify="start" disabled={greyed}>{t('meterlist.sort_' + o)}</IonRadio>
-              {/* why it is greyed out: a bubble on click/tap like the balance help, so it works on phones too */}
+              {/* why it is greyed out: a bubble on click/tap like the balance help, so it works on phones too. A button,
+                  not a bare icon: Ionic blocks clicks on a row with a disabled radio unless it holds a button, and the
+                  button can be focused with the keyboard */}
               {greyed && <>
-                <IonIcon slot="end" id={hintTrigger} className="sort-hint-icon" icon={informationCircleOutline}
-                         aria-label={t('meterlist.sort_energy_hint')}/>
+                <IonButton slot="end" fill="clear" size="small" className="sort-hint-button" id={hintTrigger}
+                           aria-label={t('meterlist.sort_energy_hint')}>
+                  <IonIcon slot="icon-only" icon={informationCircleOutline}/>
+                </IonButton>
                 <IonPopover trigger={hintTrigger} triggerAction="click">
                   <IonContent class="ion-padding">{t('meterlist.sort_energy_hint')}</IonContent>
                 </IonPopover>

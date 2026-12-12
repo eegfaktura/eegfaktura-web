@@ -81,16 +81,18 @@ describe("MemberSortPopover (platform#214)", () => {
   it("greys out the energy sort, the hint behind an ⓘ in its row that opens a bubble", () => {
     renderPopover(NUMBER, "disabled")
     expect(screen.getByText("Energiemenge").closest("ion-radio")!.getAttribute("disabled")).toBe("true")
-    const info = document.querySelector("ion-icon.sort-hint-icon")!
+    // a button, not a bare icon: Ionic blocks clicks on a row with a disabled radio unless it holds a button
+    const info = document.querySelector("ion-button.sort-hint-button")!
     expect(info.getAttribute("aria-label")).toMatch(/zuerst Erzeuger oder Verbraucher wählen/)
     expect(info.closest("ion-item")!.textContent).toContain("Energiemenge")
-    // the bubble is wired to the icon (Ionic opens it on click; jsdom does not run the overlay)
+    // the bubble is wired to the button (Ionic opens it on click; jsdom does not run the overlay)
+    expect(info.id).not.toBe("")
     expect(document.querySelector(`ion-popover[trigger="${info.id}"]`)).toBeTruthy()
   })
 
   it("shows no ⓘ while the energy sort can be chosen", () => {
     renderPopover(NUMBER, "available")
-    expect(document.querySelector("ion-icon.sort-hint-icon")).toBeNull()
+    expect(document.querySelector("ion-button.sort-hint-button")).toBeNull()
   })
 
   it("does not show the energy sort in „Nur Mitglieder“", () => {

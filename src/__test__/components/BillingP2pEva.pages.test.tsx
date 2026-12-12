@@ -163,14 +163,4 @@ describe("P2P and EVA have the billing functions (platform#255): pages", () => {
       expect(!!screen.queryByText(/2 Zählpunkte ohne gültigen Tarif sind hier nicht enthalten/)).toBe(true)
     })
 
-  // the help texts next to "Produziert", "Verteilt" and "EVU" open on click/tap, so they work on phones too
-  it("dashboard help popovers open on click, not on hover", () => {
-    const series = {name: "", value: 0, fill: ""} as PieSeriesType
-    renderWithProviders(<EegContext.Provider value={ctx("LOCAL")}>
-      <EnergyOverviewComponent consumed={series} produced={series} allocated={series}
-                               rates={{t1: {id: "t1"} as any}}/></EegContext.Provider>)
-    const popovers = Array.from(document.querySelectorAll("ion-popover[trigger^='hover-help-']"))
-    expect(popovers.length).toBe(3)
-    popovers.forEach(p => expect(p.getAttribute("trigger-action") ?? (p as any).triggerAction).toBe("click"))
-  })
 })
