@@ -23,10 +23,11 @@ const FAILED_HINT = "Der Mailserver hat beim letzten Versand keine E-Mail bestä
 
 // billing sent the default text because the EEG's own text of „Rechnung / Gutschrift“ could not be used (platform#280);
 // only for a sent run (as billing sets it); the reload after the send shows it at once
-export const REPORT_HINT = "Den Versandbericht findest du unter Nachrichten."
-
 export const TEMPLATE_FALLBACK_HINT = "Beim Versand konnte euer eigener Mailtext nicht verwendet werden, die Mails "
   + "gingen mit dem Standardtext hinaus. Bitte den Text „Rechnung / Gutschrift“ unter „E-Mail-Texte“ auf der Seite eurer Gemeinschaft prüfen."
+
+// platform#252: the send report lists what happened to every mail, after a send and after a failed one
+export const REPORT_HINT = "Den Versandbericht findest du unter Nachrichten."
 
 const mailCount = (documentCount: number | undefined) => documentCount === undefined
   ? "alle Abrechnungsdokumente"
@@ -99,7 +100,7 @@ const BillingSendButton: FC<BillingSendButtonProps> = ({tenant, run, documentCou
         {state.label}
       </IonButton>
       {state.hint && <div style={{fontSize: "0.85em"}}>{state.hint}</div>}
-      {run.mailStatus === "SENT" && <div style={{fontSize: "0.85em"}}>{REPORT_HINT}</div>}
+      {(run.mailStatus === "SENT" || run.mailStatus === "FAILED") && <div style={{fontSize: "0.85em"}}>{REPORT_HINT}</div>}
       {run.mailStatus === "SENT" && run.mailTemplateFallback &&
         <IonText color="warning"><div style={{fontSize: "0.85em"}}>{TEMPLATE_FALLBACK_HINT}</div></IonText>}
     </>

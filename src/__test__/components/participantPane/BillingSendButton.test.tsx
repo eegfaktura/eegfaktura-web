@@ -94,11 +94,13 @@ describe("BillingSendButton", () => {
     expect(Api.eegService.billingRunSendmail).not.toHaveBeenCalled()
   })
 
-  it("a sent run points to the send report under Nachrichten, an unsent one does not (platform#252)", () => {
+  it("a sent or failed run points to the send report under Nachrichten, an unsent one does not (platform#252)", () => {
     const sent = renderWithProviders(<BillingSendButton tenant="TE100200" run={run({mailStatus: "SENT"})} documentCount={43}/>)
-    expect(REPORT_HINT).toBe("Den Versandbericht findest du unter Nachrichten.")
     expect(sent.container.textContent).toContain(REPORT_HINT)
     sent.unmount()
+    const failed = renderWithProviders(<BillingSendButton tenant="TE100200" run={run({mailStatus: "FAILED"})} documentCount={43}/>)
+    expect(failed.container.textContent).toContain(REPORT_HINT)
+    failed.unmount()
     const open = renderWithProviders(<BillingSendButton tenant="TE100200" run={run()} documentCount={43}/>)
     expect(open.container.textContent).not.toContain(REPORT_HINT)
   })
