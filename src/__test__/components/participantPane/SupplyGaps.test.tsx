@@ -11,11 +11,10 @@ const LABEL = "Nicht in der Gemeinschaft (Versorgungslücken)"
 afterEach(cleanup)
 
 describe("supply gaps below the energy chart", () => {
-  it("lists each gap with its days", () => {
+  it("lists the gaps in one line", () => {
     render(<SupplyGapsComponent gaps={[{from: "2026-10-12", to: "2026-10-31"}, {from: "2026-11-05", to: "2026-11-05"}]}/>)
     expect(screen.getByText(LABEL)).toBeTruthy()
-    expect(screen.getByText("12.10.2026 – 31.10.2026")).toBeTruthy()
-    expect(screen.getByText("05.11.2026 – 05.11.2026")).toBeTruthy()
+    expect(screen.getByText("12.10.2026 – 31.10.2026 · 05.11.2026 – 05.11.2026")).toBeTruthy()
   })
 
   it.each([[undefined], [[]]])("shows nothing without gaps (%j)", gaps => {

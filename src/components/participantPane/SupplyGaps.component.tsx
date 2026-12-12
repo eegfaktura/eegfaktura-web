@@ -10,7 +10,7 @@ const SupplyGapsComponent: FC<{ gaps?: SupplyGap[] }> = ({gaps}) => {
   return (
     <div style={{marginLeft: "20px", marginTop: "8px"}}>
       <h4>{t("meteringPoint-supply-gaps")}</h4>
-      {gaps.map(g => <div key={g.from}>{formatDate(g.from)} – {formatDate(g.to)}</div>)}
+      <div style={{fontSize: "0.85em"}}>{gaps.map(g => `${formatDate(g.from)} – ${formatDate(g.to)}`).join(" · ")}</div>
     </div>
   )
 }

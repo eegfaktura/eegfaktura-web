@@ -16,7 +16,7 @@ this changelog highlights the changes relevant for overview and operations.
   operator, and the check after an energy-data request respects gaps too; a metering point whose whole active part lies
   in a gap is no longer listed as incomplete. The `useFieldArray<EegParticipant,'meters'>` type is now given explicitly.
 - **Supply gaps are shown read only below the energy chart of a metering point** (platform#310): label
-  "Nicht in der Gemeinschaft (Versorgungslücken)" and one line per gap; nothing without gaps.
+  "Nicht in der Gemeinschaft (Versorgungslücken)" and the gaps in one line, separated by " · "; nothing without gaps.
 
 ## [1.39.0] – 2026-12-12
 
