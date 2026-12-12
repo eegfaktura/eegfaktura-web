@@ -1,7 +1,6 @@
 import {FC} from "react";
 import NotificationItemComponent from "./NotificationItem.component";
-import {EegNotification} from "../../models/eeg.model";
-import {NotificationEntry} from "./MailReport.functions";
+import {EegNotification, NotificationEntry} from "../../models/eeg.model";
 
 import "./NotificationLayout.component.scss"
 

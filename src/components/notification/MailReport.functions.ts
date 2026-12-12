@@ -1,29 +1,5 @@
 import {count} from "./EnergyRequestSummary.functions";
-
-// Send report of a billing run (billing GET /billingRuns/tenant/{tenant}/mailReports, platform#252 stage 1).
-// Stage 1 reports only what billing knows: the mail was handed over to the mail server or not; no delivery status.
-export type MailOutcome = "HANDED_OVER" | "INVALID_ADDRESS" | "NO_MAIL_DOMAIN" | "FAILED"
-
-export interface MailProblem {
-  participantNumber: string
-  name: string
-  email?: string
-  outcome: MailOutcome
-  detail?: string
-}
-
-export interface MailReport {
-  billingRunId: string
-  clearingPeriodType: string
-  clearingPeriodIdentifier: string
-  mailStatus: "SENT" | "FAILED" | "IN PROGRESS"
-  sentAt?: string
-  domainCheck: "CHECKED" | "UNAVAILABLE" | "OFF"
-  documents: number
-  handedOver: number
-  notSent: number
-  problems: MailProblem[]
-}
+import {MailProblem, MailReport, NotificationEntry} from "../../models/eeg.model";
 
 export const MAIL_REPORT_PROCESS = "BILLING_MAIL_REPORT"
 
@@ -81,15 +57,6 @@ export const reportStatusLine = (r: MailReport): string | undefined => {
 // (same rule as reformatDateTimeStamp)
 export const reportDate = (r: MailReport, now = new Date()) =>
   r.sentAt ? new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(r.sentAt) ? r.sentAt : r.sentAt + "Z") : now
-
-export interface NotificationEntry {
-  type: string
-  process: string
-  date: Date
-  notification: object
-  // list key of entries without a backend id
-  key?: string
-}
 
 export const mailReportEntry = (r: MailReport, now = new Date()): NotificationEntry => ({
   type: hasMailProblems(r) || r.mailStatus === "FAILED" ? "ERROR" : "MESSAGE",

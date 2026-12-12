@@ -4,7 +4,8 @@ import EnergyRequestSummaryComponent from "../components/notification/EnergyRequ
 import {DATA_DELAY_HINT, EnergyRequestSummary} from "../components/notification/EnergyRequestSummary.functions";
 import {PARTFACT_WINDOW_TEXT} from "./PartFactWindow.util";
 import MailReportComponent from "../components/notification/MailReport.component";
-import {MAIL_REPORT_PROCESS, MailReport} from "../components/notification/MailReport.functions";
+import {MAIL_REPORT_PROCESS} from "../components/notification/MailReport.functions";
+import {MailReport} from "../models/eeg.model";
 
 
 export function buildNotificationText(type: string, process: string, notification: object): ReactNode {

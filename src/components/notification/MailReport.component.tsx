@@ -1,6 +1,5 @@
 import React, {FC} from "react";
 import {
-  MailReport,
   MAX_LISTED,
   moreLine,
   notSentProblems,
@@ -11,6 +10,7 @@ import {
   reportStatusLine,
   reportTitle
 } from "./MailReport.functions";
+import {MailReport} from "../../models/eeg.model";
 
 // platform#252 stage 1: send report of a billing run, built from the same blocks as the energy request summary
 const MailReportComponent: FC<{ report: MailReport }> = ({report}) => {

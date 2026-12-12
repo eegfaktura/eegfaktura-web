@@ -10,19 +10,14 @@ import {
   useIonViewWillEnter,
   useIonViewWillLeave
 } from "@ionic/react";
-import {EegNotification, Message} from "../models/eeg.model";
+import {EegNotification, MailReport, Message, NotificationEntry} from "../models/eeg.model";
 import {useAppDispatch, useAppSelector} from "../store";
 import {ErrorState, selectedTenant, setErrorState} from "../store/eeg";
 import NotificationLayoutComponent from "../components/notification/NotificationLayout.component";
 import {Api} from "../service";
 import {useTenant} from "../store/hook/Eeg.provider";
 import {hasLiveEntry} from "../components/notification/EnergyRequestSummary.functions";
-import {
-  hasRunningReport,
-  mergeEntries,
-  NotificationEntry,
-  MailReport
-} from "../components/notification/MailReport.functions";
+import {hasRunningReport, mergeEntries} from "../components/notification/MailReport.functions";
 
 // a running energy request is loaded again this often while it is shown
 export const LIVE_REFRESH_MS = 60000

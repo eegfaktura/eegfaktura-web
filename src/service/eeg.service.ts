@@ -17,7 +17,7 @@ import {API_API_SERVER} from "./base.service";
 import {AuthService} from "./auth.service";
 import EegBaseService from "./base.service";
 import moment from "moment";
-import {MailReport} from "../components/notification/MailReport.functions";
+import {MailReport} from "../models/eeg.model";
 
 const BILLING_API_SERVER = import.meta.env.VITE_BILLING_SERVER_URL;
 

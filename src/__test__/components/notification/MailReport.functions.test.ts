@@ -5,7 +5,6 @@ import {
   hasRunningReport,
   mergeEntries,
   moreLine,
-  MailReport,
   reportDate,
   notSentProblems,
   partialProblems,
@@ -15,6 +14,7 @@ import {
   reportStatusLine,
   reportTitle
 } from "../../../components/notification/MailReport.functions";
+import {MailReport} from "../../../models/eeg.model";
 
 const report = (extra: Partial<MailReport> = {}): MailReport => ({
   billingRunId: "run-1", clearingPeriodType: "MONTHLY", clearingPeriodIdentifier: "2026-10", mailStatus: "SENT",
