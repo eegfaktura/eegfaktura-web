@@ -80,7 +80,7 @@ describe("mail report text (platform#252 stage 1)", () => {
 
   it("says that all mails were handed over only for a finished send without problems", () => {
     expect(reportStatusLine(report({documents: 12, handedOver: 12, notSent: 0}))).toBe(ALL_HANDED_OVER)
-    expect(reportStatusLine(report({documents: 12, handedOver: 11}))).toBeUndefined()
+    expect(reportStatusLine(report({documents: 12, handedOver: 11, notSent: 1}))).toBeUndefined()
     expect(reportStatusLine(report({documents: 12, handedOver: 12, problems: [{participantNumber: "1", name: "A", outcome: "FAILED"}]})))
       .toBeUndefined()
   })
@@ -93,8 +93,14 @@ describe("mail report text (platform#252 stage 1)", () => {
 
   it("shows a failed send without problems as failed and as error", () => {
     const r = report({mailStatus: "FAILED", documents: 12, handedOver: 12, notSent: 0, problems: []})
-    expect(reportStatusLine(r)).toContain("fehlgeschlagen")
-    expect(reportStatusLine(r)).not.toBe(ALL_HANDED_OVER)
+    expect(reportStatusLine(r)).toBe(
+      "Der Versand ist fehlgeschlagen oder wurde abgebrochen: 12 von 12 Mails wurden an den Mailserver übergeben.")
+    expect(mergeEntries([], [r])[0].type).toBe("ERROR")
+  })
+
+  it("shows a run that billing ended SENT after an abort as aborted, when documents have no outcome", () => {
+    const r = report({mailStatus: "SENT", documents: 12, handedOver: 5, notSent: 0, problems: []})
+    expect(reportStatusLine(r)).toContain("5 von 12 Mails")
     expect(mergeEntries([], [r])[0].type).toBe("ERROR")
   })
 

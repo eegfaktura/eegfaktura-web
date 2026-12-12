@@ -45,11 +45,15 @@ export const reportNotes = (r: MailReport) =>
 export const ALL_HANDED_OVER = "Alle Mails wurden an den Mailserver übergeben."
 
 // the status line under the title: only a finished send without problems says that all mails were handed over
+// FAILED, or a finished run where documents have no outcome (billing ends an aborted run SENT once one mail went out)
+const isAborted = (r: MailReport) =>
+  r.mailStatus === "FAILED" || (r.mailStatus !== "IN PROGRESS" && r.handedOver + r.notSent < r.documents)
+
 export const reportStatusLine = (r: MailReport): string | undefined => {
   if (r.mailStatus === "IN PROGRESS")
     return `Der Versand läuft: bisher ${count(r.handedOver)} von ${count(r.documents)} Mails an den Mailserver übergeben.`
-  if (r.mailStatus === "FAILED")
-    return "Der Versand ist fehlgeschlagen oder wurde abgebrochen. Der Mailserver hat nicht alle Mails bestätigt."
+  if (isAborted(r))
+    return `Der Versand ist fehlgeschlagen oder wurde abgebrochen: ${count(r.handedOver)} von ${count(r.documents)} Mails wurden an den Mailserver übergeben.`
   return r.handedOver === r.documents && !hasMailProblems(r) ? ALL_HANDED_OVER : undefined
 }
 
@@ -59,7 +63,7 @@ export const reportDate = (r: MailReport, now = new Date()) =>
   r.sentAt ? new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(r.sentAt) ? r.sentAt : r.sentAt + "Z") : now
 
 export const mailReportEntry = (r: MailReport, now = new Date()): NotificationEntry => ({
-  type: hasMailProblems(r) || r.mailStatus === "FAILED" ? "ERROR" : "MESSAGE",
+  type: hasMailProblems(r) || isAborted(r) ? "ERROR" : "MESSAGE",
   process: MAIL_REPORT_PROCESS,
   date: reportDate(r, now),
   notification: r,
