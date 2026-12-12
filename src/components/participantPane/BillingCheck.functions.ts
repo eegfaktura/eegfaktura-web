@@ -2,7 +2,7 @@ import moment from "moment";
 import {formatNumber} from "../../util/Number.util";
 import {EegParticipant} from "../../models/members.model";
 import {EegTariff} from "../../models/eeg.model";
-import {MeterDirectionType, Metering} from "../../models/meteringpoint.model";
+import {MeterDirectionType, Metering, SupplyGap} from "../../models/meteringpoint.model";
 import {BillingCheckRequest, BillingCheckResponse, BillingCheckTotals, GapRange} from "../../models/billingCheck.model";
 
 // Checks before a billing run (platform#148). Their results only warn; a check that is still running delays the run.
@@ -57,8 +57,8 @@ export const kWhDiff = (v: number) =>
 // day in local time. energystore expects the local start of the day.
 const localDay = (d: Date | string) => moment(d).startOf('day').valueOf()
 
-/** Supply gaps of a participant state as local-day ms like activeSince; undefined without gaps (older backend). */
-export const localGaps = (gaps?: {from: string, to: string}[]): GapRange[] | undefined =>
+/** Supply gaps of a participant state as local-day ms (like activeSince of the billing check); undefined without gaps (older backend). */
+export const localGaps = (gaps?: SupplyGap[]): GapRange[] | undefined =>
   gaps?.length ? gaps.map(g => ({from: localDay(g.from), to: localDay(g.to)})) : undefined
 
 const participantName = (p: EegParticipant) => [p.firstname, p.lastname].filter(n => !!n).join(" ")

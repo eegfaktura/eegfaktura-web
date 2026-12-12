@@ -1,7 +1,6 @@
 import {GapRange} from "./billingCheck.model";
 
 
-
 export type InvestigatorCP = {
   meteringPoint: string
   direction: string
