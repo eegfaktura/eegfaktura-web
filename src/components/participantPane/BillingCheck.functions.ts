@@ -151,7 +151,8 @@ export const evaluateBillingChecks = (
 
   // Every metering point needs values for its active part of the period: from the period start or its activation
   // day to the period end or its inactive day (23:45). energystore counts the quarter hours without a value, also
-  // gaps in between; an older energystore without that count is checked by the first and the last value only.
+  // gaps in between (none for a meter whose whole active part lies in a supply gap); an older energystore without
+  // that count is checked by the first and the last value only.
   const incomplete = energy.meters
     .map((r, i): IncompleteMeter => ({
       meter: meters[i],
@@ -164,9 +165,9 @@ export const evaluateBillingChecks = (
       missingCount: r.missingCount ?? 0,
       missingDays: r.missingDays ?? [],
     }))
-    .filter((m, i) => m.meter && (m.firstData === null || m.lastData === null || (energy.meters[i].missingCount !== undefined
+    .filter((m, i) => m.meter && (energy.meters[i].missingCount !== undefined
       ? m.missingCount > 0
-      : m.firstData > m.expectedStart || m.lastData < m.expectedEnd)))
+      : m.firstData === null || m.lastData === null || m.firstData > m.expectedStart || m.lastData < m.expectedEnd))
 
   return {
     tariff,

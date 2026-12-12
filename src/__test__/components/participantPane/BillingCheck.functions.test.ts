@@ -258,6 +258,23 @@ describe("BillingCheck functions", () => {
     expect(res.balance.text).toBe("Keine Produktion im Zeitraum.")
   })
 
+  it("a meter whose whole active part lies in a supply gap is complete (no value, nothing missing)", () => {
+    const meters = activeMetersInPeriod([participant("A", [meter("AT1", {})])], start, end)
+    const res = evaluateBillingChecks(meters, rates, energy({
+      meters: [{...buildBillingCheckRequest(meters, start, end).cps[0], l3Count: 0, l3Days: [], firstData: null, lastData: null, missingCount: 0, missingDays: []}],
+    }))
+    expect(res.completeness.incomplete).toHaveLength(0)
+    expect(res.completeness.status).toBe('OK')
+  })
+
+  it("without missingCount (older energystore) no value at all is still incomplete", () => {
+    const meters = activeMetersInPeriod([participant("A", [meter("AT1", {})])], start, end)
+    const res = evaluateBillingChecks(meters, rates, energy({
+      meters: [{...buildBillingCheckRequest(meters, start, end).cps[0], l3Count: 0, l3Days: [], firstData: null, lastData: null}],
+    }))
+    expect(res.completeness.incomplete).toHaveLength(1)
+  })
+
   it("energystore not reachable: tariff check still runs, the others are not checked", () => {
     const meters = activeMetersInPeriod([participant("A", [meter("AT1", {tariff_id: "X"})])], start, end)
     const res = evaluateBillingChecks(meters, rates, {error: "down"})
