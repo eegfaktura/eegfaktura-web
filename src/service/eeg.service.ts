@@ -328,6 +328,24 @@ export class EegService extends EegBaseService {
     })
   }
 
+  // platform#309: the send report of one billing run; billing answers 404 for a run without a report
+  async fetchMailReport(tenant: string, billingRunId: string): Promise<MailReport | undefined> {
+    const token = await this.lookupToken()
+    const response = await fetch(`${BILLING_API_SERVER}/api/billingRuns/${billingRunId}/mailReport`, {
+      method: 'GET',
+      headers: {
+        ...this.getSecureHeaders(token, tenant),
+        'Accept': 'application/json',
+      },
+    })
+    if (response.status === 404) return undefined
+    const report: MailReport = await this.handleErrors(response).then(res => res.json())
+    if (!report || !Array.isArray(report.problems) || typeof report.notSent !== "number") {
+      throw new Error("unvollständige Antwort von billing")
+    }
+    return report
+  }
+
   // extension 2026-10-27: request the fee for the next final run or record a payment made outside eegfaktura (PUT),
   // or take the record back (DELETE); 409 once the fee is charged
   async saveJoiningFeeRecord(tenant: string, participantId: string, record: JoiningFeeRecord): Promise<void> {
