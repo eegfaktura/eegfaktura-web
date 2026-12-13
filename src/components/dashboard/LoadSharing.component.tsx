@@ -129,14 +129,14 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
   // e.g. 31 days on a narrow card), when the bar's Bilanzdifferenz is more than rounding
   // or values in a supply gap
   const gaps = useMemo(() => gapBars(data, gapCheck.meters, gapStart, gapEnd), [data, gapCheck, gapStart, gapEnd])
-  const unbalanced = markedBars(unbalancedBars(data), gaps)
+  const marked = markedBars(unbalancedBars(data), gaps)
   const chartData = useMemo(() => data.map(d => gaps.has(d.name) ? {...d, gapCount: 1, gapPoints: gaps.get(d.name)} : d), [data, gaps])
   const renderTick = (props: any) => {
-    const marked = unbalanced.has(props.payload.value)
-    return <Text {...props} fill={marked ? BALANCE_WARN_COLOR : props.fill} fontWeight={marked ? "bold" : undefined}>
+    const isMarked = marked.has(props.payload.value)
+    return <Text {...props} fill={isMarked ? BALANCE_WARN_COLOR : props.fill} fontWeight={isMarked ? "bold" : undefined}>
       {props.payload.value}</Text>
   }
-  const renderMark = (props: any) => unbalanced.has(props.value)
+  const renderMark = (props: any) => marked.has(props.value)
     ? <text className="balance-mark" x={props.x + props.width / 2} y={props.y - 4} textAnchor="middle" fontSize={12}
             fontWeight="bold" fill={BALANCE_WARN_COLOR}>!</text>
     : null
@@ -170,7 +170,7 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
           <div style={{fontSize: "14px"}}>Zeitraum: {periodDisplayString(selectedPeriod)}</div>
           {balance && (
             <div style={{fontSize: "12px"}}><BalanceValue difference={balance.difference} days={balance.days}
-                                                          unbalanced={balance.marked} marked={unbalanced.size}
+                                                          unbalanced={balance.unbalanced} marked={marked.size}
                                                           gapMeters={gapCheck.meters}/></div>
           )}
           {gapCheck.failed && <div style={{fontSize: "12px"}}>{GAP_CHECK_FAILED}</div>}

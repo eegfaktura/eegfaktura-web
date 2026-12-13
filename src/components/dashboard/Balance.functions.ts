@@ -53,5 +53,5 @@ export const balanceTooltip = (difference: number, days: number) =>
 export const periodBalance = (bars: { name: string, balance?: number, days?: number }[]) =>
   bars.length > 0 && bars.every(b => b.balance !== undefined)
     ? {difference: bars.reduce((s, b) => s + b.balance!, 0), days: bars.reduce((s, b) => s + (b.days ?? 1), 0),
-       marked: unbalancedBars(bars).size}
+       unbalanced: unbalancedBars(bars).size}
     : undefined

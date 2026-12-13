@@ -9,6 +9,8 @@ import {BillingCheckRequest, BillingCheckResponse, BillingCheckTotals, GapRange}
 
 export type CheckStatus = 'OK' | 'WARNING' | 'NOT_CHECKED'
 
+export const GAPS_NOT_CHECKED = "Werte in Versorgungslücken können mit dieser Version noch nicht geprüft werden."
+
 export interface CheckedMeter {
   participantName: string
   meteringPoint: string
@@ -177,16 +179,19 @@ export const evaluateBillingChecks = (
       ? m.missingCount > 0
       : m.firstData === null || m.lastData === null || m.firstData > m.expectedStart || m.lastData < m.expectedEnd))
 
-  // an energystore without gapValueDays reports nothing
+  // an energystore without gapValueDays cannot tell: not checked (a newer one always sends the field, [] without findings)
   const gapFindings = energy.meters
     .map((r, i) => ({meter: meters[i], days: r.gapValueDays ?? []}))
     .filter(f => f.meter && f.days.length > 0)
+  const gapsChecked = energy.meters.length === 0 || energy.meters.some(r => r.gapValueDays !== undefined)
 
   return {
     tariff,
     l3: {status: findings.length > 0 ? 'WARNING' : 'OK', findings},
     balance: {status: balanceStatus, totals, difference, text: balanceText},
     completeness: {status: incomplete.length > 0 ? 'WARNING' : 'OK', incomplete},
-    gapValues: {status: gapFindings.length > 0 ? 'WARNING' : 'OK', findings: gapFindings},
+    gapValues: gapsChecked
+      ? {status: gapFindings.length > 0 ? 'WARNING' : 'OK', findings: gapFindings}
+      : {status: 'NOT_CHECKED', reason: GAPS_NOT_CHECKED, findings: []},
   }
 }

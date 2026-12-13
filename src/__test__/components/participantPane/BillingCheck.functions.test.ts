@@ -141,6 +141,9 @@ describe("BillingCheck functions", () => {
     const none = evaluateBillingChecks(meters, rates, energy({meters: [{...cps[0], ...base}, {...cps[1], ...base, gapValueDays: []}]}))
     expect(none.gapValues).toEqual({status: 'OK', findings: []})
     expect(evaluateBillingChecks(meters, rates, {error: "x"}).gapValues.status).toBe('NOT_CHECKED')
+    // an older energystore without the field: not checked, not "none"
+    const old = evaluateBillingChecks(meters, rates, energy({meters: [{...cps[0], ...base}, {...cps[1], ...base}]}))
+    expect(old.gapValues.status).toBe('NOT_CHECKED')
   })
 
   it("completeness is checked per metering point within its active part of the period", () => {

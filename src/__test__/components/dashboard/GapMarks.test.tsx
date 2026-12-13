@@ -1,6 +1,6 @@
 import React from "react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {render, waitFor} from "@testing-library/react";
+import {act, render, waitFor} from "@testing-library/react";
 import LoadSharingComponent from "../../../components/dashboard/LoadSharing.component";
 import {
   barDays, gapBars, gapCheckRequest, gapTooltip, gapValueMeters, markedBars, metersWithGapIn
@@ -118,22 +118,25 @@ describe("Lastverlauf card", () => {
     const {container} = renderCard(participants(meter("AT1", [{from: "2026-10-08", to: "2026-10-09"}])))
     await waitFor(() => expect(container.textContent).toContain("Prüfung auf Werte in Versorgungslücken nicht möglich"))
   })
-  it("aborts the check and drops its answer when the period changes", async () => {
-    let answer: (v: unknown) => void = () => {}
-    fetchBillingCheck.mockImplementation(() => new Promise(r => { answer = r }))
-    const p = participants(meter("AT1", [{from: "2026-10-08", to: "2026-10-09"}]))
-    const card = (segment: number) => (
-      <LoadSharingComponent tenant={{tenant: "RC100100", ecId: "x"} as ActiveTenant} participants={p}
-                            activePeriod={{type: "YM", year: 2026, segment}}
+  it("aborts the check and drops its answer when the request changes", async () => {
+    const answers: ((v: unknown) => void)[] = []
+    fetchBillingCheck.mockImplementation(() => new Promise(r => { answers.push(r) }))
+    // same period and bars, only the gap changes: a late answer of the first request would still map to a bar
+    const card = (to: string) => (
+      <LoadSharingComponent tenant={{tenant: "RC100100", ecId: "x"} as ActiveTenant}
+                            participants={participants(meter("AT1", [{from: "2026-10-08", to}]))}
+                            activePeriod={{type: "YM", year: 2026, segment: 10}}
                             energyDate={{begin: "01.01.2026 00:00:00", end: "24.10.2026 23:45:00"}}
                             report={[row("D:10:08:03", 100, 60, 40)]}/>)
-    const {container, rerender} = render(card(10))
+    const {container, rerender} = render(card("2026-10-09"))
     await waitFor(() => expect(fetchBillingCheck).toHaveBeenCalledTimes(1))
     const signal: AbortSignal = fetchBillingCheck.mock.calls[0][2]
-    rerender(card(11))
+    rerender(card("2026-10-10"))
+    await waitFor(() => expect(fetchBillingCheck).toHaveBeenCalledTimes(2))
     expect(signal.aborted).toBe(true)
-    answer({meters: [{gapValueDays: ["2026-10-08"]}]})
-    await new Promise(r => setTimeout(r, 0))
+    await act(async () => answers[0]({meters: [{gapValueDays: ["2026-10-08"]}]}))
     expect(container.textContent).not.toContain("Balken auffällig")
+    await act(async () => answers[1]({meters: [{gapValueDays: ["2026-10-08"]}]}))
+    expect(container.textContent).toContain("1 Balken auffällig")
   })
 })
