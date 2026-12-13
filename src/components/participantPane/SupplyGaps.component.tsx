@@ -21,7 +21,7 @@ const SupplyGapsComponent: FC<{ gaps?: SupplyGap[] }> = ({gaps}) => {
           <IonContent class="ion-padding">{t("meteringPoint-supply-gaps_hint")}</IonContent>
         </IonPopover>
       </h4>
-      <div style={{fontSize: "0.85em"}}>{gaps.map(g => `${formatDate(g.from)} – ${formatDate(g.to)}`).join(" ; ")}</div>
+      <div style={{fontSize: "0.85em"}}>{gaps.map(g => `${formatDate(g.from)} – ${formatDate(g.to)}`).join(", ")}</div>
     </div>
   )
 }
