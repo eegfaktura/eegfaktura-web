@@ -15,6 +15,12 @@ this changelog highlights the changes relevant for overview and operations.
   energystore (ignores the field). Smart re-request (via the billing check) no longer requests gap days from the grid
   operator, and the check after an energy-data request respects gaps too; a metering point whose whole active part lies
   in a gap is no longer listed as incomplete. The `useFieldArray<EegParticipant,'meters'>` type is now given explicitly.
+  A gap never hides existing values: when energystore reports values inside a gap (`gapValueDays`; an older energystore
+  reports none), the check before billing shows the warning "Werte in einer Versorgungslücke (<days>) – vor der
+  Abrechnung klären" per metering point, and the "Lastverlauf" card marks such bars with "!" like a Bilanzdifferenz
+  (not in the day view). The card asks energystore only for the metering points whose gap overlaps its period; the
+  tooltip, the help and the line under the title name the reason, and a failed check is shown as "Prüfung auf Werte in
+  Versorgungslücken nicht möglich".
 - **Supply gaps are shown read only below the energy chart of a metering point** (platform#310): label
   "Nicht in der Gemeinschaft (Versorgungslücken)" and the gaps in one line, separated by " ; "; nothing without gaps. An info icon (popover on click) explains that gaps are recorded from December 2026
   and older interruptions still show L0.
