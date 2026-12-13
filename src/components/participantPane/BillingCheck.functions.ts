@@ -37,12 +37,19 @@ export interface IncompleteMeter {
   missingDays: string[]  // YYYY-MM-DD
 }
 
+// A metering point with values inside one of its supply gaps: the data or the gap is wrong (platform#310).
+export interface GapValueFinding {
+  meter: CheckedMeter
+  days: string[]  // YYYY-MM-DD
+}
+
 export interface BillingCheckOverview {
   tariff: { status: CheckStatus, missing: CheckedMeter[] }
   l3: { status: CheckStatus, findings: L3Finding[], reason?: string }
   // difference: production – allocated in kWh, float noise rounded away (6 decimals); text: what the status means
   balance: { status: CheckStatus, totals?: BillingCheckTotals, difference?: number, text?: string, reason?: string }
   completeness: { status: CheckStatus, incomplete: IncompleteMeter[], reason?: string }
+  gapValues: { status: CheckStatus, findings: GapValueFinding[], reason?: string }
 }
 
 // The production counts as completely distributed when production and allocated differ by less than this.
@@ -130,7 +137,8 @@ export const evaluateBillingChecks = (
 
   if ('error' in energy) {
     const notChecked = {status: 'NOT_CHECKED' as CheckStatus, reason: energy.error}
-    return {tariff, l3: {...notChecked, findings: []}, balance: notChecked, completeness: {...notChecked, incomplete: []}}
+    return {tariff, l3: {...notChecked, findings: []}, balance: notChecked, completeness: {...notChecked, incomplete: []},
+            gapValues: {...notChecked, findings: []}}
   }
 
   // energystore answers in request order, one entry per requested meter
@@ -169,10 +177,16 @@ export const evaluateBillingChecks = (
       ? m.missingCount > 0
       : m.firstData === null || m.lastData === null || m.firstData > m.expectedStart || m.lastData < m.expectedEnd))
 
+  // an energystore without gapValueDays reports nothing
+  const gapFindings = energy.meters
+    .map((r, i) => ({meter: meters[i], days: r.gapValueDays ?? []}))
+    .filter(f => f.meter && f.days.length > 0)
+
   return {
     tariff,
     l3: {status: findings.length > 0 ? 'WARNING' : 'OK', findings},
     balance: {status: balanceStatus, totals, difference, text: balanceText},
     completeness: {status: incomplete.length > 0 ? 'WARNING' : 'OK', incomplete},
+    gapValues: {status: gapFindings.length > 0 ? 'WARNING' : 'OK', findings: gapFindings},
   }
 }

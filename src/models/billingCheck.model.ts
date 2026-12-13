@@ -32,6 +32,9 @@ export interface BillingCheckMeter extends BillingCheckCp {
   // missing from an energystore without this field
   missingCount?: number
   missingDays?: string[]
+  // local days (YYYY-MM-DD, chronological) with values inside one of the gaps of the metering point (platform#310);
+  // missing from an energystore without this field
+  gapValueDays?: string[]
 }
 
 export interface BillingCheckTotals {
