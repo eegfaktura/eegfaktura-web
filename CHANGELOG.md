@@ -9,13 +9,14 @@ this changelog highlights the changes relevant for overview and operations.
 ## [Unreleased]
 
 ### Fixed
-- **Supply gap texts are translated (de/en)** (platform#310). The texts of the "Lastverlauf" card (help bubble, tooltip,
-  "Prüfung … nicht möglich") and of the row "Versorgungslücken" in the check before billing come from
-  `locales/<lng>/common.json` (`supplyGapCheck.*`) instead of being fixed German strings.
+- **Names in translated texts no longer show "&amp;" or "&#x2F;".** i18next escaped interpolated values (member,
+  tariff or file name: "Huber & Co", "WP/Heizung"); React escapes itself, so `interpolation.escapeValue` is now off.
+- **The supply-gap texts of the "Lastverlauf" card and of the check row "Versorgungslücken" are translated** (de/en,
+  platform#310). They come from `locales/<lng>/common.json` (`supplyGapCheck.*`) instead of being fixed German strings.
   The label and hint of the supply gaps below the energy chart (`meteringPoint-supply-gaps*`) now exist in en too.
 - **The check before billing no longer shows "nicht geprüft" for supply gaps without a gap** (platform#310). With an
   older energystore (answer without `gapValueDays`) the row was always "nicht geprüft", even when no metering point of
-  the check has a gap; it now shows OK ("Keine Werte in Versorgungslücken."). With a gap and an older energystore it
+  the check has a gap in the period; it now shows OK ("Keine Werte in Versorgungslücken."). With a gap and an older energystore it
   stays "nicht geprüft".
 
 ## [1.40.0] – 2026-12-13

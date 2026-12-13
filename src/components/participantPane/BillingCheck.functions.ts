@@ -178,12 +178,14 @@ export const evaluateBillingChecks = (
       : m.firstData === null || m.lastData === null || m.firstData > m.expectedStart || m.lastData < m.expectedEnd))
 
   // an energystore without gapValueDays cannot tell: not checked (a newer one always sends the field, [] without
-  // findings) -- unless no metering point of the check has a gap: then there is nothing to check (OK)
+  // findings) -- unless no metering point of the check has a gap overlapping the period: nothing to check (OK)
+  const from = moment(energy.periodStart).startOf('day').valueOf()
+  const to = moment(energy.periodEnd).startOf('day').valueOf()
   const gapFindings = energy.meters
     .map((r, i) => ({meter: meters[i], days: r.gapValueDays ?? []}))
     .filter(f => f.meter && f.days.length > 0)
   const gapsChecked = energy.meters.length === 0 || energy.meters.some(r => r.gapValueDays !== undefined)
-    || !meters.some(m => m.gaps?.length)
+    || !meters.some(m => m.gaps?.some(g => g.from <= to && g.to >= from))
 
   return {
     tariff,

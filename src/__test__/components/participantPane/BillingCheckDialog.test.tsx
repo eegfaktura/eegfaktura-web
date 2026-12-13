@@ -48,7 +48,27 @@ describe("gap value warning", () => {
   })
 
   it("has the same supplyGapCheck keys in de and en", () => {
-    const keys = ["values_label", "check_failed", "help", "not_checked", "row_title", "row_findings", "row_none", "finding"]
-    for (const lng of ["de", "en"]) keys.forEach(k => expect(i18n.exists(`supplyGapCheck.${k}`, {lng, ns: "common"})).toBe(true))
+    const keys = (lng: string) => Object.keys(i18n.getResourceBundle(lng, "common").supplyGapCheck).sort()
+    expect(keys("en")).toEqual(keys("de"))
+    expect(keys("de")).toContain("not_checked")
+  })
+
+  it("does not escape names: & and / stay as they are", () => {
+    const meter = {participantName: "Müller & Söhne", meteringPoint: "AT001", equipmentName: "PV/Dach", direction: 'CONSUMPTION',
+      activeSince: 0, inactiveSince: 0} as any
+    expect(gapValueText(i18n.getFixedT("de", "common"), {meter, days: ["2026-10-12"]}))
+      .toBe("Müller & Söhne – PV/Dach – AT001: Werte in einer Versorgungslücke (12.10.) – vor der Abrechnung klären")
+  })
+
+  it("the row says 'nicht geprüft' with its own text for an older energystore and a gap", async () => {
+    const participants = [{id: "p", firstname: "Max", lastname: "M", meters: [{
+      meteringPoint: "AT001", direction: 'CONSUMPTION', status: 'ACTIVE',
+      participantState: {activeSince: new Date("2025-01-01"), inactiveSince: new Date("2999-12-31"), gaps: [{from: "2026-10-05", to: "2026-10-07"}]},
+    }]}] as any
+    stubApi({energyService: {fetchBillingCheck: vi.fn(() => Promise.resolve({periodStart: Date.parse("2026-10-01"), periodEnd: Date.parse("2026-10-31"),
+      meters: [{l3Count: 0, l3Days: [], firstData: null, lastData: null}],
+      totals: {produced: 0, consumed: 0, allocated: 0, selfCovered: 0, surplus: 0}}))} as unknown as typeof Api.energyService})
+    render(<BillingCheckDialog mode="preview" tenant={tenant} period={period} participants={participants} rates={{}} onDismiss={vi.fn()}/>)
+    expect(await screen.findByText("Werte in Versorgungslücken können mit dieser Version noch nicht geprüft werden.")).toBeTruthy()
   })
 })

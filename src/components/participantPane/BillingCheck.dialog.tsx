@@ -198,7 +198,7 @@ export const BillingCheckDialog: FC<{
               text={overview.gapValues.reason ?? (overview.gapValues.status === 'NOT_CHECKED'
                 ? t("supplyGapCheck.not_checked")
                 : overview.gapValues.findings.length > 0
-                  ? t("supplyGapCheck.row_findings", {n: overview.gapValues.findings.length})
+                  ? t("supplyGapCheck.row_findings", {count: overview.gapValues.findings.length})
                   : t("supplyGapCheck.row_none"))}
               details={overview.gapValues.findings.map(f => gapValueText(t, f))}
             />

@@ -23,7 +23,8 @@
     "help": "Values in a supply gap: the metering point has values on days that lie in a supply gap. Either the data or the gap is wrong (e.g. the grid operator changed the deregistration date afterwards) – please clarify.",
     "not_checked": "Values in supply gaps cannot be checked with this version yet.",
     "row_title": "Supply gaps",
-    "row_findings": "{{n}} metering point(s) with values in a supply gap.",
+    "row_findings_one": "{{count}} metering point with values in a supply gap.",
+    "row_findings_other": "{{count}} metering points with values in a supply gap.",
     "row_none": "No values in supply gaps.",
     "finding": "{{meter}}: values in a supply gap ({{days}}) – clarify before billing"
   },

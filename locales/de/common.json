@@ -127,7 +127,8 @@
     "help": "Werte in einer Versorgungslücke: Der Zählpunkt hat Werte an Tagen, die in einer Versorgungslücke liegen. Entweder sind die Daten falsch oder die Lücke ist es (z. B. hat der Netzbetreiber das Abmeldedatum nachträglich geändert) – bitte klären.",
     "not_checked": "Werte in Versorgungslücken können mit dieser Version noch nicht geprüft werden.",
     "row_title": "Versorgungslücken",
-    "row_findings": "{{n}} Zählpunkt(e) mit Werten in einer Versorgungslücke.",
+    "row_findings_one": "{{count}} Zählpunkt mit Werten in einer Versorgungslücke.",
+    "row_findings_other": "{{count}} Zählpunkte mit Werten in einer Versorgungslücke.",
     "row_none": "Keine Werte in Versorgungslücken.",
     "finding": "{{meter}}: Werte in einer Versorgungslücke ({{days}}) – vor der Abrechnung klären"
   },

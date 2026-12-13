@@ -154,6 +154,11 @@ describe("BillingCheck functions", () => {
     expect(evaluateBillingChecks(noGap, rates, energy({meters: [{...cps[0], ...base}]})).gapValues)
       .toEqual({status: 'OK', findings: []})
 
+    // a gap outside the period is nothing to check either
+    const outside = activeMetersInPeriod([participant("A", [{...meter("AT1", {}), participantState: {...meter("AT1", {}).participantState,
+      gaps: [{from: "2025-01-10", to: "2025-01-12"}]}}])], start, end)
+    expect(evaluateBillingChecks(outside, rates, energy({meters: [{...cps[0], ...base}]})).gapValues.status).toBe('OK')
+
     const withGap = activeMetersInPeriod([participant("A", [{...meter("AT1", {}), participantState: {...meter("AT1", {}).participantState, gaps: [{from: "2026-02-10", to: "2026-02-12"}]}}])], start, end)
     const cps2 = buildBillingCheckRequest(withGap, start, end).cps
     expect(evaluateBillingChecks(withGap, rates, energy({meters: [{...cps2[0], ...base}]})).gapValues.status).toBe('NOT_CHECKED')
