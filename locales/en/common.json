@@ -27,6 +27,8 @@
     "row_none": "No values in supply gaps.",
     "finding": "{{meter}}: values in a supply gap ({{days}}) – clarify before billing"
   },
+  "meteringPoint-supply-gaps": "Not in the community (supply gaps)",
+  "meteringPoint-supply-gaps_hint": "Gaps are recorded from December 2026, when a metering point becomes active again at the same member. Older interruptions are not included and still appear as L0 in the energy data report.",
   "common-info": {
     "business-nr": "Company number",
     "business-nr_verein": "ZVR number",
