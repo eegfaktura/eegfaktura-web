@@ -11,6 +11,7 @@ import {
   evaluateBillingChecks,
   formatDayRanges,
   kWhDiff,
+  localGaps,
 } from "../../../components/participantPane/BillingCheck.functions";
 
 const start = new Date(2026, 1, 1)
@@ -79,6 +80,21 @@ describe("BillingCheck functions", () => {
     })
   })
 
+  it("passes the supply gaps as local-day ms; a missing field means none (platform#310)", () => {
+    const gaps = [{from: "2026-02-10", to: "2026-02-12"}, {from: "2026-02-20", to: "2026-02-20"}]
+    expect(localGaps(gaps)).toEqual([
+      {from: new Date(2026, 1, 10).getTime(), to: new Date(2026, 1, 12).getTime()},
+      {from: new Date(2026, 1, 20).getTime(), to: new Date(2026, 1, 20).getTime()}])
+    expect(localGaps(undefined)).toBeUndefined()
+    expect(localGaps([])).toBeUndefined()
+
+    const withGaps = {...meter("AT1", {}), participantState: {...meter("AT1", {}).participantState, gaps}}
+    const meters = activeMetersInPeriod([participant("A", [withGaps, meter("AT2", {})])], start, end)
+    const cps = buildBillingCheckRequest(meters, start, end).cps
+    expect(cps[0].gaps).toEqual(localGaps(gaps))
+    expect(cps[1].gaps).toBeUndefined()
+  })
+
   it("evaluates L3, balance and completeness", () => {
     const meters = activeMetersInPeriod([participant("A", [meter("AT1", {}), meter("AT2", {})])], start, end)
     const e = energy()
@@ -109,6 +125,25 @@ describe("BillingCheck functions", () => {
     expect(warn.balance.status).toBe('WARNING')
     expect(warn.completeness.status).toBe('WARNING')
     expect(warn.completeness.incomplete.map(m => [m.meter.meteringPoint, m.lastData])).toEqual([["AT1", until], ["AT2", until]])
+  })
+
+  it("warns per metering point with values in a supply gap; an energystore without gapValueDays reports nothing", () => {
+    const meters = activeMetersInPeriod([participant("A", [meter("AT1", {}), meter("AT2", {})])], start, end)
+    const cps = buildBillingCheckRequest(meters, start, end).cps
+    const base = {l3Count: 0, l3Days: [], firstData: null, lastData: null}
+
+    const warn = evaluateBillingChecks(meters, rates, energy({
+      meters: [{...cps[0], ...base}, {...cps[1], ...base, gapValueDays: ["2026-02-10", "2026-02-11", "2026-02-14"]}],
+    }))
+    expect(warn.gapValues.status).toBe('WARNING')
+    expect(warn.gapValues.findings.map(f => [f.meter.meteringPoint, f.days])).toEqual([["AT2", ["2026-02-10", "2026-02-11", "2026-02-14"]]])
+
+    const none = evaluateBillingChecks(meters, rates, energy({meters: [{...cps[0], ...base}, {...cps[1], ...base, gapValueDays: []}]}))
+    expect(none.gapValues).toEqual({status: 'OK', findings: []})
+    expect(evaluateBillingChecks(meters, rates, {error: "x"}).gapValues.status).toBe('NOT_CHECKED')
+    // an older energystore without the field: not checked, not "none"
+    const old = evaluateBillingChecks(meters, rates, energy({meters: [{...cps[0], ...base}, {...cps[1], ...base}]}))
+    expect(old.gapValues.status).toBe('NOT_CHECKED')
   })
 
   it("completeness is checked per metering point within its active part of the period", () => {
@@ -240,6 +275,23 @@ describe("BillingCheck functions", () => {
     expect(res.completeness.incomplete).toHaveLength(1)
     expect(res.balance.status).toBe('OK')         // nothing produced, nothing distributed
     expect(res.balance.text).toBe("Keine Produktion im Zeitraum.")
+  })
+
+  it("a meter whose whole active part lies in a supply gap is complete (no value, nothing missing)", () => {
+    const meters = activeMetersInPeriod([participant("A", [meter("AT1", {})])], start, end)
+    const res = evaluateBillingChecks(meters, rates, energy({
+      meters: [{...buildBillingCheckRequest(meters, start, end).cps[0], l3Count: 0, l3Days: [], firstData: null, lastData: null, missingCount: 0, missingDays: []}],
+    }))
+    expect(res.completeness.incomplete).toHaveLength(0)
+    expect(res.completeness.status).toBe('OK')
+  })
+
+  it("without missingCount (older energystore) no value at all is still incomplete", () => {
+    const meters = activeMetersInPeriod([participant("A", [meter("AT1", {})])], start, end)
+    const res = evaluateBillingChecks(meters, rates, energy({
+      meters: [{...buildBillingCheckRequest(meters, start, end).cps[0], l3Count: 0, l3Days: [], firstData: null, lastData: null}],
+    }))
+    expect(res.completeness.incomplete).toHaveLength(1)
   })
 
   it("energystore not reachable: tariff check still runs, the others are not checked", () => {

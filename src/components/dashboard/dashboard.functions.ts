@@ -3,6 +3,7 @@ import {balanceOf, daysOfBar} from "./Balance.functions";
 
 export type LoadSharingData = {
   name: string
+  code?: string      // name of the bar from energystore ("D:10:23:04"), for the bar's days
   consumed: number
   produced: number
   distributed: number
@@ -21,6 +22,7 @@ export const transformData = (data:ReportNamedData[] | undefined, nameFunc: (n:s
   return data.map((r, i) => {
     return {
       name: nameFunc(r.name, i),
+      code: r.name,
       consumed: r.consumed - r.distributed,
       produced: r.produced,
       distributed: r.distributed,

@@ -32,6 +32,7 @@ import {
   CheckStatus,
   evaluateBillingChecks,
   formatDayRanges,
+  GapValueFinding,
   IncompleteMeter,
   L3Finding,
   kWhDiff,
@@ -55,6 +56,9 @@ const meterLabel = (m: CheckedMeter) =>
 
 export const l3Text = (f: L3Finding) => `${meterLabel(f.meter)}: L3-Werte (${formatDayRanges([...f.days].sort())})`
 
+export const gapValueText = (f: GapValueFinding) =>
+  `${meterLabel(f.meter)}: Werte in einer Versorgungslücke (${formatDayRanges(f.days)}) – vor der Abrechnung klären`
+
 export const incompleteText = (m: IncompleteMeter) => {
   if (m.firstData === null || m.lastData === null) {
     return `${meterLabel(m.meter)}: keine Energiedaten`
@@ -71,7 +75,7 @@ export const incompleteText = (m: IncompleteMeter) => {
 }
 
 const hasWarning = (o: BillingCheckOverview) =>
-  [o.tariff.status, o.l3.status, o.balance.status, o.completeness.status].includes('WARNING')
+  [o.tariff.status, o.l3.status, o.balance.status, o.completeness.status, o.gapValues.status].includes('WARNING')
 
 const CheckRow: FC<{ title: string, status: CheckStatus, text: string, details?: string[] }> = ({title, status, text, details}) => {
   const s = statusIcon[status]
@@ -184,6 +188,14 @@ export const BillingCheckDialog: FC<{
                 ? "Alle Zählpunkte haben Energiedaten für ihren aktiven Zeitraum."
                 : `${overview.completeness.incomplete.length} Zählpunkt(e) mit unvollständigen Energiedaten.`)}
               details={overview.completeness.incomplete.map(incompleteText)}
+            />
+            <CheckRow
+              title="Versorgungslücken"
+              status={overview.gapValues.status}
+              text={overview.gapValues.reason ?? (overview.gapValues.findings.length > 0
+                ? `${overview.gapValues.findings.length} Zählpunkt(e) mit Werten in einer Versorgungslücke.`
+                : "Keine Werte in Versorgungslücken.")}
+              details={overview.gapValues.findings.map(gapValueText)}
             />
           </IonList>
         )}

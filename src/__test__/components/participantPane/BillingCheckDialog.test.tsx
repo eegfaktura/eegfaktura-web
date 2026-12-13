@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from "vitest";
 import {fireEvent, render, screen, waitFor} from "@testing-library/react";
-import {BillingCheckDialog} from "../../../components/participantPane/BillingCheck.dialog";
+import {BillingCheckDialog, gapValueText} from "../../../components/participantPane/BillingCheck.dialog";
 import {Api} from "../../../service";
 import {ActiveTenant} from "../../../models/eeg.model";
 import {SelectedPeriod} from "../../../models/energy.model";
@@ -32,5 +32,14 @@ describe("BillingCheckDialog buttons (pilot feedback 20.10.2026)", () => {
     render(<BillingCheckDialog mode="preview" tenant={tenant} period={period} participants={[]} rates={{}} onDismiss={vi.fn()}/>)
     await waitFor(() => expect(screen.getByText(/Vorschau erstellen/)).toBeTruthy())
     expect(screen.getByText(/Vorschau erstellen/).closest("ion-button")!.getAttribute("disabled")).toBe("false")
+  })
+})
+
+describe("gap value warning", () => {
+  it("names the metering point and the days as ranges", () => {
+    const meter = {participantName: "Max Muster", meteringPoint: "AT001", equipmentName: "Haus", direction: 'CONSUMPTION',
+      activeSince: 0, inactiveSince: 0} as any
+    expect(gapValueText({meter, days: ["2026-10-12", "2026-10-13", "2026-10-14", "2026-10-20"]}))
+      .toBe("Max Muster – Haus – AT001: Werte in einer Versorgungslücke (12.10.–14.10., 20.10.) – vor der Abrechnung klären")
   })
 })

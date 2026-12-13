@@ -42,7 +42,7 @@ describe("Bilanzdifferenz", () => {
 
   it("the period sum exists only when every bar carries the difference", () => {
     expect(periodBalance([{name: "40 KWo", balance: 0, days: 7}, {name: "41 KWo", balance: 20, days: 7}]))
-      .toEqual({difference: 20, days: 14, marked: 1})
+      .toEqual({difference: 20, days: 14, unbalanced: 1})
     expect(periodBalance([{name: "40 KWo", balance: 20, days: 7}, {name: "41 KWo", days: 7}])).toBeUndefined()
     expect(periodBalance([])).toBeUndefined()
   })
@@ -52,7 +52,10 @@ describe("Bilanzdifferenz", () => {
     const bars = [{name: "3", balance: -5.2, days: 1}, {name: "10", balance: 5.19, days: 1}]
     const sum = periodBalance(bars)!
     expect(isBalanced(sum.difference, sum.days)).toBe(true)
-    expect(balanceText(sum.difference, sum.days, sum.marked)).toBe("Bilanzdifferenz -0,010 kWh (2 Balken auffällig)")
+    expect(balanceText(sum.difference, sum.days, sum.unbalanced)).toBe("Bilanzdifferenz -0,010 kWh (2 Balken auffällig)")
+    // only bars with values in a supply gap (platform#310): the balance itself stays "ausgeglichen"
+    expect(balanceText(0, 31, 0, 1)).toBe("Bilanz ausgeglichen (1 Balken auffällig)")
+    expect(balanceText(sum.difference, sum.days, sum.unbalanced, 3)).toBe("Bilanzdifferenz -0,010 kWh (3 Balken auffällig)")
   })
 
   it("marks the bars whose difference is more than rounding, and formats the tooltip value", () => {

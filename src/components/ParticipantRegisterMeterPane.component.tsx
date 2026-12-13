@@ -48,7 +48,7 @@ const ParticipantRegisterMeterPaneComponent: FC<ParticipantRegisterMeterPaneComp
   }
 
   const { control, watch} = useFormContext<EegParticipant>();
-  const {fields, append, update, remove} = useFieldArray<EegParticipant>({control, name: 'meters'})
+  const {fields, append, update, remove} = useFieldArray<EegParticipant, 'meters'>({control, name: 'meters'})
 
   useEffect(() => {
     remove(0)
