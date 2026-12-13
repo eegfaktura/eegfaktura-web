@@ -12,6 +12,10 @@ this changelog highlights the changes relevant for overview and operations.
 - **Supply gap texts are translated (de/en)** (platform#310). The texts of the "Lastverlauf" card (help bubble, tooltip,
   "Prüfung … nicht möglich") and of the row "Versorgungslücken" in the check before billing come from
   `locales/<lng>/common.json` (`supplyGapCheck.*`) instead of being fixed German strings.
+- **The check before billing no longer shows "nicht geprüft" for supply gaps without a gap** (platform#310). With an
+  older energystore (answer without `gapValueDays`) the row was always "nicht geprüft", even when no metering point of
+  the check has a gap; it now shows OK ("Keine Werte in Versorgungslücken."). With a gap and an older energystore it
+  stays "nicht geprüft".
 
 ## [1.40.0] – 2026-12-13
 

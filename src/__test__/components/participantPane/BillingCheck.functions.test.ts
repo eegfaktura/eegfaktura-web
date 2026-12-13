@@ -141,9 +141,22 @@ describe("BillingCheck functions", () => {
     const none = evaluateBillingChecks(meters, rates, energy({meters: [{...cps[0], ...base}, {...cps[1], ...base, gapValueDays: []}]}))
     expect(none.gapValues).toEqual({status: 'OK', findings: []})
     expect(evaluateBillingChecks(meters, rates, {error: "x"}).gapValues.status).toBe('NOT_CHECKED')
-    // an older energystore without the field: not checked, not "none"
-    const old = evaluateBillingChecks(meters, rates, energy({meters: [{...cps[0], ...base}, {...cps[1], ...base}]}))
+    // an older energystore without the field: not checked, not "none" (the metering points have a gap; see the next test for none)
+    const gapped = meters.map(m => ({...m, gaps: [{from: Date.parse("2026-02-10"), to: Date.parse("2026-02-12")}]}))
+    const old = evaluateBillingChecks(gapped, rates, energy({meters: [{...cps[0], ...base}, {...cps[1], ...base}]}))
     expect(old.gapValues.status).toBe('NOT_CHECKED')
+  })
+
+  it("an older energystore without gapValueDays: OK when no metering point of the check has a gap, not checked with a gap", () => {
+    const base = {l3Count: 0, l3Days: [], firstData: null, lastData: null}
+    const noGap = activeMetersInPeriod([participant("A", [meter("AT1", {})])], start, end)
+    const cps = buildBillingCheckRequest(noGap, start, end).cps
+    expect(evaluateBillingChecks(noGap, rates, energy({meters: [{...cps[0], ...base}]})).gapValues)
+      .toEqual({status: 'OK', findings: []})
+
+    const withGap = activeMetersInPeriod([participant("A", [{...meter("AT1", {}), participantState: {...meter("AT1", {}).participantState, gaps: [{from: "2026-02-10", to: "2026-02-12"}]}}])], start, end)
+    const cps2 = buildBillingCheckRequest(withGap, start, end).cps
+    expect(evaluateBillingChecks(withGap, rates, energy({meters: [{...cps2[0], ...base}]})).gapValues.status).toBe('NOT_CHECKED')
   })
 
   it("completeness is checked per metering point within its active part of the period", () => {
