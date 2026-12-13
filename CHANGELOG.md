@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.40.1] – 2026-12-13
+
 ### Fixed
 - **Names in translated texts no longer show "&amp;" or "&#x2F;".** i18next escaped interpolated values (member,
   tariff or file name: "Huber & Co", "WP/Heizung"); React escapes itself, so `interpolation.escapeValue` is now off.
