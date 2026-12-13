@@ -1,10 +1,11 @@
-import React, {FC, useEffect, useState} from "react";
+import React, {FC, useEffect, useMemo, useState} from "react";
 import {ReportNamedData, SelectedPeriod} from "../../models/energy.model";
 import {Bar, ComposedChart, LabelList, Legend, Line, ResponsiveContainer, Text, Tooltip, XAxis, YAxis} from "recharts";
-import {periodDisplayString} from "../../util/Helper.util";
+import {periodDisplayString, periodRange} from "../../util/Helper.util";
 import {formatKwh} from "../../util/Number.util";
 import {IonIcon, IonSpinner, useIonPopover} from "@ionic/react";
 import {ActiveTenant} from "../../models/eeg.model";
+import {EegParticipant} from "../../models/members.model";
 import {Api} from "../../service";
 import ChartProperties from "./ChartProperties.component";
 import {settings} from "ionicons/icons";
@@ -13,6 +14,9 @@ import './LoadCurveReport.component.scss'
 import {calcXAxisNameV2} from "./LoadCurveReport.functions";
 import {LoadSharingData, transformData} from "./dashboard.functions";
 import {BALANCE_WARN_COLOR, balanceTooltip, periodBalance, unbalancedBars} from "./Balance.functions";
+import {
+  GAP_CHECK_FAILED, GAP_VALUES_LABEL, GapValueMeter, gapBars, gapCheckRequest, gapTooltip, gapValueMeters, markedBars
+} from "./GapMarks.functions";
 import BalanceValue from "./BalanceValue.component";
 import {DayBounds, dayToPeriod, periodToDay} from "./DayView.functions";
 import {DayLoadCurveChart} from "./DayCharts.component";
@@ -24,11 +28,12 @@ interface LoadSharingComponentProps {
   activePeriod: SelectedPeriod;
   energyDate: { begin: string, end: string };
   dayRange?: DayBounds
+  participants?: EegParticipant[]   // for the check for values in supply gaps (platform#310)
 }
 
 const EMPTY_LOAD_CURVE_DATA = {} as LoadSharingData
 
-const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, activePeriod, energyDate, dayRange}) => {
+const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, activePeriod, energyDate, dayRange, participants}) => {
 
   const [data, setData] = useState<LoadSharingData[]>([EMPTY_LOAD_CURVE_DATA] as LoadSharingData[])
   const [selectedPeriod, setSelectedPeriod] = useState<SelectedPeriod>(activePeriod)
@@ -41,6 +46,25 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
   useEffect(() => {
     setSelectedPeriod(activePeriod)
   }, [activePeriod]);
+
+  // Values inside a supply gap (platform#310): only when the period overlaps a gap of a metering point, and only for
+  // those metering points. The day view has its own chart and is not checked.
+  const [gapStart, gapEnd] = useMemo(() => selectedPeriod ? periodRange(selectedPeriod) : [new Date(), new Date()], [selectedPeriod])
+  const gapRequest = useMemo(() =>
+    selectedPeriod && selectedPeriod.type !== 'D' && participants ? gapCheckRequest(participants, gapStart, gapEnd) : undefined,
+    [participants, selectedPeriod, gapStart, gapEnd])
+  const gapRequestKey = JSON.stringify(gapRequest)
+  const [gapCheck, setGapCheck] = useState<{ meters: GapValueMeter[], failed: boolean }>({meters: [], failed: false})
+  useEffect(() => {
+    setGapCheck({meters: [], failed: false})
+    if (!gapRequest) return
+    let cancelled = false   // an answer for a period that is no longer shown is dropped
+    const controller = new AbortController()
+    Api.energyService.fetchBillingCheck(tenant, gapRequest, controller.signal)
+      .then(res => { if (!cancelled) setGapCheck({meters: gapValueMeters(gapRequest, res), failed: false}) })
+      .catch(() => { if (!cancelled) setGapCheck({meters: [], failed: true}) })
+    return () => { cancelled = true; controller.abort() }
+  }, [gapRequestKey, tenant.ecId]);
 
   const [properties, dismiss] = useIonPopover(ChartProperties, {
     periods: energyDate, //{begin: "01.01.2023 00:00:0000", end: moment().format("DD.MM.YYYY HH:mm:ss")},
@@ -87,6 +111,8 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
         return Number(arg)
       case 'Bilanzdifferenz':
         return balanceTooltip(Number(arg), props?.payload?.days ?? 1)
+      case GAP_VALUES_LABEL:
+        return gapTooltip(props?.payload?.gapPoints)
       default:
         return formatKwh(Number(arg))
     }
@@ -101,7 +127,10 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
   const balance = periodBalance(data)
   // per bar: its axis label red and bold, and a "!" above its production bar (recharts drops labels that do not fit,
   // e.g. 31 days on a narrow card), when the bar's Bilanzdifferenz is more than rounding
-  const unbalanced = unbalancedBars(data)
+  // or values in a supply gap
+  const gaps = useMemo(() => gapBars(data, gapCheck.meters, gapStart, gapEnd), [data, gapCheck, gapStart, gapEnd])
+  const unbalanced = markedBars(unbalancedBars(data), gaps)
+  const chartData = useMemo(() => data.map(d => gaps.has(d.name) ? {...d, gapCount: 1, gapPoints: gaps.get(d.name)} : d), [data, gaps])
   const renderTick = (props: any) => {
     const marked = unbalanced.has(props.payload.value)
     return <Text {...props} fill={marked ? BALANCE_WARN_COLOR : props.fill} fontWeight={marked ? "bold" : undefined}>
@@ -140,14 +169,16 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
           <div style={{fontSize: "24px"}}>Lastverlauf</div>
           <div style={{fontSize: "14px"}}>Zeitraum: {periodDisplayString(selectedPeriod)}</div>
           {balance && (
-            <div style={{fontSize: "12px"}}><BalanceValue difference={balance.difference} days={balance.days} marked={balance.marked}/></div>
+            <div style={{fontSize: "12px"}}><BalanceValue difference={balance.difference} days={balance.days}
+                                                          marked={unbalanced.size} gapMeters={gapCheck.meters}/></div>
           )}
+          {gapCheck.failed && <div style={{fontSize: "12px"}}>{GAP_CHECK_FAILED}</div>}
         </div>
         <div style={{display: "flex", flexFlow: "column", height: "100%", margin: "16px"}}>
           <div className={"eeg-card-chart eeg-card-border"}
                style={{flex: "1", width: "100%", height: "100%", minHeight: "100px"}}>
             <ResponsiveContainer width="100%" height={"100%"} minHeight={300} minWidth={100}>
-              <ComposedChart width={600} height={400} data={data} margin={{top: 15, right: 15, bottom: 5, left: 0}}>
+              <ComposedChart width={600} height={400} data={chartData} margin={{top: 15, right: 15, bottom: 5, left: 0}}>
                 <YAxis yAxisId="left" orientation="left" fontSize={10} unit={" kWh"}/>
                 <YAxis yAxisId="right" orientation="right" stroke="#82ca9d" fontSize={10} unit={""}/>
                 <XAxis dataKey="name" angle={315} tickMargin={5} fontSize={10} tick={renderTick}/>
@@ -157,13 +188,16 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
                 <Bar yAxisId="left" name="EEG" stackId="a" dataKey="distributed" fill="#0AF2D3"/>
                 <Bar yAxisId="left" name="EVU" stackId="a" dataKey="consumed" fill="#F20A5E"/>
                 <Bar yAxisId="left" name="Erzeugt" dataKey="produced" fill="#2B6860">
-                  {balance && <LabelList dataKey="name" content={renderMark}/>}
+                  {(balance || gaps.size > 0) && <LabelList dataKey="name" content={renderMark}/>}
                 </Bar>
               <Line yAxisId="right" type="monotone" name="Abnehmer" dataKey="cntCons" stroke="#ff7300" />
               <Line yAxisId="right" type="monotone" name="Einspeiser" dataKey="cntProd" stroke="#456035FF" />
               {/* not drawn (decision 25.10.2026: number only); carries the value of each bar into the tooltip */}
               {balance &&
                 <Line yAxisId="balance" name="Bilanzdifferenz" dataKey="balance" stroke="none" dot={false}
+                      activeDot={false} legendType="none" isAnimationActive={false}/>}
+              {gaps.size > 0 &&
+                <Line yAxisId="balance" name={GAP_VALUES_LABEL} dataKey="gapCount" stroke="none" dot={false}
                       activeDot={false} legendType="none" isAnimationActive={false}/>}
             </ComposedChart>
             </ResponsiveContainer>
