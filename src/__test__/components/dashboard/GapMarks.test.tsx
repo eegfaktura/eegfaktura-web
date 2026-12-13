@@ -1,6 +1,7 @@
 import React from "react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act, render, waitFor} from "@testing-library/react";
+import "../../../util/I18n";
 import LoadSharingComponent from "../../../components/dashboard/LoadSharing.component";
 import {
   barDays, gapBars, gapCheckRequest, gapTooltip, gapValueMeters, markedBars, metersWithGapIn

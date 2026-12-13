@@ -17,6 +17,19 @@
   "tenantPickerCurrent": "current community",
   "tenantSearchPlaceholder": "Search community",
   "tenantSearchEmpty": "No community found.",
+  "supplyGapCheck": {
+    "values_label": "Values in supply gap",
+    "check_failed": "Check for values in supply gaps not possible",
+    "help": "Values in a supply gap: the metering point has values on days that lie in a supply gap. Either the data or the gap is wrong (e.g. the grid operator changed the deregistration date afterwards) – please clarify.",
+    "not_checked": "Values in supply gaps cannot be checked with this version yet.",
+    "row_title": "Supply gaps",
+    "row_findings_one": "{{count}} metering point with values in a supply gap.",
+    "row_findings_other": "{{count}} metering points with values in a supply gap.",
+    "row_none": "No values in supply gaps.",
+    "finding": "{{meter}}: values in a supply gap ({{days}}) – clarify before billing"
+  },
+  "meteringPoint-supply-gaps": "Not in the community (supply gaps)",
+  "meteringPoint-supply-gaps_hint": "Gaps are recorded from December 2026, when a metering point becomes active again at the same member. Older interruptions are not included and still appear as L0 in the energy data report.",
   "common-info": {
     "business-nr": "Company number",
     "business-nr_verein": "ZVR number",

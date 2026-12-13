@@ -121,6 +121,17 @@
   "meteringPoint-active-since_not-requested": "Aktiv ab (noch nicht beantragt)",
   "meteringPoint-active-since_requested": "Aktiv ab (beantragt)",
   "meteringPoint-active-since_reported": "Aktiv ab (vom Netzbetreiber gemeldet)",
+  "supplyGapCheck": {
+    "values_label": "Werte in Versorgungslücke",
+    "check_failed": "Prüfung auf Werte in Versorgungslücken nicht möglich",
+    "help": "Werte in einer Versorgungslücke: Der Zählpunkt hat Werte an Tagen, die in einer Versorgungslücke liegen. Entweder sind die Daten falsch oder die Lücke ist es (z. B. hat der Netzbetreiber das Abmeldedatum nachträglich geändert) – bitte klären.",
+    "not_checked": "Werte in Versorgungslücken können mit dieser Version noch nicht geprüft werden.",
+    "row_title": "Versorgungslücken",
+    "row_findings_one": "{{count}} Zählpunkt mit Werten in einer Versorgungslücke.",
+    "row_findings_other": "{{count}} Zählpunkte mit Werten in einer Versorgungslücke.",
+    "row_none": "Keine Werte in Versorgungslücken.",
+    "finding": "{{meter}}: Werte in einer Versorgungslücke ({{days}}) – vor der Abrechnung klären"
+  },
   "meteringPoint-supply-gaps": "Nicht in der Gemeinschaft (Versorgungslücken)",
   "meteringPoint-supply-gaps_hint": "Lücken werden ab Dezember 2026 aufgezeichnet, wenn ein Zählpunkt beim selben Mitglied wieder aktiv wird. Ältere Unterbrechungen sind nicht enthalten und erscheinen im Energiedaten-Bericht weiter als L0.",
   "meteringPoint-active-since_hint": "Für diesen Tag wird die Aktivierung beim Netzbetreiber beantragt (frühestens morgen, höchstens 30 Arbeitstage im Voraus). Manche Netzbetreiber aktivieren nur zu bestimmten Tagen.",

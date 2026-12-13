@@ -6,12 +6,6 @@ import {activeMetersInPeriod, buildBillingCheckRequest, CheckedMeter} from "../p
 // Values inside a supply gap of a metering point (platform#310): the data or the gap is wrong. The "Lastverlauf" card
 // marks the bars with such days, next to the Bilanzdifferenz.
 
-export const GAP_VALUES_LABEL = "Werte in Versorgungslücke"
-export const GAP_CHECK_FAILED = "Prüfung auf Werte in Versorgungslücken nicht möglich"
-export const GAP_HELP = "Werte in einer Versorgungslücke: Der Zählpunkt hat Werte an Tagen, die in einer Versorgungslücke " +
-  "liegen. Entweder sind die Daten falsch oder die Lücke ist es (z. B. hat der Netzbetreiber das Abmeldedatum " +
-  "nachträglich geändert) – bitte klären."
-
 export type GapValueMeter = { meteringPoint: string, days: string[] }  // days: YYYY-MM-DD
 
 const DAY = "YYYY-MM-DD"

@@ -24,7 +24,9 @@ i18n
     fallbackLng: 'de',
     ns: ['common', 'error'],
     fallbackNS: 'common',
-    defaultNS: 'common'
+    defaultNS: 'common',
+    // React escapes the output itself; i18next would show "&" as "&amp;" in names
+    interpolation: {escapeValue: false}
   });
 
 export default i18n;
