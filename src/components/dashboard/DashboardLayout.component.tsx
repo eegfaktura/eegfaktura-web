@@ -99,7 +99,7 @@ const DashboardLayoutComponent: FC<LoadSharingComponentProps> = ({consumed, prod
           </div>
           <div className="eeg-card-border" style={{margin: "10px"}}>
             {showChart(combinedReport.loadcurve, <LoadSharingComponent activePeriod={activePeriod} report={combinedReport.loadcurve} tenant={tenant} energyDate={energyDate}
-                                                                     dayRange={bounds}/>)}
+                                                                     dayRange={bounds} participants={participants}/>)}
           </div>
         </div>
         <div style={{display: "grid", gridTemplateRows: "50% 50%"}}>

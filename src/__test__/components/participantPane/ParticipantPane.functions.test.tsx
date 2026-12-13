@@ -33,7 +33,7 @@ vi.mock("../../../store/rate", () => ({
   }),
 }));
 
-import {billingRunBlocker, billingSwitchTooltip, billTotal, buildAllocationMap, isBillableParticipant, uploadActivationDocuments, withOpenProblems} from "../../../components/participantPane/ParticipantPane.functions";
+import {billingRunBlocker, billingSwitchTooltip, reportCp, billTotal, buildAllocationMap, isBillableParticipant, uploadActivationDocuments, withOpenProblems} from "../../../components/participantPane/ParticipantPane.functions";
 
 describe("<ParticipantPane/> Functions", () => {
   it("allocate invoice member and metering points", async () => {
@@ -230,5 +230,19 @@ describe("tooltip of the € switch (pilot group 2026-10-28)", () => {
 
   it("never says „beenden“ on a switch that is shown off and disabled", () => {
     expect(billingSwitchTooltip({...state, canSwitchOn: false, on: true, billableCount: 0})).toMatch(/keine abrechenbaren/)
+  })
+})
+
+describe("reportCp (platform#310)", () => {
+  const m = (gaps?: {from: string, to: string}[]) => ({meteringPoint: "AT1", direction: "CONSUMPTION",
+    participantState: {activeSince: "2026-01-01", inactiveSince: "2999-12-31", gaps}} as unknown as Metering)
+
+  it("carries the supply gaps as local-day ms", () => {
+    expect(reportCp(m([{from: "2026-02-10", to: "2026-02-12"}]), "Max Muster").gaps)
+      .toEqual([{from: new Date(2026, 1, 10).getTime(), to: new Date(2026, 1, 12).getTime()}])
+  })
+
+  it("sends no gaps for an older backend", () => {
+    expect(reportCp(m(), "Max Muster").gaps).toBeUndefined()
   })
 })

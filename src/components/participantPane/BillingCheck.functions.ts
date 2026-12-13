@@ -2,12 +2,14 @@ import moment from "moment";
 import {formatNumber} from "../../util/Number.util";
 import {EegParticipant} from "../../models/members.model";
 import {EegTariff} from "../../models/eeg.model";
-import {MeterDirectionType, Metering} from "../../models/meteringpoint.model";
-import {BillingCheckRequest, BillingCheckResponse, BillingCheckTotals} from "../../models/billingCheck.model";
+import {MeterDirectionType, Metering, SupplyGap} from "../../models/meteringpoint.model";
+import {BillingCheckRequest, BillingCheckResponse, BillingCheckTotals, GapRange} from "../../models/billingCheck.model";
 
 // Checks before a billing run (platform#148). Their results only warn; a check that is still running delays the run.
 
 export type CheckStatus = 'OK' | 'WARNING' | 'NOT_CHECKED'
+
+export const GAPS_NOT_CHECKED = "Werte in Versorgungslücken können mit dieser Version noch nicht geprüft werden."
 
 export interface CheckedMeter {
   participantName: string
@@ -17,6 +19,7 @@ export interface CheckedMeter {
   tariffId?: string
   activeSince: number
   inactiveSince: number
+  gaps?: GapRange[]
 }
 
 export interface L3Finding {
@@ -36,12 +39,19 @@ export interface IncompleteMeter {
   missingDays: string[]  // YYYY-MM-DD
 }
 
+// A metering point with values inside one of its supply gaps: the data or the gap is wrong (platform#310).
+export interface GapValueFinding {
+  meter: CheckedMeter
+  days: string[]  // YYYY-MM-DD
+}
+
 export interface BillingCheckOverview {
   tariff: { status: CheckStatus, missing: CheckedMeter[] }
   l3: { status: CheckStatus, findings: L3Finding[], reason?: string }
   // difference: production – allocated in kWh, float noise rounded away (6 decimals); text: what the status means
   balance: { status: CheckStatus, totals?: BillingCheckTotals, difference?: number, text?: string, reason?: string }
   completeness: { status: CheckStatus, incomplete: IncompleteMeter[], reason?: string }
+  gapValues: { status: CheckStatus, findings: GapValueFinding[], reason?: string }
 }
 
 // The production counts as completely distributed when production and allocated differ by less than this.
@@ -55,6 +65,10 @@ export const kWhDiff = (v: number) =>
 // Activation dates are days; the backend sends them as UTC midnight, which is a later hour of the same
 // day in local time. energystore expects the local start of the day.
 const localDay = (d: Date | string) => moment(d).startOf('day').valueOf()
+
+/** Supply gaps of a participant state as local-day ms (like activeSince of the billing check); undefined without gaps (older backend). */
+export const localGaps = (gaps?: SupplyGap[]): GapRange[] | undefined =>
+  gaps?.length ? gaps.map(g => ({from: localDay(g.from), to: localDay(g.to)})) : undefined
 
 const participantName = (p: EegParticipant) => [p.firstname, p.lastname].filter(n => !!n).join(" ")
 
@@ -80,6 +94,7 @@ export const metersActiveInPeriod = (meters: Metering[], name: string, start: Da
       // no activation date: treat as active from the start, so the meter is still checked
       activeSince: m.participantState.activeSince ? localDay(m.participantState.activeSince) : 0,
       inactiveSince: m.participantState.inactiveSince ? localDay(m.participantState.inactiveSince) : 0,
+      gaps: localGaps(m.participantState.gaps),
     }))
     .filter(m => m.activeSince <= localDay(end) && (m.inactiveSince === 0 || m.inactiveSince >= localDay(start)))
 
@@ -91,6 +106,7 @@ export const buildBillingCheckRequest = (meters: CheckedMeter[], start: Date, en
     direction: m.direction,
     activeSince: m.activeSince,
     inactiveSince: m.inactiveSince,
+    gaps: m.gaps,
   })),
 })
 
@@ -123,7 +139,8 @@ export const evaluateBillingChecks = (
 
   if ('error' in energy) {
     const notChecked = {status: 'NOT_CHECKED' as CheckStatus, reason: energy.error}
-    return {tariff, l3: {...notChecked, findings: []}, balance: notChecked, completeness: {...notChecked, incomplete: []}}
+    return {tariff, l3: {...notChecked, findings: []}, balance: notChecked, completeness: {...notChecked, incomplete: []},
+            gapValues: {...notChecked, findings: []}}
   }
 
   // energystore answers in request order, one entry per requested meter
@@ -144,7 +161,8 @@ export const evaluateBillingChecks = (
 
   // Every metering point needs values for its active part of the period: from the period start or its activation
   // day to the period end or its inactive day (23:45). energystore counts the quarter hours without a value, also
-  // gaps in between; an older energystore without that count is checked by the first and the last value only.
+  // gaps in between (none for a meter whose whole active part lies in a supply gap); an older energystore without
+  // that count is checked by the first and the last value only.
   const incomplete = energy.meters
     .map((r, i): IncompleteMeter => ({
       meter: meters[i],
@@ -157,14 +175,23 @@ export const evaluateBillingChecks = (
       missingCount: r.missingCount ?? 0,
       missingDays: r.missingDays ?? [],
     }))
-    .filter((m, i) => m.meter && (m.firstData === null || m.lastData === null || (energy.meters[i].missingCount !== undefined
+    .filter((m, i) => m.meter && (energy.meters[i].missingCount !== undefined
       ? m.missingCount > 0
-      : m.firstData > m.expectedStart || m.lastData < m.expectedEnd)))
+      : m.firstData === null || m.lastData === null || m.firstData > m.expectedStart || m.lastData < m.expectedEnd))
+
+  // an energystore without gapValueDays cannot tell: not checked (a newer one always sends the field, [] without findings)
+  const gapFindings = energy.meters
+    .map((r, i) => ({meter: meters[i], days: r.gapValueDays ?? []}))
+    .filter(f => f.meter && f.days.length > 0)
+  const gapsChecked = energy.meters.length === 0 || energy.meters.some(r => r.gapValueDays !== undefined)
 
   return {
     tariff,
     l3: {status: findings.length > 0 ? 'WARNING' : 'OK', findings},
     balance: {status: balanceStatus, totals, difference, text: balanceText},
     completeness: {status: incomplete.length > 0 ? 'WARNING' : 'OK', incomplete},
+    gapValues: gapsChecked
+      ? {status: gapFindings.length > 0 ? 'WARNING' : 'OK', findings: gapFindings}
+      : {status: 'NOT_CHECKED', reason: GAPS_NOT_CHECKED, findings: []},
   }
 }

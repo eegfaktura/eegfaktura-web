@@ -88,7 +88,7 @@ import {filterActiveMeter, filterActiveParticipantAndMeter,} from "../../util/Fi
 import moment from "moment";
 import {Api} from "../../service";
 import BillingSendButton, {documentCount} from "./BillingSendButton.component";
-import {billingRunBlocker, billingSwitchTooltip, billTotal, billedReportEntries, buildAllocationMap, buildBillingAllocations, downloadWithFeedback, filterSearchQuery, ZVT_REPORT_FAILED, ZvtWindowsMissing} from "./ParticipantPane.functions";
+import {billingRunBlocker, billingSwitchTooltip, reportCp, billTotal, billedReportEntries, buildAllocationMap, buildBillingAllocations, downloadWithFeedback, filterSearchQuery, ZVT_REPORT_FAILED, ZvtWindowsMissing} from "./ParticipantPane.functions";
 import {exportMasterdataWithJoiningFees, hasJoiningFee, JOINING_FEE_EXPORT_WITHOUT_BILLING} from "../../util/JoiningFee.util";
 import {filterParticipant, sortParticipants} from "./ParticipantPane.effects";
 import {withOpenProblems} from "./ParticipantPane.functions";
@@ -501,15 +501,7 @@ const ParticipantPaneComponent: FC = () => {
                       (m.status === "ACTIVE" || m.status === 'INACTIVE') &&
                       filterActiveMeter(meta, m, moment(start), moment(_end))
                   )
-                  .map((m) => {
-                    return {
-                      meteringPoint: m.meteringPoint,
-                      direction: m.direction,
-                      name: p.firstname + " " + p.lastname,
-                      activeSince: moment(m.participantState.activeSince).valueOf(),
-                      inactiveSince: moment(m.participantState.inactiveSince).valueOf(),
-                    } as ParticipantCp;
-                  })
+                  .map((m) => reportCp(m, p.firstname + " " + p.lastname))
               ),
             [] as ParticipantCp[]
           ),
