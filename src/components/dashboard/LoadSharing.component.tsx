@@ -1,4 +1,5 @@
 import React, {FC, useEffect, useMemo, useState} from "react";
+import {useTranslation} from "react-i18next";
 import {ReportNamedData, SelectedPeriod} from "../../models/energy.model";
 import {Bar, ComposedChart, LabelList, Legend, Line, ResponsiveContainer, Text, Tooltip, XAxis, YAxis} from "recharts";
 import {periodDisplayString, periodRange} from "../../util/Helper.util";
@@ -15,7 +16,7 @@ import {calcXAxisNameV2} from "./LoadCurveReport.functions";
 import {LoadSharingData, transformData} from "./dashboard.functions";
 import {BALANCE_WARN_COLOR, balanceTooltip, periodBalance, unbalancedBars} from "./Balance.functions";
 import {
-  GAP_CHECK_FAILED, GAP_VALUES_LABEL, GapValueMeter, gapBars, gapCheckRequest, gapTooltip, gapValueMeters, markedBars
+  GapValueMeter, gapBars, gapCheckRequest, gapTooltip, gapValueMeters, markedBars
 } from "./GapMarks.functions";
 import BalanceValue from "./BalanceValue.component";
 import {DayBounds, dayToPeriod, periodToDay} from "./DayView.functions";
@@ -34,6 +35,8 @@ interface LoadSharingComponentProps {
 const EMPTY_LOAD_CURVE_DATA = {} as LoadSharingData
 
 const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, activePeriod, energyDate, dayRange, participants}) => {
+  const {t} = useTranslation()
+  const gapValuesLabel = t("supplyGapCheck.values_label")
 
   const [data, setData] = useState<LoadSharingData[]>([EMPTY_LOAD_CURVE_DATA] as LoadSharingData[])
   const [selectedPeriod, setSelectedPeriod] = useState<SelectedPeriod>(activePeriod)
@@ -111,7 +114,7 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
         return Number(arg)
       case 'Bilanzdifferenz':
         return balanceTooltip(Number(arg), props?.payload?.days ?? 1)
-      case GAP_VALUES_LABEL:
+      case gapValuesLabel:
         return gapTooltip(props?.payload?.gapPoints)
       default:
         return formatKwh(Number(arg))
@@ -173,7 +176,7 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
                                                           unbalanced={balance.unbalanced} marked={marked.size}
                                                           gapMeters={gapCheck.meters}/></div>
           )}
-          {gapCheck.failed && <div style={{fontSize: "12px"}}>{GAP_CHECK_FAILED}</div>}
+          {gapCheck.failed && <div style={{fontSize: "12px"}}>{t("supplyGapCheck.check_failed")}</div>}
         </div>
         <div style={{display: "flex", flexFlow: "column", height: "100%", margin: "16px"}}>
           <div className={"eeg-card-chart eeg-card-border"}
@@ -198,7 +201,7 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
                 <Line yAxisId="balance" name="Bilanzdifferenz" dataKey="balance" stroke="none" dot={false}
                       activeDot={false} legendType="none" isAnimationActive={false}/>}
               {gaps.size > 0 &&
-                <Line yAxisId="balance" name={GAP_VALUES_LABEL} dataKey="gapCount" stroke="none" dot={false}
+                <Line yAxisId="balance" name={gapValuesLabel} dataKey="gapCount" stroke="none" dot={false}
                       activeDot={false} legendType="none" isAnimationActive={false}/>}
             </ComposedChart>
             </ResponsiveContainer>

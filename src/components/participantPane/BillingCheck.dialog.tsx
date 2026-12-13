@@ -1,4 +1,6 @@
 import React, {FC, useEffect, useState} from "react";
+import {TFunction} from "i18next";
+import {useTranslation} from "react-i18next";
 import {
   IonAccordion,
   IonAccordionGroup,
@@ -56,8 +58,8 @@ const meterLabel = (m: CheckedMeter) =>
 
 export const l3Text = (f: L3Finding) => `${meterLabel(f.meter)}: L3-Werte (${formatDayRanges([...f.days].sort())})`
 
-export const gapValueText = (f: GapValueFinding) =>
-  `${meterLabel(f.meter)}: Werte in einer Versorgungslücke (${formatDayRanges(f.days)}) – vor der Abrechnung klären`
+export const gapValueText = (t: TFunction, f: GapValueFinding) =>
+  t("supplyGapCheck.finding", {meter: meterLabel(f.meter), days: formatDayRanges(f.days)})
 
 export const incompleteText = (m: IncompleteMeter) => {
   if (m.firstData === null || m.lastData === null) {
@@ -111,6 +113,7 @@ export const BillingCheckDialog: FC<{
   rates: Record<string, EegTariff>,
   onDismiss: (data?: any, role?: string) => void,
 }> = ({mode, tenant, period, participants, rates, onDismiss}) => {
+  const {t} = useTranslation()
   const [overview, setOverview] = useState<BillingCheckOverview | undefined>()
   const [start, end] = periodRange(period)
 
@@ -190,12 +193,14 @@ export const BillingCheckDialog: FC<{
               details={overview.completeness.incomplete.map(incompleteText)}
             />
             <CheckRow
-              title="Versorgungslücken"
+              title={t("supplyGapCheck.row_title")}
               status={overview.gapValues.status}
-              text={overview.gapValues.reason ?? (overview.gapValues.findings.length > 0
-                ? `${overview.gapValues.findings.length} Zählpunkt(e) mit Werten in einer Versorgungslücke.`
-                : "Keine Werte in Versorgungslücken.")}
-              details={overview.gapValues.findings.map(gapValueText)}
+              text={overview.gapValues.reason ?? (overview.gapValues.status === 'NOT_CHECKED'
+                ? t("supplyGapCheck.not_checked")
+                : overview.gapValues.findings.length > 0
+                  ? t("supplyGapCheck.row_findings", {n: overview.gapValues.findings.length})
+                  : t("supplyGapCheck.row_none"))}
+              details={overview.gapValues.findings.map(f => gapValueText(t, f))}
             />
           </IonList>
         )}

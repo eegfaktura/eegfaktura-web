@@ -8,6 +8,11 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Fixed
+- **Supply gap texts are translated (de/en)** (platform#310). The texts of the "Lastverlauf" card (help bubble, tooltip,
+  "Prüfung … nicht möglich") and of the row "Versorgungslücken" in the check before billing come from
+  `locales/<lng>/common.json` (`supplyGapCheck.*`) instead of being fixed German strings.
+
 ## [1.40.0] – 2026-12-13
 
 ### Changed

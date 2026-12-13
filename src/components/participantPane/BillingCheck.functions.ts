@@ -9,8 +9,6 @@ import {BillingCheckRequest, BillingCheckResponse, BillingCheckTotals, GapRange}
 
 export type CheckStatus = 'OK' | 'WARNING' | 'NOT_CHECKED'
 
-export const GAPS_NOT_CHECKED = "Werte in Versorgungslücken können mit dieser Version noch nicht geprüft werden."
-
 export interface CheckedMeter {
   participantName: string
   meteringPoint: string
@@ -192,6 +190,6 @@ export const evaluateBillingChecks = (
     completeness: {status: incomplete.length > 0 ? 'WARNING' : 'OK', incomplete},
     gapValues: gapsChecked
       ? {status: gapFindings.length > 0 ? 'WARNING' : 'OK', findings: gapFindings}
-      : {status: 'NOT_CHECKED', reason: GAPS_NOT_CHECKED, findings: []},
+      : {status: 'NOT_CHECKED', findings: []},
   }
 }
