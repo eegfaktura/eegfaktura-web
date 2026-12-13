@@ -170,7 +170,8 @@ const LoadSharingComponent: FC<LoadSharingComponentProps> = ({tenant, report, ac
           <div style={{fontSize: "14px"}}>Zeitraum: {periodDisplayString(selectedPeriod)}</div>
           {balance && (
             <div style={{fontSize: "12px"}}><BalanceValue difference={balance.difference} days={balance.days}
-                                                          marked={unbalanced.size} gapMeters={gapCheck.meters}/></div>
+                                                          unbalanced={balance.marked} marked={unbalanced.size}
+                                                          gapMeters={gapCheck.meters}/></div>
           )}
           {gapCheck.failed && <div style={{fontSize: "12px"}}>{GAP_CHECK_FAILED}</div>}
         </div>

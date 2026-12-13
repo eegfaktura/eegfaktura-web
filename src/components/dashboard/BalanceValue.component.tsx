@@ -7,13 +7,13 @@ import {formatDayRanges} from "../participantPane/BillingCheck.functions";
 
 // "Bilanzdifferenz …" (red and bold when not balanced) with a help icon; the help opens on click/tap, so it also
 // works on touch devices. With values in a supply gap the help lists the metering points and days.
-const BalanceValue: FC<{ difference: number, days: number, marked?: number, gapMeters?: GapValueMeter[] }> =
-  ({difference, days, marked = 0, gapMeters = []}) => {
+const BalanceValue: FC<{ difference: number, days: number, unbalanced?: number, marked?: number, gapMeters?: GapValueMeter[] }> =
+  ({difference, days, unbalanced = 0, marked = unbalanced, gapMeters = []}) => {
   const trigger = `balance-help-${useId().replace(/:/g, "")}`
   return (
     <span style={{display: "inline-flex", alignItems: "center", gap: "4px"}}>
       <span style={isBalanced(difference, days) && marked === 0 ? undefined : {color: BALANCE_WARN_COLOR, fontWeight: "bold"}}>
-        {balanceText(difference, days, marked)}
+        {balanceText(difference, days, unbalanced, marked)}
       </span>
       <IonIcon id={trigger} icon={helpCircleOutline} aria-label="Erklärung Bilanzdifferenz" style={{cursor: "pointer"}}/>
       <IonPopover trigger={trigger} triggerAction="click">

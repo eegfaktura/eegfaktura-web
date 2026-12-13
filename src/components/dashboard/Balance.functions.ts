@@ -33,12 +33,12 @@ export const daysOfBar = (name: string | undefined) => {
   }
 }
 
-// marked: number of bars that do not balance; a period with such a bar is not "ausgeglichen", even if the signed
+// unbalanced: number of bars that do not balance; a period with such a bar is not "ausgeglichen", even if the signed
 // differences of its bars cancel out (missing producer data on one day, missing consumer data on another).
-export const balanceText = (difference: number, days: number, marked = 0) =>
-  isBalanced(difference, days) && marked === 0
-    ? "Bilanz ausgeglichen"
-    : `Bilanzdifferenz ${formatKwh(difference)}${marked > 0 ? ` (${marked} Balken auffällig)` : ""}`
+// marked: all bars with a "!" (also values in a supply gap, platform#310), at least the unbalanced ones.
+export const balanceText = (difference: number, days: number, unbalanced = 0, marked = unbalanced) =>
+  (isBalanced(difference, days) && unbalanced === 0 ? "Bilanz ausgeglichen" : `Bilanzdifferenz ${formatKwh(difference)}`)
+  + (marked > 0 ? ` (${marked} Balken auffällig)` : "")
 
 // Bars whose difference is more than rounding, by their axis name (marked red under the bar).
 export const unbalancedBars = (bars: { name: string, balance?: number, days?: number }[]) =>
