@@ -1,14 +1,15 @@
-import React, {FC, useState} from "react";
+import React, {FC, useId, useState} from "react";
 import {
   IonButton,
   IonButtons,
   IonCheckbox,
+  IonContent,
   IonIcon,
   IonItem,
   IonLabel,
   IonList,
   IonListHeader,
-  IonNote,
+  IonPopover,
   IonRadio,
   IonRadioGroup,
   IonSegment,
@@ -42,7 +43,7 @@ const MemberSortPopover: FC<MemberSortPopoverProps> = ({memberSort, actionFirst,
   const {t} = useLocale("common")
   const [choice, setChoice] = useState<MemberSortChoice>(memberSort)
   const [first, setFirst] = useState<boolean>(actionFirst)
-  const [energyHint, setEnergyHint] = useState(false)
+  const hintTrigger = `sort-energy-hint-${useId().replace(/:/g, "")}`
 
   return (
     <IonList lines="none" className="member-sort-popover">
@@ -55,21 +56,22 @@ const MemberSortPopover: FC<MemberSortPopoverProps> = ({memberSort, actionFirst,
           return (
             <IonItem key={o}>
               <IonRadio value={o} labelPlacement="end" justify="start" disabled={greyed}>{t('meterlist.sort_' + o)}</IonRadio>
-              {/* why it is greyed out: on demand, a tap works on phones too (a tooltip alone would not) */}
-              {greyed &&
-                <IonButton slot="end" fill="clear" size="small" className="sort-hint-button"
-                           title={t('meterlist.sort_energy_hint')} aria-label={t('meterlist.sort_energy_hint')}
-                           onClick={() => setEnergyHint(shown => !shown)}>
+              {/* why it is greyed out: a bubble on click/tap like the balance help, so it works on phones too. A button,
+                  not a bare icon: Ionic blocks clicks on a row with a disabled radio unless it holds a button, and the
+                  button can be focused with the keyboard */}
+              {greyed && <>
+                <IonButton slot="end" fill="clear" size="small" className="sort-hint-button" id={hintTrigger}
+                           aria-label={t('meterlist.sort_energy_hint')}>
                   <IonIcon slot="icon-only" icon={informationCircleOutline}/>
-                </IonButton>}
+                </IonButton>
+                <IonPopover trigger={hintTrigger} triggerAction="click">
+                  <IonContent class="ion-padding">{t('meterlist.sort_energy_hint')}</IonContent>
+                </IonPopover>
+              </>}
             </IonItem>
           )
         })}
       </IonRadioGroup>
-      {energySort === 'disabled' && energyHint &&
-        <IonItem>
-          <IonNote className="ion-text-wrap">{t('meterlist.sort_energy_hint')}</IonNote>
-        </IonItem>}
       <IonListHeader>{t('meterlist.sort_direction')}</IonListHeader>
       <IonItem>
         <IonSegment value={choice.reversed ? 'reversed' : 'usual'}

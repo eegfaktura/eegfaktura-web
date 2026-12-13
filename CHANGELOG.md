@@ -9,6 +9,9 @@ this changelog highlights the changes relevant for overview and operations.
 ## [Unreleased]
 
 ### Changed
+- **Info icons open a small bubble on click or tap.** The hint at the greyed-out sort "Energiemenge" no longer
+  expands below the list. The help texts next to "Produziert", "Verteilt" and "EVU" on the dashboard opened only on
+  mouse hover, so they did not work on phones and tablets; they now open on click, like the balance help next to them.
 - **Reports and pre-billing checks pass the supply gaps of a metering point to energystore** (platform#310). The energy
   report and the billing check send `gaps` (first and last day of each gap, start of the local day) per metering point,
   taken from `participantState.gaps` of the backend. Works with an older backend (no gaps, nothing is sent) and an older
