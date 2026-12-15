@@ -3,10 +3,13 @@ ion-modal.upload-contract {
   --height: fit-content;
   --width: fit-content;
   --padding: 10px;
+  // top centre instead of the middle: files dragged in from the file manager reach it without moving windows (pilot feedback 2026-12-15)
+  align-items: flex-start;
 }
 
 ion-modal.upload-contract::part(content) {
   //min-height: 300px;
+  margin-top: 60px;
 }
 
 // files can be dropped on the contract area; it opens the upload dialog with them
