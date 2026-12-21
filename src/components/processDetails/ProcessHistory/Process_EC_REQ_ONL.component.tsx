@@ -6,7 +6,7 @@ import PaginationComponent from "../../core/Pagination.component";
 import {EdaHistory, EdaHistoryGroup, EdaResponseCode} from "../../../models/process.model";
 import {EegParticipant} from "../../../models/members.model";
 import {startOfNextDay} from "../../../util/Helper.util";
-import {formatHistoryDate, historyResponseData, mergeProtocolEntries, renderAccordionBody, REVOKE_PROTOCOLS} from "./ProcessHistory.functions";
+import {formatHistoryDate, historyResponseCodes, historyResponseData, mergeProtocolEntries, renderAccordionBody, REVOKE_PROTOCOLS} from "./ProcessHistory.functions";
 
 
 export const Process_EC_REQ_ONL_MY_REQ_ONL:FC<{eeg: Eeg, protocols: string[], participants: EegParticipant[], historyDate:[Date | null, Date | null]}> = ({eeg, protocols, participants, historyDate}) => {
@@ -107,7 +107,7 @@ export const Process_EC_REQ_ONL_MY_REQ_ONL:FC<{eeg: Eeg, protocols: string[], pa
           switch (e.processType) {
             case "ABLEHNUNG_PT":
             case "ANTWORT_PT":
-              e.responseCode = historyResponseData(e).reduce((z: string, r: Record<string, any>) => r.responseCode ? EdaResponseCode.getMessage(r.responseCode[0]) : z, "-")
+              e.responseCode = historyResponseCodes(e)
               break
             case "ANFORDERUNG_PT":
               e.responseCode = e.message.timeline ? formatHistoryDate(new Date(e.message.timeline.from)) + " - " + formatHistoryDate(new Date(e.message.timeline.to)) : ""
@@ -151,7 +151,7 @@ export const Process_EC_REQ_ONL_MY_REQ_ONL:FC<{eeg: Eeg, protocols: string[], pa
                 (e.message.meterList[0].partFact+' %') : "" : ""
               return e
             default:
-              e.responseCode = historyResponseData(e).reduce((z: string, r: Record<string, any>) => r.responseCode ? EdaResponseCode.getMessage(r.responseCode[0]) : z, "-")
+              e.responseCode = historyResponseCodes(e)
               return e
           }
         })
