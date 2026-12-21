@@ -151,7 +151,7 @@ export const Process_EC_REQ_ONL_MY_REQ_ONL:FC<{eeg: Eeg, protocols: string[], pa
                 (e.message.meterList[0].partFact+' %') : "" : ""
               return e
             default:
-              e.responseCode = historyResponseCodes(e)
+              e.responseCode = historyResponseData(e).reduce((z: string, r: Record<string, any>) => r.responseCode ? EdaResponseCode.getMessage(r.responseCode[0]) : z, "-")
               return e
           }
         })
