@@ -32,3 +32,16 @@ describe("process history list, message without responseData", () => {
     expect(await screen.findByText("AT0000000000000000000000000000002")).toBeTruthy()
   })
 })
+
+// platform#316: grid operators reject an energy data request with two codes in two entries (55 and 76); the list
+// showed only the last one.
+describe("process history list, rejection with two codes", () => {
+  it("CR_REQ_PT: both codes are shown", async () => {
+    renderList("CR_REQ_PT", {
+      c1: [{conversationId: "c1", date: day, processType: "ABLEHNUNG_PT", message: {
+        meter: {meteringPoint: "AT0000000000000000000000000000003"},
+        responseData: [{responseCode: [55]}, {responseCode: [76]}]}}],
+    })
+    expect(await screen.findByText("Zählpunkt nicht dem Lieferanten zugeordnet, Ungültige Anforderungsdaten")).toBeTruthy()
+  })
+})

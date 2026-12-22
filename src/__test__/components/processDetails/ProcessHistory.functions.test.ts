@@ -3,6 +3,7 @@ import {render} from "@testing-library/react";
 import {
   formatHistoryDate,
   formatHistoryTime,
+  historyResponseCodes,
   mergeProtocolEntries,
   renderAccordionBody,
   REVOKE_PROTOCOLS
@@ -54,5 +55,23 @@ describe("process history dates (platform#224)", () => {
     expect(container.textContent).toContain("05.03.2026")
     expect(container.textContent).toContain("08:08:09")
     expect(container.textContent).not.toContain("GMT")
+  })
+})
+
+describe("response codes of a message (platform#316)", () => {
+  const h = (responseData?: unknown[]) => ({message: responseData ? {responseData} : {}} as unknown as EdaHistory)
+
+  it("shows all codes of all entries in the order of the message", () => {
+    expect(historyResponseCodes(h([{responseCode: [55]}, {responseCode: [76]}])))
+      .toBe("Zählpunkt nicht dem Lieferanten zugeordnet, Ungültige Anforderungsdaten")
+  })
+
+  it("shows a code that repeats only once, an unknown code as its number", () => {
+    expect(historyResponseCodes(h([{responseCode: [76, 9999]}, {responseCode: [76]}]))).toBe("Ungültige Anforderungsdaten, 9999")
+  })
+
+  it("shows „-“ without codes", () => {
+    expect(historyResponseCodes(h())).toBe("-")
+    expect(historyResponseCodes(h([{meteringPoint: "AT0000000000000000000000000000001"}]))).toBe("-")
   })
 })
