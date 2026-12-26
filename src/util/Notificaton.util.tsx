@@ -17,6 +17,11 @@ export function buildNotificationText(type: string, process: string, notificatio
         case 'ZUSTIMMUNG_ECON':
         case 'ZUSTIMMUNG_ECOF':
           if (CONSENT_MISSING_REASONS.some(r => n.message.responseCode.includes(r))) {
+            // one message for several metering points can hold both answers
+            if (n.message.responseCode.includes(CONSENT_GRANTED)) {
+              return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> kamen unterschiedliche Antworten zur
+                Datenfreigabe.{reasonSuffix(n.message.responseCode)}</p>
+            }
             return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die Datenfreigabe <strong><u>nicht
               bestätigt</u></strong>.{reasonSuffix(n.message.responseCode)}</p>
           }
@@ -31,9 +36,9 @@ export function buildNotificationText(type: string, process: string, notificatio
           return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurden <strong><u>Energiedaten
             angefordert.</u></strong></p>
         case 'ANTWORT_ECON':
-          return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Online-Registrierung</u></strong> gestartet.</p>
+          return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Online-Registrierung</u></strong> gestartet.{answerHint(n.message.responseCode)}</p>
         case 'ANTWORT_ECOF':
-          return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Anmeldung</u></strong> gestartet.</p>
+          return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Anmeldung</u></strong> gestartet.{answerHint(n.message.responseCode)}</p>
         case 'ANTWORT_PT':
           return <p>Die <strong><u>ENERGIEDATENANFRAGE</u></strong> für die
             Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde
@@ -125,6 +130,12 @@ export function buildNotificationText(type: string, process: string, notificatio
 
 // the backend's texts of code 172 and 173: the member did not give the data release
 const CONSENT_MISSING_REASONS = ["Kunde hat Datenfreigabe abgelehnt", "Kunde hat auf Datenfreigabe nicht reagiert"]
+
+const CONSENT_GRANTED = "Zustimmung erteilt"
+
+// ANTWORT: the grid operator's hint besides the receipt (code 182/183: no smart meter yet, allocation above 100 %)
+const answerHint = (responseCode: string | string[]) =>
+  String(responseCode) === "Meldung erhalten" ? "" : reasonSuffix(responseCode)
 
 // Code 156 (already assigned): the backend sets the metering point ACTIVE and stores "0" as the code of the rejection
 const isAlreadyAssigned = (responseCode: string | string[]) => String(responseCode) === "0"

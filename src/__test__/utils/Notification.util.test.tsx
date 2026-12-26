@@ -126,6 +126,15 @@ describe("buildNotificationText — registration and revoke (platform#321)", () 
     }
   })
 
+  it("an approval with different answers claims neither", () => {
+    expect(eda("ZUSTIMMUNG_ECON", "Kunde hat Datenfreigabe abgelehnt", "Zustimmung erteilt")).toMatch(/unterschiedliche Antworten.*\(Kunde hat Datenfreigabe abgelehnt, Zustimmung erteilt\)/)
+  })
+
+  it.each(["ANTWORT_ECON", "ANTWORT_ECOF"])("%s names the grid operator's hint, not the plain receipt", (type) => {
+    expect(eda(type, "Meldung erhalten")).toMatch(/gestartet\.$/)
+    expect(eda(type, "Noch kein fernauslesbarer Zähler eingebaut")).toMatch(/gestartet\. \(Noch kein fernauslesbarer Zähler eingebaut\)$/)
+  })
+
   it.each(["ANFORDERUNG_ECOF", "ANTWORT_ECOF", "ZUSTIMMUNG_ECOF", "ABSCHLUSS_ECOF"])("%s is not empty", (type) => {
     expect(eda(type, "0")).toContain("AT001")
   })

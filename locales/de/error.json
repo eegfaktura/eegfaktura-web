@@ -4,6 +4,9 @@
   "E_1001_eeg_load": "Die EEG wurde noch nicht angelegt!",
   "E_1002_Process_eeg_load": "Bad process",
   "E_1000_no_entries": "Keine Energiedaten für diese Periode gefunden!",
+  "E_1050_Bad Process": "Die Datei konnte nicht gelesen werden.",
+  "E_1051_Bad Process": "Die Datei fehlt oder konnte nicht erstellt werden.",
+  "E_1052_Bad Process": "Die Datei konnte nicht verarbeitet werden. Bitte Blatt und Spalten mit der Vorlage vergleichen.",
   "E_4002_Tariff is currently used": "Der Tarif wird noch von Mitgliedern oder Zählpunkten verwendet und kann nicht gelöscht werden.",
   "E_4003_Bulk change is running": "Gerade läuft eine Massenänderung für diese Gemeinschaft. Bitte in ein paar Minuten erneut versuchen.",
   "intern": {
@@ -11,7 +14,7 @@
   },
 
   "process": {
-    "podList_ok": "Die Anforderung wurde an den Netzbetreiber gesendet. Die Zählpunktliste kommt per E-Mail an die EEG, sobald er antwortet.",
+    "podList_ok": "Die Anforderung wurde an den Netzbetreiber gesendet. Sobald er die Zählpunktliste schickt, kommt sie per E-Mail an die EEG.",
     "podList_error": "Die Zählpunktliste konnte nicht angefordert werden.",
     "revoke_consentIdEmpty": "Für diesen Zählpunkt fehlt noch die Consent-ID. Ohne diese Information kann der Abmeldeprozess nicht ausgeführt werden. Versuchen Sie die Teilnehmerliste anzufordern, damit die Consent-ID mit den Zählpunkten abgeglichen werden kann.",
     "request_ok": "Die Anforderung wurde an den Netzbetreiber gesendet.",
