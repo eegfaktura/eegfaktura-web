@@ -17,7 +17,7 @@ import {
 import {fetchEnergyReportV2, meteringEnergyGroup11} from "./energy";
 import {ErrorState, setErrorState} from "./eeg";
 import i18next from '../util/I18n'
-import {fetchRatesModel, saveNewRate} from "./rate";
+import {fetchRatesModel} from "./rate";
 import {userApi} from "./user/userApi";
 import {participantApi} from "./participant/api";
 import {withReason} from "../service/error.text";
@@ -71,8 +71,6 @@ export const errorMiddleware: Middleware = store => next => action => {
       if (reason) {
         store.dispatch(setErrorState({message: withReason("Die Energiedaten konnten nicht geladen werden.", reason)} as ErrorState))
       }
-    } else if(saveNewRate.rejected.match(action)) {
-      store.dispatch(setErrorState({message: i18next.t(`${action.error.message}_tariff_create`, { ns: 'error' })} as ErrorState))
     } else {
       const hit = silentFailures.find(([thunk]) => thunk.match(action))
       if (hit) {

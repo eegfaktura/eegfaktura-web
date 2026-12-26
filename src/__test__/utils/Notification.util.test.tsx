@@ -102,3 +102,31 @@ describe("buildNotificationText — ABLEHNUNG_CCMS", () => {
     expect(text(rejection(properties))).toBe(`${base}.`)
   })
 })
+
+// platform#321: texts that did not match what happened
+describe("buildNotificationText — registration and revoke (platform#321)", () => {
+  const eda = (type: string, ...responseCodes: string[]) =>
+    text({message: new Message({type, meteringPoints: ["AT001"], responseCodes})})
+
+  it("the community's own revoke is only requested, not done", () => {
+    expect(eda("AUFHEBUNG_CCMS", "Meldung erhalten"))
+      .toBe("Für die Zählpunkte AT001 wurde die AUFHEBUNG der DATENFREIGABE beim Netzbetreiber angefordert.")
+    expect(eda("AUFHEBUNG_CCMI", "Meldung erhalten")).toContain("wurde die DATENFREIGABE aufgehoben")
+  })
+
+  it.each(["ABLEHNUNG_ECON", "ABLEHNUNG_ECOF"])("%s with code 0 (already assigned) names the metering point active", (type) => {
+    expect(eda(type, "0")).toBe("Die Zählpunkte AT001 waren beim Netzbetreiber bereits zugeordnet und sind aktiv.")
+    expect(eda(type, "Zählpunkt nicht gefunden")).toContain("abgelehnt. (Zählpunkt nicht gefunden)")
+  })
+
+  it.each(["ZUSTIMMUNG_ECON", "ZUSTIMMUNG_ECOF"])("%s is a confirmation only with the data release", (type) => {
+    expect(eda(type, "Zustimmung erteilt")).toMatch(/vom Mitglied\s+erfolgreich bestätigt/)
+    for (const reason of ["Kunde hat Datenfreigabe abgelehnt", "Kunde hat auf Datenfreigabe nicht reagiert (Timeout)"]) {
+      expect(eda(type, reason)).toBe(`Für die Zählpunkte AT001 wurde die Datenfreigabe nicht bestätigt. (${reason})`)
+    }
+  })
+
+  it.each(["ANFORDERUNG_ECOF", "ANTWORT_ECOF", "ZUSTIMMUNG_ECOF", "ABSCHLUSS_ECOF"])("%s is not empty", (type) => {
+    expect(eda(type, "0")).toContain("AT001")
+  })
+})

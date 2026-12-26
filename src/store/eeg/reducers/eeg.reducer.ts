@@ -2,7 +2,6 @@ import {clearErrorState, eegChanged, fetchEegModel, selectTenant, setErrorState,
 import {createReducer, isAnyOf} from "@reduxjs/toolkit";
 import {adapter, ErrorState, initialState} from "../states/eeg.state";
 import i18next from '../../../util/I18n'
-import {saveNewRate} from "../../rate";
 import {withReason} from "../../../service/error.text";
 
 export const reducer = createReducer(initialState, builder =>
@@ -33,9 +32,6 @@ export const reducer = createReducer(initialState, builder =>
     })
     .addCase(clearErrorState, (state, action) => {
       return { ...state, hasError: false, error: undefined}
-    })
-    .addCase(saveNewRate.rejected, (state, action) => {
-      return { ...state, hasError: true, error: {message: action.error.message} as ErrorState };
     })
     // a saved change and the EEG the backend returned after a change made elsewhere (interval change, platform#230)
     .addMatcher(isAnyOf(updateEegModel.fulfilled, eegChanged), (state, action) => {

@@ -144,7 +144,7 @@ const EegPage: FC = () => {
                   <InputFormComponent name={"description"} label={t("common-info.description")} control={control}
                                       rules={{
                                         maxLength: {
-                                          value: 100, message: 'Beschreibung ist auf 40 Zeichen beschränkt'
+                                          value: 100, message: 'Beschreibung ist auf 100 Zeichen beschränkt'
                                         }
                                       }}
                                       type="text"
