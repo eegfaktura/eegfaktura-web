@@ -22,6 +22,17 @@ export const reportCp = (m: Metering, name: string): ParticipantCp => ({
 })
 
 /**
+ * The message after a member was approved (platform#320). No mail goes out at that moment: the member gets the first one
+ * when the grid operator confirms the receipt of the registration, which only an online community sends.
+ */
+export const memberApprovedText = (firstname: string, email: string | undefined, online: boolean, registered: number): string => {
+  const approved = `${firstname} ist nun Mitglied deiner EEG.`
+  if (!online || registered === 0) return approved
+  const sent = `${approved} Die Anmeldung wurde an den Netzbetreiber gesendet.`
+  return email ? `${sent} Sobald er den Eingang bestätigt, bekommt das Mitglied eine E-Mail mit der Bitte um Datenfreigabe.` : sent
+}
+
+/**
  * A member a billing run includes (platform#194: always the whole community, no selection): active, with a tariff
  * on the member or on a registered metering point — the rule of the former „alle auswählen“. Members without a
  * tariff are named by „Daten prüfen“.

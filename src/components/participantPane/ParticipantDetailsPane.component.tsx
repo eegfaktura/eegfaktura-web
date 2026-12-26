@@ -46,9 +46,9 @@ import {ratesSelector} from "../../store/rate";
 import {meteringInterReportSelectorV2, selectedPeriodSelector} from "../../store/energy";
 import MeterChartComponent from "./MeterChart.component";
 import {Api} from "../../service";
-import {uploadActivationDocuments} from "./ParticipantPane.functions";
+import {memberApprovedText, uploadActivationDocuments} from "./ParticipantPane.functions";
 import {useLocale} from "../../store/hook/useLocale";
-import {useAccessGroups, useTenant} from "../../store/hook/Eeg.provider";
+import {useAccessGroups, useOnlineState, useTenant} from "../../store/hook/Eeg.provider";
 import {useMoveMeteringPointHook} from "../../store/hook/MoveMeteringPoint.hook";
 import moment from "moment";
 import {formatDate} from "../../util/DateFormat.util";
@@ -86,6 +86,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
   }
 
   const {isAdmin} = useAccessGroups()
+  const isOnline = useOnlineState()
   const {showMoveMeteringModal} = useMoveMeteringPointHook(selectedMeter!,
     allParticipantsSelector(store.getState()), (name: string, value: string, event?: any) => {
       dispatcher(moveMeteringPoint({tenant: tenant.tenant, sParticipantId: selectedParticipant!.id, dParticipantId: value, meter: selectedMeter!}))
@@ -153,6 +154,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
   function onWillDismiss(participant: EegParticipant, meters: Metering[], ev: CustomEvent<OverlayEventDetail<FormData>>) {
 
     if (ev.detail.role === 'confirm') {
+      const registered = meters.filter(m => m.enabled)
       const files = ev.detail.data ? ev.detail.data.getAll("docfiles").map(e => e as File) : []
       uploadActivationDocuments(f => Api.fileService.uploadContractDocuments(tenant!.tenant, participant.id, f), files)
         .then((uploadWarning) => {
@@ -162,10 +164,10 @@ const ParticipantDetailsPaneComponent: FC = () => {
           return dispatcher(confirmParticipant(
             {tenant: tenant!.tenant,
               participantId: participant.id,
-              meters: meters.filter(m=>m.enabled)
+              meters: registered
             })).unwrap()
         })
-        .then((value) => presentToast(`${value.firstname} ist nun Mitglied deiner EEG. Ein Infomail wurde an ${value.contact.email} gesendet.`))
+        .then((value) => toasts.info(memberApprovedText(value.firstname, value.contact.email, isOnline, registered.length), 8000))
         // with the backend's reason, e.g. a requested day beyond 30 working days (platform#272)
         .catch((e) => presentToast(withReason('Mitglied konnte nicht aktiviert werden.', e?.message)))
     }
