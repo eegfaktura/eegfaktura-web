@@ -34,7 +34,7 @@ const ProcessPodListComponent: FC<ProcessPodListComponentProps> = ({eeg, edaProc
   const confirm = useConfirm()
   const {tenant} = useTenant()
 
-  const infoToast = (message: string) => toasts.info(message, 3500)
+  const infoToast = (message: string) => toasts.info(message, 8000)
 
   const errorToast = (message: string) => toasts.error(message, 5500)
   // the community's grid operator as the metering points carry it: trimmed, upper case; blank is none

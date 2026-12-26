@@ -20,6 +20,7 @@ import {
   useIonPopover
 } from "@ionic/react";
 import {useToasts} from "../../store/hook/useToasts";
+import {withReason} from "../../service/error.text";
 import {createPeriodIdentifier, SelectedPeriod,} from "../../models/energy.model";
 import ParticipantPeriodHeaderComponent from "./ParticipantPeriodHeader.component";
 import MemberComponent from "./Member.component";
@@ -534,9 +535,7 @@ const ParticipantPaneComponent: FC = () => {
               .then(() => dismissLoading())
               .then(() => infoToast("Energiedaten-Upload beendet."))
               .catch((e) => {
-                errorToast(
-                  "Energiedatenfile nicht korrekt. [" + e.toString() + "]"
-                );
+                errorToast(withReason("Der Energiedaten-Import ist fehlgeschlagen.", e?.message));
                 dismissLoading();
               });
             break;
@@ -549,7 +548,7 @@ const ParticipantPaneComponent: FC = () => {
               .then(() => infoToast("Stammdaten-Upload beendet."))
               .catch((e) => {
                 dismissLoading();
-                errorToast("Stammdaten sind nicht korrekt. " + (e?.message ?? e));
+                errorToast(withReason("Der Stammdaten-Import ist fehlgeschlagen.", e?.message));
               });
             break;
         }

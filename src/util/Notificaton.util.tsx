@@ -15,28 +15,45 @@ export function buildNotificationText(type: string, process: string, notificatio
       const n = notification as EegNotification
       switch (n.message.type) {
         case 'ZUSTIMMUNG_ECON':
+        case 'ZUSTIMMUNG_ECOF':
+          if (CONSENT_MISSING_REASONS.some(r => n.message.responseCode.includes(r))) {
+            // one message for several metering points can hold both answers
+            if (n.message.responseCode.includes(CONSENT_GRANTED)) {
+              return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> kamen unterschiedliche Antworten zur
+                Datenfreigabe.{reasonSuffix(n.message.responseCode)}</p>
+            }
+            return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die Datenfreigabe <strong><u>nicht
+              bestätigt</u></strong>.{reasonSuffix(n.message.responseCode)}</p>
+          }
           return (<p>Die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurden vom <strong><u>Mitglied
               erfolgreich bestätigt.</u></strong></p>
           )
         case 'ANFORDERUNG_ECON':
           return <p>Die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurden für die <strong><u>Online-Registrierung</u></strong> angefordert.</p>
+        case 'ANFORDERUNG_ECOF':
+          return <p>Die <strong><u>Anmeldung</u></strong> der Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde angefordert.</p>
         case 'ANFORDERUNG_PT':
           return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurden <strong><u>Energiedaten
             angefordert.</u></strong></p>
         case 'ANTWORT_ECON':
-          return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Online-Registrierung</u></strong> gestartet.</p>
+          return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Online-Registrierung</u></strong> gestartet.{answerHint(n.message.responseCode)}</p>
+        case 'ANTWORT_ECOF':
+          return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Anmeldung</u></strong> gestartet.{answerHint(n.message.responseCode)}</p>
         case 'ANTWORT_PT':
           return <p>Die <strong><u>ENERGIEDATENANFRAGE</u></strong> für die
             Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde
             angenommen.<br/><small>{DATA_DELAY_HINT}</small></p>
         case 'ABLEHNUNG_ECON':
+          if (isAlreadyAssigned(n.message.responseCode)) return alreadyAssignedText(n.message.meteringPoint)
           return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Online-Registrierung</u></strong> abgelehnt. ({n.message.responseCode})</p>
         case 'ABLEHNUNG_ECOF':
+          if (isAlreadyAssigned(n.message.responseCode)) return alreadyAssignedText(n.message.meteringPoint)
           return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong><u>Anmeldung</u></strong> abgelehnt.{reasonSuffix(n.message.responseCode)}</p>
         case 'ABBRUCH_ECON':
         case 'ABBRUCH_ECOF':
           return <p>Die <strong><u>Anmeldung</u></strong> der Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde <strong><u>abgebrochen</u></strong>.{reasonSuffix(n.message.responseCode)}</p>
         case 'ABSCHLUSS_ECON':
+        case 'ABSCHLUSS_ECOF':
           return <p>Die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurden vom Netzbetreiber in <strong><u>deine
             EEG aufgenommen.</u></strong></p>
         case 'ZUSAMMENFASSUNG_PT':
@@ -44,8 +61,11 @@ export function buildNotificationText(type: string, process: string, notificatio
         case 'ABLEHNUNG_PT':
           return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die ENERGIEDATENANFRAGE
             abgelehnt. ({n.message.responseCode})</p>
-        case 'AUFHEBUNG_CCMC':
         case 'AUFHEBUNG_CCMS':
+          // the community's own request: the metering point stays active until the grid operator answers
+          return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die <strong>AUFHEBUNG der
+            DATENFREIGABE</strong> beim Netzbetreiber angefordert.</p>
+        case 'AUFHEBUNG_CCMC':
         case 'AUFHEBUNG_CCMI':
           return <p>Für die Zählpunkte <strong>{n.message.meteringPoint}</strong> wurde die DATENFREIGABE aufgehoben.
             ({n.message.responseCode})</p>
@@ -107,6 +127,21 @@ export function buildNotificationText(type: string, process: string, notificatio
   }
   return ""
 }
+
+// the backend's texts of code 172 and 173: the member did not give the data release
+const CONSENT_MISSING_REASONS = ["Kunde hat Datenfreigabe abgelehnt", "Kunde hat auf Datenfreigabe nicht reagiert"]
+
+const CONSENT_GRANTED = "Zustimmung erteilt"
+
+// ANTWORT: the grid operator's hint besides the receipt (code 182/183: no smart meter yet, allocation above 100 %)
+const answerHint = (responseCode: string | string[]) =>
+  String(responseCode) === "Meldung erhalten" ? "" : reasonSuffix(responseCode)
+
+// Code 156 (already assigned): the backend sets the metering point ACTIVE and stores "0" as the code of the rejection
+const isAlreadyAssigned = (responseCode: string | string[]) => String(responseCode) === "0"
+const alreadyAssignedText = (meteringPoint: string | string[]) =>
+  <p>Die Zählpunkte <strong>{meteringPoint}</strong> waren beim Netzbetreiber <strong><u>bereits zugeordnet</u></strong> und
+    sind aktiv.</p>
 
 // The backend stores the reason codes as text (unknown codes as the number). Returns " (A, B)", or "" without a code
 // ("-" for a missing field, "" or an empty list).

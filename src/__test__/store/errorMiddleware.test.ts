@@ -3,7 +3,7 @@ import {configureStore} from "@reduxjs/toolkit";
 import {errorMiddleware, reducer} from "../../store/store";
 import {selectError} from "../../store/eeg/selectors/eeg.selector";
 import {clearErrorState} from "../../store/eeg";
-import {fetchRatesModel} from "../../store/rate";
+import {fetchRatesModel, saveNewRate} from "../../store/rate";
 import {updateParticipantPartial, updateParticipant} from "../../store/participant";
 import {fetchEnergyReportV2} from "../../store/energy";
 
@@ -17,6 +17,12 @@ describe("errorMiddleware", () => {
     const store = newStore()
     store.dispatch(fetchRatesModel.rejected(new Error("Bad Gateway"), "req", {tenant: "TE100200"}))
     expect(selectError(store.getState())).toEqual({hasError: true, error: {message: "Die Tarife konnten nicht geladen werden. (Bad Gateway)"}})
+  })
+
+  it("leaves a new tariff that was not saved to the tariff page, which shows it (platform#321)", () => {
+    const store = newStore()
+    store.dispatch(saveNewRate.rejected(new Error("Bad Gateway"), "req", {} as any))
+    expect(selectError(store.getState()).hasError).toBe(false)
   })
 
   it("does not show the generic \"Rejected\" text", () => {
