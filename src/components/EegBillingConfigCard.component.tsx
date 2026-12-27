@@ -26,6 +26,7 @@ import {
     uploadImageBillingConfig
 } from "../store/billingConfig/actions";
 import InputForm from "./form/InputForm.component";
+import TextAreaForm from "./form/TextAreaForm.component";
 import {Api} from "../service";
 import {useConfirm} from "./core/useConfirm";
 import {ccToEegOf, printIssuerPhoneOf} from "./EegBillingConfig.functions";
@@ -146,18 +147,18 @@ const EegBillingConfigCardComponent: FC = () => {
                     {
                         billingConfig &&
                         <form onBlur={handleSubmit(onSubmit)}>
-                            <InputForm name={"beforeItemsTextInvoice"}
+                            <TextAreaForm name={"beforeItemsTextInvoice"}
                                                 label="Rechnungen: Text vor Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin}/>
-                            <InputForm name={"afterItemsTextInvoice"}
+                                                readonly={!isAdmin}/>
+                            <TextAreaForm name={"afterItemsTextInvoice"}
                                                 label="Rechnungen: Text nach Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin}/>
-                            <InputForm name={"termsTextInvoice"}
+                                                readonly={!isAdmin}/>
+                            <TextAreaForm name={"termsTextInvoice"}
                                                 label="Rechnungen: Abschlusstext (z. B. für Bedingungen)"
                                                 control={control}
-                                                type="text" readonly={!isAdmin}/>
+                                                readonly={!isAdmin}/>
                             <InputForm name={"invoiceNumberPrefix"}
                                                 label="Präfix für Rechnungsnummern"
                                                 control={control}
@@ -168,18 +169,18 @@ const EegBillingConfigCardComponent: FC = () => {
                                                 rules={{min: 0}}
                                                 type="number" readonly={!isAdmin}/>
 
-                            <InputForm name={"beforeItemsTextCreditNote"}
+                            <TextAreaForm name={"beforeItemsTextCreditNote"}
                                                 label="Gutschriften für Mitgliedstyp Privat: Text vor Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin}/>
-                            <InputForm name={"afterItemsTextCreditNote"}
+                                                readonly={!isAdmin}/>
+                            <TextAreaForm name={"afterItemsTextCreditNote"}
                                                 label="Gutschriften für Mitgliedstyp Privat: Text nach Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin}/>
-                            <InputForm name={"termsTextCreditNote"}
+                                                readonly={!isAdmin}/>
+                            <TextAreaForm name={"termsTextCreditNote"}
                                                 label="Gutschriften für Mitgliedstyp Privat: Abschlusstext"
                                                 control={control}
-                                                type="text" readonly={!isAdmin}/>
+                                                readonly={!isAdmin}/>
                             <InputForm name={"creditNoteNumberPrefix"}
                                                 label="Präfix für Gutschriftennummern"
                                                 control={control}
@@ -190,18 +191,18 @@ const EegBillingConfigCardComponent: FC = () => {
                                                 control={control}
                                                 type="number" readonly={!isAdmin}/>
 
-                            <InputForm name={"beforeItemsTextInfo"}
+                            <TextAreaForm name={"beforeItemsTextInfo"}
                                                 label="Gutschriften für Mitgliedstyp Firma: Text vor Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin}/>
-                            <InputForm name={"afterItemsTextInfo"}
+                                                readonly={!isAdmin}/>
+                            <TextAreaForm name={"afterItemsTextInfo"}
                                                 label="Gutschriften für Mitgliedstyp Firma: Text nach Positionen"
                                                 control={control}
-                                                type="text" readonly={!isAdmin}/>
-                            <InputForm name={"termsTextInfo"}
+                                                readonly={!isAdmin}/>
+                            <TextAreaForm name={"termsTextInfo"}
                                                 label="Gutschriften für Mitgliedstyp Firma: Abschlusstext"
                                                 control={control}
-                                                type="text" readonly={!isAdmin}/>
+                                                readonly={!isAdmin}/>
 
                             <InputForm name={"footerText"}
                                                 label="Text für Fußzeile"

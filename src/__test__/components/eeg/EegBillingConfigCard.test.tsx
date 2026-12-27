@@ -66,6 +66,24 @@ describe("EegBillingConfigCard (261024-ca15)", () => {
     await waitFor(() => expect(toasts().map(t => t.message)).toContain("Änderung gespeichert"))
   })
 
+  it("long texts are multi-line fields that keep one paragraph, and are saved like before (platform#283)", async () => {
+    vi.mocked(Api.eegService.updateBillingConfig).mockImplementation(async (_t: string, c: any) => c)
+    const {container} = await render()
+    expect(Array.from(container.querySelectorAll("ion-textarea")).map(t => t.getAttribute("name"))).toEqual(
+      ["Invoice", "CreditNote", "Info"].flatMap(d => [`beforeItemsText${d}`, `afterItemsText${d}`, `termsText${d}`]))
+
+    const text = container.querySelector('ion-textarea[name="termsTextInvoice"]') as HTMLIonTextareaElement
+    expect(fireEvent.keyDown(text, {key: "Enter"})).toBe(false)  // no line break
+    await act(async () => {
+      text.value = "Zeile 1\r\nZeile 2"  // pasted
+      text.dispatchEvent(new CustomEvent("ionInput", {detail: {value: text.value}}))
+    })
+    expect(text.value).toBe("Zeile 1 Zeile 2")
+    await act(async () => { fireEvent.blur(container.querySelector("form")!) })
+    await waitFor(() => expect(Api.eegService.updateBillingConfig)
+      .toHaveBeenCalledWith("TE100200", {...config, termsTextInvoice: "Zeile 1 Zeile 2"}))
+  })
+
   it("asks before deleting the logo and deletes only on confirm", async () => {
     const {container} = await render()
     const remove = container.querySelector("ion-chip ion-icon:last-of-type")!
