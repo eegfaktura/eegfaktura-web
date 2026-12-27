@@ -60,6 +60,13 @@ describe("RateDetailPane: archive a tariff (261024-ca16)", () => {
     expect(Api.tariffService.archiveTariff).not.toHaveBeenCalled()
   })
 
+  it("does not offer the archive for a new tariff that is not saved yet (platform#285)", () => {
+    const r = renderWithProviders(<RateDetailPaneComponent onSubmit={vi.fn()} submitId="s"/>)
+    act(() => { r.store.dispatch(selectRate({...tariff, id: "", name: ""})) })
+    expect(screen.getByText("Zurück")).toBeTruthy()
+    expect(screen.queryByText("Tarif löschen")).toBeNull()
+  })
+
   it("a tariff the backend refuses as in use (400, code 4002) gets a German message (review: backend#106)", async () => {
     const service = new TariffService({} as AuthService)
     vi.spyOn(service as any, "lookupToken").mockResolvedValue("token")
