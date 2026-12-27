@@ -66,6 +66,21 @@ describe("details pane: the metering point chart's report", () => {
     expect(reports.at(-1)).toBe(shown)
   })
 
+  it("shows the grid operator's hint on a metering point waiting for the consent (platform#276)", () => {
+    const r = renderWithProviders(
+      <ParticipantContext.Provider value={{unsaved: {}, setUnsaved: vi.fn()} as any}>
+        <ParticipantDetailsPaneComponent/>
+      </ParticipantContext.Provider>)
+    const waiting = {...participant, meters: [{...meter, status: "INIT", processState: "PENDING", statusCode: 182}]}
+    act(() => {
+      r.store.dispatch(fetchParticipantModel.fulfilled({participants: [waiting as unknown as EegParticipant]}, "req", {tenant: "RC100100"}))
+      r.store.dispatch(selectParticipant("p1"))
+      r.store.dispatch(selectMetering(meterId))
+    })
+    expect(screen.getByText("Zustimmung des Mitglieds noch ausstehend.")).toBeTruthy()
+    expect(screen.getByText("Noch kein fernauslesbarer Zähler eingebaut")).toBeTruthy()
+  })
+
   it("is a new chart for the other participation of the same metering point", () => {
     const r = renderWithProviders(
       <ParticipantContext.Provider value={{unsaved: {}, setUnsaved: vi.fn()} as any}>

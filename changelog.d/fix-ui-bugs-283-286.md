@@ -8,5 +8,5 @@
 - **Energy data of a metering point: period selection no longer cut off or overlapping** (platform#286): on a narrow card
   the day or period moves to a second line.
 - **Hint of the grid operator on a waiting metering point** (platform#276): code 182 (no remotely readable meter yet) or 183
-  (sum of the allocation keys above 100 %) is shown next to "Zustimmung des Mitglieds noch ausstehend". Needs the backend
-  version that keeps such a metering point pending; with an older one it is shown as rejected, as before.
+  (sum of the allocation keys above 100 %) is shown next to "Zustimmung des Mitglieds noch ausstehend". Roll out
+  the backend with platform#276 first: an older one keeps the code of an earlier rejection, which would be shown as a hint.

@@ -84,6 +84,21 @@ describe("EegBillingConfigCard (261024-ca15)", () => {
       .toHaveBeenCalledWith("TE100200", {...config, termsTextInvoice: "Zeile 1 Zeile 2"}))
   })
 
+  it("keeps the caret behind lines pasted into the middle of a long text (platform#283)", async () => {
+    const {container} = await render()
+    const text = container.querySelector('ion-textarea[name="termsTextInvoice"]') as HTMLIonTextareaElement
+    const native = document.createElement("textarea")
+    native.value = "Anfang A\nB Ende"
+    native.setSelectionRange(10, 10)  // behind "B"
+    // as ion-textarea does: its value is written into the native field, the caret jumps to the end
+    Object.defineProperty(text, "value", {configurable: true, get: () => native.value, set: v => { native.value = v }})
+    await act(async () => {
+      text.dispatchEvent(new CustomEvent("ionInput", {detail: {value: native.value, event: {target: native}}}))
+    })
+    expect(native.value).toBe("Anfang A B Ende")
+    expect(native.selectionStart).toBe(10)
+  })
+
   it("asks before deleting the logo and deletes only on confirm", async () => {
     const {container} = await render()
     const remove = container.querySelector("ion-chip ion-icon:last-of-type")!

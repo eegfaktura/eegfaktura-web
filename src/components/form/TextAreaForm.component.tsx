@@ -2,6 +2,10 @@ import React, {FC, useEffect, useRef} from "react";
 import {IonTextarea} from "@ionic/react";
 import {Control, useController} from "react-hook-form";
 
+import "./form-element.css";
+
+const oneParagraph = (text: string) => text.replace(/\s*[\r\n]+\s*/g, " ")
+
 interface TextAreaFormProps {
   control: Control<any, any>
   name: string
@@ -21,10 +25,15 @@ const TextAreaForm: FC<TextAreaFormProps> = ({control, name, label, readonly}) =
     if (textarea.current && (textarea.current.value ?? "") !== shown) textarea.current.value = shown
   }, [shown])
 
-  const onInput = (target: HTMLIonTextareaElement) => {
+  const onInput = (target: HTMLIonTextareaElement, native?: HTMLTextAreaElement | null) => {
     const typed = target.value ?? ""
-    const text = typed.replace(/\s*[\r\n]+\s*/g, " ")
-    if (text !== typed) target.value = text
+    const text = oneParagraph(typed)
+    if (text !== typed) {
+      // writing the value moves the caret to the end: put it back behind the text it followed
+      const caret = oneParagraph(typed.slice(0, native?.selectionStart ?? typed.length)).length
+      target.value = text
+      native?.setSelectionRange(caret, caret)
+    }
     field.onChange(text || null)
   }
 
@@ -34,7 +43,7 @@ const TextAreaForm: FC<TextAreaFormProps> = ({control, name, label, readonly}) =
                    name={name} label={label} readonly={readonly}
                    ref={element => { textarea.current = element; field.ref(element) }}
                    onKeyDown={e => { if (e.key === "Enter") e.preventDefault() }}
-                   onIonInput={e => onInput(e.target as HTMLIonTextareaElement)}/>
+                   onIonInput={e => onInput(e.target as HTMLIonTextareaElement, e.detail.event?.target as HTMLTextAreaElement | undefined)}/>
     </div>
   )
 }
