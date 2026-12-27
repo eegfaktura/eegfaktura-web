@@ -11,6 +11,45 @@ README); the release moves them here.
 
 ## [Unreleased]
 
+## [1.41.0] – 2026-12-27
+
+### Changed
+- **CHANGELOG entries as one file per pull request in `changelog.d/`** (decided 2026-12-14): pull requests no longer
+  conflict at `[Unreleased]`; the release folds the files into this CHANGELOG (format in `changelog.d/README.md`). CI
+  skips commits that change only `CHANGELOG.md` and `changelog.d/` (release pull requests), as before for
+  `CHANGELOG.md` alone.
+- **Upload of the registration documents opens at the top centre** instead of the middle of the screen, so files dragged in
+  from the file manager reach it without moving windows (pilot feedback).
+
+### Fixed
+- **Process history shows all response codes of an energy data request answer** (platform#316): grid operators reject
+  an energy data request with two codes (e.g. 55 "Zählpunkt nicht dem Lieferanten zugeordnet" and 76 "Ungültige
+  Anforderungsdaten"); the history showed only one of them (76).
+- **Messages that did not match what happened** (platform#321); texts only:
+  - Notifications: the community's own revoke reads as requested, not as done; a rejection with code 156 (already
+    assigned) says that the metering point is active instead of „abgelehnt. (0)“; an approval message with code 172/173
+    no longer reads as confirmed by the member; the answer to a registration names the grid operator's hint (code
+    182/183); the offline registration messages have a text instead of being empty.
+  - Metering point: one without a confirmed registration says so instead of waiting for the grid operator's answer; the
+    reason is shown for the codes 82, 180, 182, 183, 187, 188 and 189 too.
+  - Error and info messages: no second, technical message when a new tariff cannot be saved; the description limit
+    names 100 characters; requesting the metering point list says that the list comes by e-mail; a failed import of
+    energy or master data gives the reason instead of calling the file incorrect.
+- **Approving a member no longer claims that an info mail was sent** (platform#320): no mail goes out at that moment. The
+  message now says that the registration was sent to the grid operator and that the member gets a mail once the grid
+  operator confirms its receipt; without online connection it only confirms the membership.
+- **Billing settings: long texts are fully visible** (platform#283): the texts before and after the items and the closing
+  texts are shown over several lines instead of being cut off. A text stays one paragraph (Enter does nothing, pasted line
+  breaks become spaces), so the printed documents do not change.
+- **Read-only fields use the app's font** (platform#284): community ID, metering point and participation factor were shown
+  in a serif font where Roboto is not installed.
+- **A new tariff no longer offers "Tarif löschen"** (platform#285) before it is saved for the first time.
+- **Energy data of a metering point: period selection no longer cut off or overlapping** (platform#286): on a narrow card
+  the day or period moves to a second line.
+- **Hint of the grid operator on a waiting metering point** (platform#276): code 182 (no remotely readable meter yet) or 183
+  (sum of the allocation keys above 100 %) is shown next to "Zustimmung des Mitglieds noch ausstehend". Roll out
+  the backend with platform#276 first: an older one keeps the code of an earlier rejection, which would be shown as a hint.
+
 ## [1.40.1] – 2026-12-13
 
 ### Fixed
