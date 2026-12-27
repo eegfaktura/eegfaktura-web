@@ -79,7 +79,7 @@ const MeterChartNavbarComponent: FC<MeterChartNavbarComponentProps> = ({selected
   const nextDisabled = hasDayRange && currentDateValue >= maxDate!
 
   return (
-    <div style={{display: "flex", alignItems: "center", justifyContent: "space-around"}}>
+    <div style={{display: "flex", flexWrap: "wrap", gap: "4px 8px", alignItems: "center", justifyContent: "space-around"}}>
       <div>
         <IonButtons>
           {(["Y", "YH", "YQ", "YM", "D"] as ('YH' | "YQ" | 'YM' | 'Y' | 'D')[]).map((p, i) => (
@@ -121,7 +121,7 @@ const MeterChartNavbarComponent: FC<MeterChartNavbarComponentProps> = ({selected
           </IonModal>
         </div>
       ) : (
-        <div style={{width: "30%"}}>
+        <div style={{flex: "1 1 auto", minWidth: "170px"}}>
           <PeriodSelectorElement periods={periods} activePeriod={selectedPeriod} onUpdatePeriod={onChangePeriod} />
         </div>
       )}

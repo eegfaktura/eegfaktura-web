@@ -9,6 +9,11 @@ export const processStateText = (t: TFunction, processState: string, statusCode?
   t(processState === "REJECTED" && statusCode === 203 ? "meter.status_text_REJECTED_203" : `meter.status_text_${processState}`,
     {defaultValue: `Zählpunkt-Status ${processState}.`})
 
+// Hints of the grid operator while the registration goes on (182 no smart meter yet, 183 sum of the allocation keys above
+// 100 %): shown next to "Zustimmung des Mitglieds noch ausstehend" (platform#276).
+export const isPendingHint = (meter: Pick<Metering, "processState" | "statusCode">): boolean =>
+  meter.processState === "PENDING" && [182, 183].includes(meter.statusCode)
+
 // Header of the active toggle in the meter detail pane. The grid operator can report the activation before its date
 // (EEG Perg, 28.11.2026: ABSCHLUSS_ECON on 28.11. for 01.12.): the metering point is active at the grid operator, but
 // counts only from activeSince, so the text names that day (platform#272). Only the text; the state stays ACTIVE.

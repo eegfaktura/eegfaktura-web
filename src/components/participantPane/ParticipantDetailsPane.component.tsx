@@ -55,7 +55,7 @@ import {formatDate} from "../../util/DateFormat.util";
 import {useDeleteParticipantMutation} from "../../store/participant/api";
 import {deleteParticipantErrTxt, withReason} from "../../service/error.text";
 import {useConfirm} from "../core/useConfirm";
-import {meterActiveText, processStateText} from "./meterStatusText";
+import {isPendingHint, meterActiveText, processStateText} from "./meterStatusText";
 import {useLeaveUnsaved} from "../../store/hook/ParticipantProvider";
 
 type DynamicComponentKey = "memberForm" | "meterForm" | "documentForm" | "invoiceForm" | "participantDocumentForm"
@@ -177,7 +177,7 @@ const ParticipantDetailsPaneComponent: FC = () => {
     return (
       <div>
         <span>{processStateText(t, meter.processState, meter.statusCode)}</span>
-        {hasStatusCode(meter) && <span> <strong>{t(`meter.status_code_${meter.statusCode}`)}</strong></span>}
+        {(hasStatusCode(meter) || isPendingHint(meter)) && <span> <strong>{t(`meter.status_code_${meter.statusCode}`)}</strong></span>}
       </div>
     )
   }

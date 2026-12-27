@@ -159,13 +159,13 @@ const RateDetailPaneForm: FC<RateDetailPaneComponentProps> = ({onSubmit, submitI
       <div className={"details-body"} style={{height: "100%", display: "flex", flexDirection: "column"}}>
         <div className={"details-header"}>
           <div><h4>{selectedTariff.name}</h4></div>
-          <div style={{minWidth: "200px"}}>
+          {getMode() !== 'NEW' && <div style={{minWidth: "200px"}}>
             <IonItem button lines="none" style={{fontSize: "12px", marginRight: "60px"}}
                      className={"participant-header"} onClick={() => archiveTariff()}>
               <IonIcon icon={trashBin} slot="start" style={{marginRight: "10px", fontSize: "16px"}}></IonIcon>
               <IonLabel>Tarif löschen</IonLabel>
             </IonItem>
-          </div>
+          </div>}
         </div>
         <FormProvider {...formMethods}>
           <div style={{display: "flex", flexDirection: "column", flexGrow: "1", overflow: "auto"}}>
