@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 import i18n from "../../../util/I18n";
-import {meterActiveText, processStateText} from "../../../components/participantPane/meterStatusText";
+import {isPendingHint, meterActiveText, processStateText} from "../../../components/participantPane/meterStatusText";
 import {Metering} from "../../../models/meteringpoint.model";
 
 // The process states the backend writes for a metering point (eegfaktura-backend model/participant.go);
@@ -29,6 +29,14 @@ describe("processStateText", () => {
 
   it("shows a readable fallback instead of the raw key for an unknown state", () => {
     expect(processStateText(t, "SOMETHING")).toBe("Zählpunkt-Status SOMETHING.")
+  })
+})
+
+// platform#276: 182/183 in the grid operator's answer are hints, the registration goes on
+describe("isPendingHint", () => {
+  it.each([["PENDING", 182, true], ["PENDING", 183, true], ["PENDING", 99, false], ["PENDING", undefined, false],
+    ["APPROVED", 182, false]])("%s with code %s: %s", (processState, statusCode, shown) => {
+    expect(isPendingHint({processState, statusCode} as Metering)).toBe(shown)
   })
 })
 
