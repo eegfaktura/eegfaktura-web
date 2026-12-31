@@ -18,6 +18,7 @@ import {Api} from "../../service";
 import {memberOptions, meteringDisplayName, selectedMeters} from "../../util/FilterHelper";
 import {useLocale} from "../../store/hook/useLocale";
 import moment from "moment";
+import {useRegistrationWindow} from "../form/useRegistrationWindow.hook";
 import {useProcessFeedback} from "./useProcessFeedback";
 import {useConfirm} from "../core/useConfirm";
 import {cleanRevokeReason, REVOKE_REASON_MAX, revokeReasonLength, revokeSummary} from "./ProcessConfirm.functions";
@@ -51,6 +52,10 @@ const ProcessRevokeMeteringpointComponent: FC<ProcessRevokeMeteringpointComponen
     control, watch,
     setValue, formState} = useForm<ProcessValues>({defaultValues: processValues})
   const [consentEndDate, setConsentEndDate] = useState<Date|null>(null);
+  // CM_REV_SP: from today to the 30th working day after it (platform#327). The last day is the one of a registration, so
+  // the backend's window is used; until it has answered there is no upper bound here, the backend checks it anyway
+  const {to: lastDay} = useRegistrationWindow(eeg.id.toUpperCase(), true)
+  const tooLate = !!consentEndDate && !!lastDay && moment(consentEndDate).isAfter(lastDay, "day")
   const picker = useRef<DatePicker<never, false>>(null)
   const [meteringPoints, participantId, reasonInput] = watch(['meteringPoints', 'participantId', 'reason'])
   const reasonLength = revokeReasonLength(reasonInput)
@@ -128,11 +133,16 @@ const ProcessRevokeMeteringpointComponent: FC<ProcessRevokeMeteringpointComponen
                 ref={picker}
                 onBlur={() => picker.current?.setOpen(false, true)} // drops typed text that is no valid date
                 {...DATE_PICKER_PROPS}
-                minDate={moment(Date.now()).add(1, 'day').startOf('day').toDate()}
+                minDate={moment().startOf('day').toDate()}
+                maxDate={lastDay}
               />
+              <div className={tooLate ? "error-line" : undefined} style={{fontSize: "0.8em"}}>
+                {t("process.revokeMeter.end_hint")}
+                {lastDay && ` ${t("process.revokeMeter.end_last", {date: moment(lastDay).format("DD.MM.YYYY")})}`}
+              </div>
             </div>
             <IonItem lines="none" style={{zIndex: "0"}}>
-              <IonButton slot="end" onClick={handleSubmit(onRequest)} disabled={(!formState.isValid || !consentEndDate || formState.isSubmitting)}>
+              <IonButton slot="end" onClick={handleSubmit(onRequest)} disabled={(!formState.isValid || !consentEndDate || tooLate || formState.isSubmitting)}>
                 {t("process.submit")}
               </IonButton>
             </IonItem>
