@@ -49,7 +49,9 @@ const DatePickerFormElement: FC<DatePickerFormProps> = ({name, control, rules, l
         {...DATE_PICKER_PROPS}
         ref={(instance) => {
           (picker as React.MutableRefObject<DatePicker | null>).current = instance
-          field.ref(instance)
+          // the form focuses the first invalid field on sending; the picker has setFocus, no focus: without this the
+          // submit threw and the error did not show
+          field.ref(instance && {focus: () => instance.setFocus()})
         }}
         portalId="root-portal"
       />
