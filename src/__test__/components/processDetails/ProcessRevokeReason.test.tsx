@@ -16,8 +16,9 @@ const select = vi.hoisted(() => ({control, name, rules, multiple}: any) =>
            onChange={e => field.onChange(multiple ? e.target.value.split(",") : e.target.value)}/>}/>)
 vi.mock("../../../components/form/BasicSelect.component", () => ({BasicSelectComponent: select}))
 vi.mock("../../../components/form/SelectForm.component", () => ({default: select}))
-vi.mock("react-datepicker", () => ({default: ({onChange}: any) =>
-  <button onClick={() => onChange(new Date(2030, 0, 1))}>Ende wählen</button>}))
+vi.mock("../../../components/form/DatePickerForm.element", () => ({default: ({control, name, rules}: any) =>
+  <Controller control={control} name={name} rules={rules} render={({field}) =>
+    <button onClick={() => field.onChange("2130-01-01")}>Ende wählen</button>}/>}))
 
 import "../../../util/I18n";
 import {EegService} from "../../../service/eeg.service";

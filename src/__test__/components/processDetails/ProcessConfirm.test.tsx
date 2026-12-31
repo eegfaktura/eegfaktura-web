@@ -1,4 +1,4 @@
-import {beforeEach, describe, expect, it, vi} from "vitest";
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import React from "react";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import {Controller} from "react-hook-form";
@@ -30,8 +30,13 @@ vi.mock("../../../components/form/Checkbox.component", () => ({
     <input type="checkbox" aria-label={label} checked={checked} onChange={e => setChecked(e.target.checked)}/>,
 }))
 vi.mock("react-datepicker", () => ({
-  default: ({onChange, selectsRange}: any) => <button onClick={() => onChange(selectsRange
-    ? [new Date(2026, 8, 1), new Date(2026, 8, 30)] : new Date(2026, 9, 31))}>Datum</button>,
+  default: ({onChange}: any) => <button onClick={() => onChange([new Date(2026, 8, 1), new Date(2026, 8, 30)])}>Datum</button>,
+}))
+// single dates with the rules of the form; ProcessRevokeEnd.test.tsx uses the real field
+vi.mock("../../../components/form/DatePickerForm.element", () => ({
+  default: ({control, name, rules}: any) =>
+    <Controller control={control} name={name} rules={rules} render={({field}) =>
+      <button onClick={() => field.onChange("2026-10-31")}>Datum</button>}/>,
 }))
 const inWindow = vi.hoisted(() => ({open: true}))
 vi.mock("../../../util/PartFactWindow.util", () => ({isInPartFactWindow: () => inWindow.open, PARTFACT_WINDOW_TEXT: "x"}))
@@ -220,6 +225,10 @@ describe("Energiedaten anfordern (ohne Smart)", () => {
 })
 
 describe("Datenfreigabe aufheben", () => {
+  // the end must not be past (platform#327)
+  beforeEach(() => { vi.useFakeTimers({toFake: ["Date"], now: new Date(2026, 9, 30, 10)}) })
+  afterEach(() => { vi.useRealTimers() })
+
   it("asks with meter and end date; cancel sends nothing, confirm sends the request unchanged", async () => {
     render(<ProcessRevokeMeteringpointComponent eeg={eeg} meters={[m1]} participants={[participant]}
                                                 edaProcess={process("Datenfreigabe aufheben")}/>)
@@ -238,7 +247,7 @@ describe("Datenfreigabe aufheben", () => {
     await submit("Anfordern")
     await dismiss("confirm")
     expect(Api.eegService.revokeMeteringPoint).toHaveBeenCalledWith("TE100200", "p1",
-      [{meter: m1.meteringPoint, direction: "CONSUMPTION", consentId: m1.consentId}], new Date(2026, 9, 31).getTime(), undefined)
+      [{meter: m1.meteringPoint, direction: "CONSUMPTION", consentId: m1.consentId}], new Date(2026, 9, 31, 12).getTime(), undefined)
   })
 
   const revokeWithReason = async (reason: string) => {
@@ -258,7 +267,7 @@ describe("Datenfreigabe aufheben", () => {
       + `Netzbetreiber aufgehoben werden? Ende der Datenfreigabe: 31.10.2026. Begründung: „Auszug des Mitglieds“.`)
     await dismiss("confirm")
     expect(Api.eegService.revokeMeteringPoint).toHaveBeenCalledWith("TE100200", "p1",
-      [{meter: m1.meteringPoint, direction: "CONSUMPTION", consentId: m1.consentId}], new Date(2026, 9, 31).getTime(),
+      [{meter: m1.meteringPoint, direction: "CONSUMPTION", consentId: m1.consentId}], new Date(2026, 9, 31, 12).getTime(),
       "Auszug des Mitglieds")
   })
 
@@ -267,7 +276,7 @@ describe("Datenfreigabe aufheben", () => {
     expect(alert.mock.lastCall![0].message).not.toContain("Begründung")
     await dismiss("confirm")
     expect(Api.eegService.revokeMeteringPoint).toHaveBeenCalledWith("TE100200", "p1",
-      [{meter: m1.meteringPoint, direction: "CONSUMPTION", consentId: m1.consentId}], new Date(2026, 9, 31).getTime(),
+      [{meter: m1.meteringPoint, direction: "CONSUMPTION", consentId: m1.consentId}], new Date(2026, 9, 31, 12).getTime(),
       undefined)
   })
 })

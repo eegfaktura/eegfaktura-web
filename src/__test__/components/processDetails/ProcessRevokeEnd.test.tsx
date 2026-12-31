@@ -43,11 +43,12 @@ const setup = async () => {
   fireEvent.change(screen.getByLabelText("meteringPoints"), {target: {value: mp}})
   await flush()
   const typeEnd = async (day: moment.Moment) => {
-    const input = container.querySelector(".react-datepicker__input-container ion-input, .react-datepicker-wrapper ion-input") as any
+    const input = container.querySelector('ion-input[name="consentEnd"]') as any
     await act(async () => {
       input.value = day.format("DD.MM.YYYY")
       fireEvent(input, new CustomEvent("ionInput", {detail: {value: input.value}}))
     })
+    await act(async () => { fireEvent.focusOut(input) })
     await flush()
   }
   const button = () => container.querySelector("ion-button[slot=\"end\"]") as HTMLElement
@@ -75,10 +76,27 @@ describe("Zählpunkt abmelden: Ende der Datenfreigabe (platform#327)", () => {
     expect(moment(end).format("YYYY-MM-DD")).toBe(inDays(days).format("YYYY-MM-DD"))
   })
 
-  it.each([["yesterday", -1], ["the day after the last", 43]])("%s cannot be chosen", async (_, days) => {
-    const {typeEnd, button} = await setup()
+  it.each([
+    ["yesterday", -1, "Frühestens heute."],
+    ["the day after the last", 43, `Höchstens 30 Arbeitstage im Voraus, also bis ${inDays(42).format("DD.MM.YYYY")}.`],
+  ])("%s typed over a valid day is an error, the earlier day is not sent", async (_, days, message) => {
+    const {container, typeEnd, button} = await setup()
+    await typeEnd(inDays(5))
+    expect(isDisabled(button())).toBe(false)
     await typeEnd(inDays(days))
+    expect(container.querySelector(".error-line")?.textContent).toBe(message)
     expect(isDisabled(button())).toBe(true)
+  })
+
+  it("today is refused when the form is sent after midnight", async () => {
+    const {container, typeEnd, button} = await setup()
+    await typeEnd(inDays(0))
+    const now = Date.now()
+    vi.spyOn(Date, "now").mockReturnValue(now + 24 * 3600 * 1000)
+    fireEvent.click(button())
+    await flush()
+    expect(container.querySelector(".error-line")?.textContent).toBe("Frühestens heute.")
+    expect(alert).not.toHaveBeenCalled()
   })
 
   it("names the first and the last day", async () => {
@@ -95,6 +113,6 @@ describe("Zählpunkt abmelden: Ende der Datenfreigabe (platform#327)", () => {
     expect(isDisabled(button())).toBe(false)
     await act(async () => arrive({from: tomorrow(), to: inDays(42).toDate()}))
     expect(isDisabled(button())).toBe(true)
-    expect(container.querySelector(".error-line")?.textContent).toContain("Letzter möglicher Tag")
+    expect(container.querySelector(".error-line")?.textContent).toContain("Höchstens 30 Arbeitstage")
   })
 })
