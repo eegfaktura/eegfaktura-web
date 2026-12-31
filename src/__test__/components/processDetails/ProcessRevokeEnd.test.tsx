@@ -96,6 +96,7 @@ describe("Zählpunkt abmelden: Ende der Datenfreigabe (platform#327)", () => {
     fireEvent.click(button())
     await flush()
     expect(container.querySelector(".error-line")?.textContent).toBe("Frühestens heute.")
+    expect(document.querySelector(".react-datepicker")).toBeNull()  // no calendar over the message
     expect(alert).not.toHaveBeenCalled()
   })
 

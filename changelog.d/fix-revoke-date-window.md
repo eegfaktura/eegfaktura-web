@@ -4,4 +4,4 @@
   a typed day outside is marked as an error instead of falling back silently. The
   last day comes from the existing `GET /meteringpoint/registration-window` (eegfaktura-backend 1.23.0 or later).
 - **A date that is no longer valid on sending shows its message** (platform#327), e.g. a form left open past midnight:
-  the shared date field could not take the focus, so the submit ended without a message („Zählpunkt aktivieren“ as well).
+  the form could not focus the shared date field, so the submit ended without a message („Zählpunkt aktivieren“ as well).

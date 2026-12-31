@@ -49,9 +49,10 @@ const DatePickerFormElement: FC<DatePickerFormProps> = ({name, control, rules, l
         {...DATE_PICKER_PROPS}
         ref={(instance) => {
           (picker as React.MutableRefObject<DatePicker | null>).current = instance
-          // the form focuses the first invalid field on sending; the picker has setFocus, no focus: without this the
-          // submit threw and the error did not show
-          field.ref(instance && {focus: () => instance.setFocus()})
+          // the form calls focus() on the first invalid field; the picker has none, so the submit threw and the error did
+          // not show. Nothing to do here: setFocus() would open the calendar over the message, and in a form that
+          // saves on every change (MeterForm) take the focus away from the field being edited
+          field.ref(instance && {focus: () => {}})
         }}
         portalId="root-portal"
       />
