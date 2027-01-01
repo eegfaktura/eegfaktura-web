@@ -75,8 +75,8 @@
   "pnpm": {
     "overrides": {
       "form-data": "^4.0.4",
-      "js-yaml@^3": "^3.15.2",
-      "js-yaml@^4": "^4.3.2",
+      "js-yaml@^3": "^3.15.3",
+      "js-yaml@^4": "^4.3.3",
       "lodash@^4": "^4.18.1",
       "immutable@^4": "^4.3.9",
       "brace-expansion@^1": "^1.1.21",
@@ -85,7 +85,7 @@
       "flatted@^3": "^3.4.4",
       "picomatch@^2": "^2.3.2",
       "source-map-js@^1": "^1.2.2",
-      "ws@^8": "^8.22.0",
+      "ws@^8": "^8.23.4",
       "yaml@^1": "1.10.3",
       "@babel/runtime@^7": "7.26.10",
       "@tootallnate/once@^2": "2.0.1",
