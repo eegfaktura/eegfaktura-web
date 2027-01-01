@@ -1,4 +1,4 @@
-import {describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import React from "react";
 import {fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {Controller} from "react-hook-form";
@@ -16,12 +16,18 @@ const select = vi.hoisted(() => ({control, name, rules, multiple}: any) =>
            onChange={e => field.onChange(multiple ? e.target.value.split(",") : e.target.value)}/>}/>)
 vi.mock("../../../components/form/BasicSelect.component", () => ({BasicSelectComponent: select}))
 vi.mock("../../../components/form/SelectForm.component", () => ({default: select}))
-vi.mock("react-datepicker", () => ({default: ({onChange}: any) =>
-  <button onClick={() => onChange(new Date(2030, 0, 1))}>Ende wählen</button>}))
+vi.mock("../../../components/form/DatePickerForm.element", () => ({default: ({control, name, rules}: any) =>
+  <Controller control={control} name={name} rules={rules} render={({field}) =>
+    <button onClick={() => field.onChange("2130-01-01")}>Ende wählen</button>}/>}))
 
 import "../../../util/I18n";
+import {EegService} from "../../../service/eeg.service";
+import {stubApi} from "../../test-utils";
 import {Eeg, EdaProcess} from "../../../models/eeg.model";
 import ProcessRevokeMeteringpointComponent from "../../../components/processDetails/ProcessRevokeMeteringpoint.component";
+
+// the last possible day is not known here (ProcessRevokeEnd.test.tsx covers it)
+beforeEach(() => stubApi({eegService: {fetchRegistrationWindow: () => new Promise(() => {})} as unknown as EegService}))
 
 const eeg = {id: "te100200", communityId: "AT00999900000TC100200000000000001"} as unknown as Eeg
 const process = {name: "Datenfreigabe aufheben", description: "", enabled: true} as EdaProcess
