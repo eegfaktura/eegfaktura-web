@@ -100,7 +100,8 @@ const MeterChartComponent: FC<MeterChartComponentProps> = ({tenant, report, acti
   const fetchDaySeries = async (selectedPeriod: SelectedPeriod, signal: AbortSignal): Promise<MeterEnergySeries> => {
     const dayStart = dayOfYearToDate(selectedPeriod.year, selectedPeriod.segment)
     dayStart.setHours(0, 0, 0, 0)
-    const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000 - 1)
+    const dayEnd = new Date(dayStart)
+    dayEnd.setHours(23, 59, 59, 999)  // not + 24 h: the day summer time starts has 23, and the server answers whole days
     const raw = await Api.energyService.fetchRawV2(tenant, dayStart.getTime(), dayEnd.getTime(),
       [selectedMeter.meteringPoint], signal)
     const meterRaw = raw[selectedMeter.meteringPoint]
