@@ -13,6 +13,9 @@ import {EegParticipant} from "../../../models/members.model";
 // Switching the period of a metering point's chart (platform#288): a slow answer for a period chosen before must not
 // replace the one chosen last, the chart says it is loading, and a period loaded once is not loaded again.
 
+// ion-datetime uses IntersectionObserver, which jsdom lacks
+globalThis.IntersectionObserver ??= class { observe() {} unobserve() {} disconnect() {} takeRecords() { return [] } } as any
+
 // recharts draws nothing in jsdom: show the data the chart gets
 vi.mock("recharts", () => {
   const Chart = ({data}: {data: unknown}) => <div data-testid="chart">{JSON.stringify(data)}</div>
@@ -45,7 +48,7 @@ const deferred = () => {
   return {promise, resolve}
 }
 
-const renderChart = () => {
+const renderChart = (dataEnd = "20.11.2026 23:45:00") => {
   const store = configureStore({reducer, middleware: (d) => d({serializableCheck: false})})
   const chart = (report: MeterEnergySeries) =>
     <Provider store={store}>
@@ -56,7 +59,7 @@ const renderChart = () => {
   // the community's data range, from which the navbar builds the periods
   store.dispatch(fetchEnergyReportV2.fulfilled({report: {totalConsumption: 0, totalProduction: 0, participantReports: [],
     meta: [{name: meterId, sourceIdx: 0, dir: "CONSUMPTION", period_start: "01.01.2025 00:00:00",
-      period_end: "20.11.2026 23:45:00"}]}} as any, "r", {} as any))
+      period_end: dataEnd}]}} as any, "r", {} as any))
   const {rerender} = render(chart(initial))
   return {store, show: (report: MeterEnergySeries) => rerender(chart(report))}
 }
@@ -162,5 +165,33 @@ describe("meter chart: switching the period", () => {
     await act(async () => fireEvent.click(screen.getByText("Y")))
     expect(screen.getByText("Energiedaten konnten nicht geladen werden.")).toBeTruthy()
     expect(screen.queryByText("Energiedaten werden geladen …")).toBeNull()
+  })
+})
+
+// The day summer time starts has 23 hours (platform#331).
+describe("meter chart: one day", () => {
+  // like the energystore: every quarter hour of the calendar days that start and end touch; the value is the day of month
+  const fetchRaw = vi.fn(async (_tenant: unknown, start: number, end: number) => {
+    const until = new Date(end)
+    until.setHours(23, 59, 59, 999)
+    const data = []
+    for (let ts = new Date(start).setHours(0, 0, 0, 0); ts <= until.getTime(); ts += 15 * 60 * 1000) {
+      const day = new Date(ts).getDate()
+      data.push({ts, value: [2 * day, 0, day], qov: [1, 1, 1]})
+    }
+    return {[meterId]: {direction: "CONSUMPTION", data}}
+  })
+
+  it.each([
+    ["the day summer time starts", "29.03.2026 23:45:00", 29, 92],
+    ["the day winter time starts", "25.10.2026 23:45:00", 25, 96],
+    ["an ordinary day", "20.11.2026 23:45:00", 20, 96],
+  ])("shows only the values of %s", async (_name, dataEnd, day, slots) => {
+    stubApi({energyService: {fetchRawV2: fetchRaw} as unknown as typeof Api.energyService})
+    renderChart(dataEnd)
+    await act(async () => { fireEvent.click(screen.getByText("D")) })
+    const values = JSON.parse(screen.getByTestId("chart").textContent!).map((s: {distributed: number}) => s.distributed)
+    expect(values).toHaveLength(96)
+    expect(values.filter((v: number) => v !== 0)).toEqual(Array(slots).fill(day))
   })
 })
